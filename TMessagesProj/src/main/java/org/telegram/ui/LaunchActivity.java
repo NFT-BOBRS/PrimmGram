@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-14: own contact MIME types.
  */
 
 package org.telegram.ui;
@@ -2925,9 +2927,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                             NotificationCenter.getInstance(intentAccount[0]).postNotificationName(NotificationCenter.closeChats);
                                             push_user_id = userId;
                                             String mimeType = cursor.getString(cursor.getColumnIndex(ContactsContract.Data.MIMETYPE));
-                                            if (TextUtils.equals(mimeType, "vnd.android.cursor.item/vnd.org.telegram.messenger.android.call")) {
+                                            if (TextUtils.equals(mimeType, com.primmgram.PrimmGramConfig.CONTACT_MIME_CALL)) {
                                                 audioCallUser = true;
-                                            } else if (TextUtils.equals(mimeType, "vnd.android.cursor.item/vnd.org.telegram.messenger.android.call.video")) {
+                                            } else if (TextUtils.equals(mimeType, com.primmgram.PrimmGramConfig.CONTACT_MIME_VIDEO_CALL)) {
                                                 videoCallUser = true;
                                             }
                                         }

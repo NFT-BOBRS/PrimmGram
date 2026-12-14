@@ -1,3 +1,4 @@
+<!-- PrimmGram (modified 2026-12-14): own account type / MIME types, see com.primmgram.PrimmGramConfig -->
 <sync-adapter xmlns:android="http://schemas.android.com/apk/res/android"
     android:contentAuthority="com.android.contacts"
-    android:accountType="org.telegram.messenger"/>
+    android:accountType="com.primmgram.messenger"/>
