@@ -1,5 +1,48 @@
 # PrimmGram development log
 
+## 2026-12-14: Phase 3 Russian localization and the four main tabs
+
+**Done**
+- Russian is the default language. On first launch, when no language has been chosen yet,
+  Russian is applied and saved like a user choice, so the interface no longer follows the device
+  language. A saved choice is never replaced, and every language stays selectable in Settings →
+  Language. Telegram's official Russian language pack is downloaded at first launch (before
+  login), as upstream does for a chosen language.
+- PrimmGram string layer: `values/strings_primmgram.xml` (English fallback) and
+  `values-ru/strings_primmgram.xml`, built into the same bundled language assets as upstream's
+  strings (the buildSrc inputs now take `strings*.xml`).
+- The four main tabs are **Чаты, Контакты, Настройки, Профиль** in Russian, from PrimmGram's bundled
+  strings, which a language pack never replaces. Languages PrimmGram does not translate keep the
+  upstream tab labels, which their language pack translates, so they never fall back to English.
+- Telegram's News tab (offered by the server's `news_feed` config, where it replaces Contacts) is
+  opt-in and nothing is removed. When Telegram offers News to the account, the Contacts tab's
+  long-press menu shows "Показать вкладку «Новости»". The News tab's long press offers its settings
+  and "Скрыть вкладку «Новости»". The optional Calls tab works as upstream.
+- The app name (`AppName`) always comes from the bundled strings, never from a language pack.
+- Interim Russian for 107 upstream first-launch and login strings that the bundled Russian lacked,
+  shown until the official pack has downloaded (e.g. offline first launch).
+- Wrote [REPOSITORY_MIGRATION.md](REPOSITORY_MIGRATION.md): how to move the commits to a dedicated
+  repository and which GitHub permissions pushing needs. The history filter it recommends was
+  rehearsed in a scratch clone: same patches, authors, dates and messages, with only
+  `index.html .rtf` left out. Nothing pushed.
+
+**Verified (locally, without the native build)**
+- `:TMessagesProj:compileDebugJavaWithJavac`, `:TMessagesProj_App:compileAfatDebugJavaWithJavac` and
+  `:TMessagesProj_App:processAfatDebugResources` succeed (BUILD SUCCESSFUL in 2m 26s, 0 errors).
+- Decoded the generated `localization_ru.bin`: 370 strings (257 upstream + 113 PrimmGram), with
+  `PrimmTabChats` = Чаты, `PrimmTabContacts` = Контакты, `PrimmTabSettings` = Настройки,
+  `PrimmTabProfile` = Профиль, and `AppName` = PrimmGram. `localization_en.bin` has the English
+  labels. No string-hash collisions; the new keys appear in the stable resource ids.
+- A script checked the Russian file: no duplicate keys, every key exists in the default
+  language, format placeholders and line breaks match the English originals.
+
+**Not verified yet**
+- Behaviour on a device: first-launch language, tab labels and the News opt-in menu. This needs
+  an APK (CI) and a device.
+- Wording of the downloaded Russian language pack. It could not be fetched from this sandbox.
+- Several bundled or language-pack strings still say "Telegram" where they mean the app. That
+  is left to the branding pass.
+
 ## 2026-12-14: Phase 1 research and Phase 2 foundation
 
 **Done**

@@ -30,3 +30,18 @@ separately.
 New PrimmGram files: `gradle/primmgram.gradle`, `.github/workflows/build-apk.yml`,
 `TMessagesProj/src/main/java/com/primmgram/PrimmGramConfig.java`,
 `TMessagesProj/src/main/res/drawable-anydpi-v26/primm_icon_*.xml`, `docs/*`, `README.md`.
+
+## 2026-12-14: Phase 3 Russian localization and the four main tabs
+
+| File | Change |
+|---|---|
+| `buildSrc/.../plugin/TelegramBuildAppPlugin.kt`, `TelegramBuildPlugin.kt` | String inputs are `strings*.xml` instead of only `strings.xml`, so `strings_primmgram.xml` goes through the same localization pipeline (bundled assets, stable ids) |
+| `TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java` | Russian is applied (and saved like a user choice) when no language has been chosen yet; a saved choice is never replaced. `AppName`/`AppNameBeta` always come from the bundled strings, never from a downloaded language pack |
+| `TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java` | New `newsTabShown()`: News needs Telegram's `news_feed` offer **and** the user's opt-in; `callsTabShown()` uses it |
+| `TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java` | Tab labels from PrimmGram strings (Чаты, Контакты, Настройки, Профиль in Russian; upstream labels in languages PrimmGram does not translate); News tab opt-in: "Show News tab" in the Contacts tab's long-press menu when Telegram offers News, "News settings" / "Hide News tab" on the News tab's long press |
+| `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java` | Channel News controls follow the opt-in News tab |
+| `TMessagesProj/src/main/java/org/telegram/ui/CallLogActivity.java` | "Show in main tabs" for Calls follows the opt-in News tab |
+
+New PrimmGram files: `TMessagesProj/src/main/java/com/primmgram/PrimmGramSettings.java`,
+`PrimmGramStrings.java`, `TMessagesProj/src/main/res/values/strings_primmgram.xml`,
+`TMessagesProj/src/main/res/values-ru/strings_primmgram.xml`, `docs/REPOSITORY_MIGRATION.md`.
