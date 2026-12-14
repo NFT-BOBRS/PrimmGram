@@ -1,9 +1,18 @@
+/*
+ * This file is part of Telegram for Android, licensed under GNU GPL v. 2 or later.
+ * You should have received a copy of the license in this archive (see LICENSE).
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-14: PrimmGram tab labels; the News tab is opt-in.
+ */
+
 package org.telegram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.lerp;
 import static org.telegram.messenger.LocaleController.getString;
 import static org.telegram.ui.Components.Premium.LimitReachedBottomSheet.TYPE_ACCOUNTS;
+
+import com.primmgram.PrimmGramStrings;
 
 import org.telegram.messenger.FileLog;
 import android.animation.Animator;
@@ -167,7 +176,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         iBlur3SourceColor = new GlassSourceColor();
 
         // the pages are made by these two, and checkOptionalTabs() keeps them, the tabs and the pages together
-        newsTabShown = getMessagesController().newsFeedAllowed();
+        newsTabShown = getMessagesController().newsTabShown();
         callsTabShown = getMessagesController().callsTabShown();
 
         Bulletin.Delegate delegate = new Bulletin.Delegate() {
@@ -374,12 +383,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView.setMaxWidth(dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2));
 
         tabs = new GlassTabView[INDEX_PROFILE + 1];
-        tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
+        // PrimmGram: the four main tabs use PrimmGram's own bundled labels (Чаты, Контакты, Настройки, Профиль in Russian),
+        // which a downloaded language pack never replaces; other languages keep the upstream labels their pack translates.
+        tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, PrimmGramStrings.pick(R.string.PrimmTabChats, R.string.MainTabsChats));
         tabs[INDEX_NEWS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.NEWS, R.string.NewsTitle);
-        tabs[INDEX_CONTACTS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
-        tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
+        tabs[INDEX_CONTACTS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CONTACTS, PrimmGramStrings.pick(R.string.PrimmTabContacts, R.string.MainTabsContacts));
+        tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, PrimmGramStrings.pick(R.string.PrimmTabSettings, R.string.Settings));
         tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
-        tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
+        tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, PrimmGramStrings.pick(R.string.PrimmTabProfile, R.string.MainTabsProfile));
         tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
         tabs[INDEX_NEWS].setOnLongClickListener(this::openNewsSettings);
         tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
@@ -491,6 +502,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             args.putBoolean("needFinishFragment", false);
             presentFragment(new CallLogActivity(args));
         });
+        if (getMessagesController().newsFeedAllowed() && !newsTabShown) {
+            // PrimmGram: News is opt-in; Telegram offers it to this account, so the tab can be switched on here.
+            o.add(R.drawable.menu_add_tab_24, getString(PrimmGramStrings.pick(R.string.PrimmShowNewsTab, R.string.NewsTitle)), () -> setNewsTabEnabled(true));
+        }
         o.setBlur(true);
         o.translate(0, -dp(4));
         o.setGravity(Gravity.LEFT);
@@ -501,19 +516,47 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         return true;
     }
 
-    /** [NEWS-SETTINGS] A long press on News opens its settings, through the feed when it is open (it follows a change). */
+    /**
+     * [NEWS-SETTINGS] A long press on News offers its settings and, in PrimmGram, hiding the tab again (News is opt-in:
+     * the tab gives its place back to Contacts).
+     */
     private boolean openNewsSettings(View anchor) {
         if (getContext() == null || getParentActivity() == null || !newsTabShown) return false;
-        anchor.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS, android.view.HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+        final ItemOptions o = ItemOptions.makeOptions(this, anchor);
+        o.add(R.drawable.msg_settings_old, getString(R.string.NewsSettings), this::openNewsSettingsPage);
+        o.add(R.drawable.msg_archive_hide, getString(PrimmGramStrings.pick(R.string.PrimmHideNewsTab, R.string.Hide)), () -> setNewsTabEnabled(false));
+        o.setBlur(true);
+        o.translate(0, -dp(4));
+        o.setGravity(Gravity.LEFT);
+        final ShapeDrawable bg = Theme.createRoundRectDrawable(dp(28), getThemedColor(Theme.key_windowBackgroundWhite));
+        bg.getPaint().setShadowLayer(dp(6), 0, dp(1), Theme.multAlpha(0xFF000000, 0.15f));
+        o.setScrimViewBackground(bg);
+        o.show();
+        return true;
+    }
+
+    /** PrimmGram: switches the opt-in News tab; the tabs and pages follow through {@link #checkOptionalTabs}. */
+    private void setNewsTabEnabled(boolean enabled) {
+        com.primmgram.PrimmGramSettings.setNewsTabEnabled(enabled);
+        // the setting is shared by all accounts: every account's tabs re-check it
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (UserConfig.getInstance(a).isClientActivated()) {
+                NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.callTabsVisibleToggled);
+            }
+        }
+    }
+
+    /** [NEWS-SETTINGS] News settings, through the feed when it is open (it follows a change). */
+    private void openNewsSettingsPage() {
+        if (getContext() == null || getParentActivity() == null || !newsTabShown) return;
         for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
             final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;
             if (fragment instanceof NewsActivity) {
                 ((NewsActivity) fragment).openNewsSettings();
-                return true;
+                return;
             }
         }
         presentFragment(new NewsSettingsActivity(null));
-        return true;
     }
 
     public boolean openCallsSelector(View anchor) {
@@ -1091,13 +1134,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         } else if (id == NotificationCenter.contactsPermissionBadgeCheck) {
             checkContactsTabBadge();
         } else if (id == NotificationCenter.appConfigUpdated || id == NotificationCenter.currentUserPremiumStatusChanged || id == NotificationCenter.callTabsVisibleToggled) {
-            checkOptionalTabs(); // news_feed changed (or Premium, for "premium"), or the user's Calls tab
+            checkOptionalTabs(); // news_feed changed (or Premium, for "premium"), or the user's Calls tab or (PrimmGram) News tab
         }
     }
 
-    /** News or Contacts, Calls or Settings: the tabs and their pages follow the news_feed app config and the user's Calls tab setting. */
+    /**
+     * News or Contacts, Calls or Settings: the tabs and their pages follow the news_feed app config and the user's Calls tab setting.
+     * PrimmGram: News also needs the user's opt-in ({@link MessagesController#newsTabShown}).
+     */
     private void checkOptionalTabs() {
-        final boolean news = getMessagesController().newsFeedAllowed();
+        final boolean news = getMessagesController().newsTabShown();
         final boolean calls = getMessagesController().callsTabShown();
         final boolean newsChanged = news != newsTabShown, callsChanged = calls != callsTabShown;
         if (!newsChanged && !callsChanged) {

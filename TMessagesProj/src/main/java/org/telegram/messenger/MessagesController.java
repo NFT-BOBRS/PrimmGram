@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-14: the News main tab is opt-in (newsTabShown).
  */
 
 package org.telegram.messenger;
@@ -22081,9 +22083,18 @@ public class MessagesController extends BaseController implements NotificationCe
         }
     }
 
+    /**
+     * PrimmGram: the News main tab is shown only when Telegram offers News to this user
+     * ({@link #newsFeedAllowed}) and the user switched the tab on; by default the four main tabs
+     * stay Chats, Contacts, Settings and Profile.
+     */
+    public boolean newsTabShown() {
+        return newsFeedAllowed() && com.primmgram.PrimmGramSettings.isNewsTabEnabled();
+    }
+
     /** The Calls main tab takes the place of Settings: the user turned it on, and News are not there instead. */
     public boolean callsTabShown() {
-        return getUserConfig().showCallsTab && !newsFeedAllowed();
+        return getUserConfig().showCallsTab && !newsTabShown();
     }
 
     /** The speech_to_text app config: on-device speech recognition offered to this user. */

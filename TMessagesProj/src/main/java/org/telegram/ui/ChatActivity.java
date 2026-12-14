@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-14: News channel controls follow the opt-in News tab.
  */
 
 package org.telegram.ui;
@@ -17547,9 +17549,12 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
-    /** A channel with the News membership button and menu; without News for this user (news_feed app config) it's the plain Join / Mute button. */
+    /**
+     * A channel with the News membership button and menu; without News for this user (news_feed app config) it's the plain Join / Mute button.
+     * PrimmGram: News also needs the user's opt-in News tab, so channels never offer "add to News" for a feed that is not shown.
+     */
     private boolean isNewsChannel() {
-        return ChatObject.isChannelAndNotMegaGroup(currentChat) && !isThreadChat() && chatMode == MODE_DEFAULT && getMessagesController().newsFeedAllowed();
+        return ChatObject.isChannelAndNotMegaGroup(currentChat) && !isThreadChat() && chatMode == MODE_DEFAULT && getMessagesController().newsTabShown();
     }
 
     // MARK: [NEWS-ADD-CHATS]
