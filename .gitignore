@@ -20,3 +20,4 @@ TMessagesProj/jni/ffmpeg/build_android
 /primmgram*.keystore
 /.ccache/
 /dist/
+.kotlin/

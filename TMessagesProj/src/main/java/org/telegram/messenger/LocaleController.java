@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-14: Russian default language; app name never taken from language packs.
  */
 
 package org.telegram.messenger;
@@ -737,6 +739,15 @@ public class LocaleController {
             String lang = preferences.getString("language", null);
             if (lang != null) {
                 currentInfo = getLanguageFromDict(lang);
+                if (currentInfo != null) {
+                    override = true;
+                }
+            } else {
+                // PrimmGram: Russian is the default language. With no saved choice yet (first
+                // launch), it is applied and saved like a user choice, so a later change of the
+                // device language cannot switch the app to another language. Any language stays
+                // selectable in Settings > Language. A saved choice is never replaced.
+                currentInfo = getLanguageFromDict(com.primmgram.PrimmGramConfig.DEFAULT_LANGUAGE);
                 if (currentInfo != null) {
                     override = true;
                 }
@@ -4779,12 +4790,23 @@ public class LocaleController {
         return localizationInternal.getByResName(key);
     }
 
+    /**
+     * PrimmGram: strings that always come from PrimmGram's bundled resources, never from a
+     * downloaded Telegram language pack, which would name the app "Telegram".
+     */
+    private static boolean isBundledOnlyString(String key, @StringRes int stringRes) {
+        if (key != null) {
+            return "AppName".equals(key) || "AppNameBeta".equals(key);
+        }
+        return stringRes != 0 && (stringRes == R.string.AppName || stringRes == R.string.AppNameBeta);
+    }
+
     @Nullable
     private String getStringV2(String key, @StringRes int stringRes, String fallback) {
         final Context context = ApplicationLoader.applicationContext;
         String value;
 
-        if (BuildVars.USE_CLOUD_STRINGS) {
+        if (BuildVars.USE_CLOUD_STRINGS && !isBundledOnlyString(key, stringRes)) {
             value = localizationExternal.getByResNameOrResId(context, key, stringRes);
             if (value != null) {
                 return value;

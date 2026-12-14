@@ -7,8 +7,8 @@
 package com.primmgram;
 
 /**
- * Identifiers that must differ from the official Telegram app so both can be installed on the
- * same device without interfering with each other.
+ * Fixed PrimmGram values. Most are identifiers that must differ from the official Telegram app
+ * so both can be installed on the same device without interfering with each other.
  *
  * <p>The same literal values are repeated in resources that cannot reference Java constants:
  * {@code res/xml/auth.xml}, {@code res/xml/sync_contacts.xml}, {@code res/xml/contacts.xml}
@@ -29,4 +29,11 @@ public final class PrimmGramConfig {
     public static final String CONTACT_MIME_PROFILE = "vnd.android.cursor.item/vnd.com.primmgram.messenger.android.profile";
     public static final String CONTACT_MIME_CALL = "vnd.android.cursor.item/vnd.com.primmgram.messenger.android.call";
     public static final String CONTACT_MIME_VIDEO_CALL = "vnd.android.cursor.item/vnd.com.primmgram.messenger.android.call.video";
+
+    /**
+     * Interface language on first launch, before the user has chosen one. It is stored like a
+     * user choice, so it does not follow later changes of the device language; every language
+     * stays selectable in Settings &gt; Language.
+     */
+    public static final String DEFAULT_LANGUAGE = "ru";
 }

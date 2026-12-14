@@ -1,3 +1,6 @@
+// Modified for PrimmGram (2026-12-14): string inputs also pick up additional
+// strings*.xml files (e.g. strings_primmgram.xml) so PrimmGram's own strings go
+// through the same localization pipeline. Licensed under GPL v2 or later.
 package org.telegram.plugin
 
 import com.android.build.api.artifact.SingleArtifact
@@ -65,19 +68,19 @@ class TelegramBuildAppPlugin : Plugin<Project> {
             ) {
                 stringsXml.from(
                     telegramModule.fileTree("src/main/res/values") {
-                        include("strings.xml")
+                        include("strings*.xml")
                     },
                     project.fileTree("src/main/res/values") {
-                        include("strings.xml")
+                        include("strings*.xml")
                     }
                 )
 
                 localizationFiles.from(
                     telegramModule.fileTree("src/main/res") {
-                        include("values-*/strings.xml")
+                        include("values-*/strings*.xml")
                     },
                     project.fileTree("src/main/res") {
-                        include("values-*/strings.xml")
+                        include("values-*/strings*.xml")
                     }
                 )
 

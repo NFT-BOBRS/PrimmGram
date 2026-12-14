@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PrimmGram's own strings (English, the fallback language). They go through the same
+  localization pipeline as strings.xml (see buildSrc), are bundled with the app and are not
+  part of Telegram's downloadable language packs. Translations: values-*/strings_primmgram.xml.
+  Licensed under GNU GPL v. 2 or later.
+-->
+<resources>
+    <!-- Main tabs (bottom navigation) -->
+    <string name="PrimmTabChats">Chats</string>
+    <string name="PrimmTabContacts">Contacts</string>
+    <string name="PrimmTabSettings">Settings</string>
+    <string name="PrimmTabProfile">Profile</string>
+    <!-- Optional News tab (offered when Telegram enables News for the account) -->
+    <string name="PrimmShowNewsTab">Show News tab</string>
+    <string name="PrimmHideNewsTab">Hide News tab</string>
+</resources>

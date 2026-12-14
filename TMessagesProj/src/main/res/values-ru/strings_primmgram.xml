@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PrimmGram, Russian (the default interface language).
+  Licensed under GNU GPL v. 2 or later.
+
+  Part 1: PrimmGram's own strings.
+  Part 2: interim Russian for upstream strings of the first-launch and login screens that the
+  bundled Russian (values-ru/strings.xml) does not cover. They are shown until Telegram's
+  official Russian language pack is downloaded (at first launch, before login); the language
+  pack takes precedence over them. Wording follows the English originals; app-name references
+  are revisited in the branding phase.
+-->
+<resources>
+    <!-- Part 1: PrimmGram -->
+    <string name="PrimmTabChats">Чаты</string>
+    <string name="PrimmTabContacts">Контакты</string>
+    <string name="PrimmTabSettings">Настройки</string>
+    <string name="PrimmTabProfile">Профиль</string>
+    <string name="PrimmShowNewsTab">Показать вкладку «Новости»</string>
+    <string name="PrimmHideNewsTab">Скрыть вкладку «Новости»</string>
+
+    <!-- Part 2: interim Russian for upstream first-launch and login strings -->
+    <string name="AccDescrGoBack">Назад</string>
+    <string name="AccDescrSwitchToDayTheme">Переключить на дневную тему</string>
+    <string name="AccDescrSwitchToNightTheme">Переключить на ночную тему</string>
+    <string name="Accept">Принять</string>
+    <string name="AllowFillNumber">Пожалуйста, разрешите Telegram принимать звонки, чтобы мы могли автоматически подтвердить Ваш номер телефона.</string>
+    <string name="AllowReadCall">Пожалуйста, разрешите Telegram принимать звонки, чтобы мы могли автоматически ввести код за Вас.</string>
+    <string name="AllowReadCallAndLog">Пожалуйста, разрешите Telegram принимать звонки и читать журнал вызовов, чтобы мы могли автоматически ввести код за Вас.</string>
+    <string name="AllowReadCallLog">Пожалуйста, разрешите Telegram читать журнал вызовов, чтобы мы могли автоматически ввести код за Вас.</string>
+    <string name="AreYouSureRegistration">Вы уверены, что хотите отменить регистрацию?</string>
+    <string name="BackEnteringCode">&lt; Вернуться к вводу кода</string>
+    <string name="BackEnteringPhrase">&lt; Вернуться к вводу фразы</string>
+    <string name="BackEnteringWord">&lt; Вернуться к вводу слова</string>
+    <string name="BannedPhoneNumber">Этот номер телефона заблокирован.</string>
+    <string name="BotHelp">Помощь</string>
+    <string name="CallAvailableIn2">Telegram позвонит Вам через %1$d:%2$02d</string>
+    <string name="Cancel">Отмена</string>
+    <string name="ChangePhoneHelp">Мы отправим SMS с кодом подтверждения на Ваш новый номер.</string>
+    <string name="ChangePhoneNewNumber">Новый номер</string>
+    <string name="ChangePhoneNumberSuccessWithPhone">Ваш номер телефона успешно изменён на %1$s.</string>
+    <string name="CheckPhoneNumberYes">Да</string>
+    <string name="Close">Закрыть</string>
+    <string name="CodeExpired">Срок действия кода истёк, войдите снова.</string>
+    <string name="Continue">Продолжить</string>
+    <string name="Decline">Отклонить</string>
+    <string name="DidNotGetTheCodePhone">Получить код на этот телефон</string>
+    <string name="Done">Готово</string>
+    <string name="Edit">Изменить</string>
+    <string name="EditNumberInfo">Хотите изменить номер?\n\n**%1$s**\n\nЕсли номер указан верно, дождитесь кода подтверждения.</string>
+    <string name="EmailAddressInvalid">Неверный адрес электронной почты.</string>
+    <string name="EmailNotAllowed">Этот почтовый домен не разрешён.</string>
+    <string name="EmailTokenInvalid">Неверный токен электронной почты.</string>
+    <string name="ErrorOccurred">Произошла ошибка.</string>
+    <string name="FloodWait">Слишком много попыток, попробуйте позже</string>
+    <string name="FloodWaitTime">Слишком много попыток, попробуйте снова через %1$s</string>
+    <string name="InvalidCode">Неверный код</string>
+    <string name="InvalidFirstName">Недопустимое имя</string>
+    <string name="InvalidLastName">К сожалению, эту фамилию нельзя использовать</string>
+    <string name="InvalidPhoneNumber">Неверный номер телефона. Проверьте номер и попробуйте снова.</string>
+    <string name="LoginCantAccessThisEmail">Нет доступа к этой почте?</string>
+    <string name="LoginEmailResetButton">Сбросить почту для входа</string>
+    <string name="LoginEmailResetInDoublePattern">%1$s и %2$s</string>
+    <string name="LoginEmailResetInSinglePattern">%1$s</string>
+    <string name="LoginEmailResetInTime">Почта будет сброшена через %1$s.\n*Сбросить сейчас через SMS*</string>
+    <string name="LoginEmailResetMessage">Вы можете изменить почту для входа, если уже вошли в Telegram на другом устройстве. Если у Вас нет доступа к почте %1$s, её можно сбросить с помощью кода из **SMS** через **%2$s**.</string>
+    <string name="LoginEmailResetPleaseWait">Сброс почты, подождите…</string>
+    <string name="LoginEmailResetPremiumRequiredMessage">Из-за высокой стоимости SMS в Вашей стране для немедленного сброса почты с помощью кода из SMS нужна подписка **Telegram Premium**.\n\nВы можете попросить друга подарить Premium для Вашего аккаунта **%1$s**</string>
+    <string name="LoginEmailResetPremiumRequiredTitle">Требуется Telegram Premium</string>
+    <string name="LoginEmailResetTitle">Сброс почты</string>
+    <string name="MissedCallDescriptionSubtitle">В течение нескольких секунд Вам поступит короткий звонок с номера:</string>
+    <string name="MissedCallDescriptionSubtitle2">Введите последние цифры номера, с которого Вам позвонили</string>
+    <string name="MissedCallDescriptionTitle">Введите недостающие цифры</string>
+    <string name="NoMailInstalled">Пожалуйста, отправьте письмо с описанием проблемы на sms@telegram.org</string>
+    <string name="OK">ОК</string>
+    <string name="Paste">Вставить</string>
+    <string name="PhoneNumberFlood">К сожалению, Вы слишком часто удаляли и заново создавали аккаунт. Подождите несколько дней, прежде чем регистрироваться снова.</string>
+    <string name="RequestAnotherSMS">Запросить SMS повторно</string>
+    <string name="ReturnEnteringPhrase">Вернуться к вводу фразы &gt;</string>
+    <string name="ReturnEnteringSMS">Вернуться к вводу кода &gt;</string>
+    <string name="ReturnEnteringWord">Вернуться к вводу слова &gt;</string>
+    <string name="ReturnPhoneCall">Вернуться к звонку &gt;</string>
+    <string name="SMSFee1Text">Операторы связи в Вашей стране берут с Telegram очень высокую плату за SMS.</string>
+    <string name="SMSFee1TextCountry">Операторы связи в Вашей стране (%s) берут с Telegram очень высокую плату за SMS.</string>
+    <string name="SMSFee1Title">Дорогие SMS</string>
+    <string name="SMSFee2Text">Telegram нужно отправить Вам SMS с кодом, чтобы подтвердить Ваш номер телефона.</string>
+    <string name="SMSFee2Title">Требуется подтверждение</string>
+    <string name="SMSFee3Text">Оформите Telegram Premium на 1 неделю, чтобы помочь покрыть расходы на SMS.</string>
+    <string name="SMSFee3Title">Поддержите через **Telegram Premium &gt;**</string>
+    <string name="SMSFeePurchaseText">Получить Telegram Premium на 1 неделю</string>
+    <string name="SMSFeePurchaseTitle">Зарегистрироваться за %s</string>
+    <string name="SMSFeeTitle">Плата за SMS</string>
+    <string name="SMSPhrase">Секретная фраза</string>
+    <string name="SMSPhraseBeginningError">Неверное слово</string>
+    <string name="SMSPhraseBeginningText">Мы отправили SMS с секретной фразой, которая начинается с «**%2$s**», на Ваш телефон **%1$s**.</string>
+    <string name="SMSPhraseError">Неверно, попробуйте ещё раз</string>
+    <string name="SMSPhraseHint">Введите фразу из SMS</string>
+    <string name="SMSPhrasePasteHint">Фразу можно скопировать и вставить сюда.</string>
+    <string name="SMSPhraseText">Мы отправили SMS с секретной фразой на Ваш телефон **%1$s**.</string>
+    <string name="SMSPhraseTitle">Введите фразу из SMS</string>
+    <string name="SMSWord">Секретное слово</string>
+    <string name="SMSWordBeginningError">Неверное слово</string>
+    <string name="SMSWordBeginningText">Мы отправили SMS с секретным словом, которое начинается с «**%2$s**», на Ваш телефон **%1$s**.</string>
+    <string name="SMSWordError">Неверно, попробуйте ещё раз</string>
+    <string name="SMSWordHint">Введите слово из SMS</string>
+    <string name="SMSWordPasteHint">Слово можно скопировать и вставить сюда.</string>
+    <string name="SMSWordText">Мы отправили SMS с секретным словом на Ваш телефон **%1$s**.</string>
+    <string name="SMSWordTitle">Введите слово из SMS</string>
+    <string name="SafetyNetErrorOccurred">Произошла внутренняя ошибка. Попробуйте позже.</string>
+    <string name="SetNewPassword">Задайте новый пароль</string>
+    <string name="SettingsDebug">Отладка</string>
+    <string name="SettingsHelp">Помощь</string>
+    <string name="SignUp">Регистрация</string>
+    <string name="SmsAvailableIn2">Повторно запросить\nSMS можно через %1$d:%2$02d</string>
+    <string name="StartTextPasskey">Введите номер телефона\nили **войдите с ключом доступа &gt;**</string>
+    <string name="Stop">Остановить</string>
+    <string name="StopLoading">Отменить загрузку?</string>
+    <string name="StopLoadingTitle">Остановить загрузку?</string>
+    <string name="TermsOfService">Условия использования</string>
+    <string name="TermsOfServiceLogin">Регистрируясь,\nВы принимаете *Условия использования*.</string>
+    <string name="TosDecline">Нам очень жаль, но это означает, что Вы не сможете зарегистрироваться в Telegram.\n\nВ отличие от других, мы не используем Ваши данные для таргетинга рекламы или иных коммерческих целей. Telegram хранит только ту информацию, которая нужна для работы многофункционального облачного сервиса. Вы можете настроить, как мы используем Ваши данные (например, удалить синхронизированные контакты), в настройках конфиденциальности.\n\nНо если скромные требования Telegram Вас в целом не устраивают, мы не сможем предоставить Вам этот сервис.</string>
+    <string name="Unavailable">Недоступно</string>
+    <string name="UnknownError">Неизвестная ошибка</string>
+    <string name="UnknownErrorCode">Неизвестная ошибка: %s</string>
+    <string name="UpdateAppAlert">К сожалению, Ваше приложение Telegram устарело и не может обработать этот запрос. Пожалуйста, обновите Telegram.</string>
+    <string name="WaitMore">Подождать ещё</string>
+    <string name="Warning">Предупреждение</string>
+    <string name="WrongCodeTitle">Неверный код</string>
+    <string name="YourPasswordReset">Ваш пароль успешно отключён</string>
+</resources>

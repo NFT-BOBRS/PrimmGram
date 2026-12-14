@@ -1,3 +1,5 @@
+// Modified for PrimmGram (2026-12-14): also include values-*/strings*.xml.
+// Licensed under GPL v2 or later.
 package org.telegram.plugin
 
 import com.android.build.api.variant.AndroidComponentsExtension
@@ -21,7 +23,7 @@ class TelegramBuildPlugin : Plugin<Project> {
             ) {
                 localizationFiles.from(
                     project.fileTree("src/main/res") {
-                        include("values-*/strings.xml")
+                        include("values-*/strings*.xml")
                     }
                 )
 
