@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2020.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-14: build-time API credentials; official-only integrations disabled.
  */
 
 package org.telegram.messenger;
@@ -26,12 +28,17 @@ public class BuildVars {
     public static boolean NO_SCOPED_STORAGE = Build.VERSION.SDK_INT <= 29;
     public static String BUILD_VERSION_STRING = BuildConfig.BUILD_VERSION_STRING;
 
-    public static int APP_ID = 4;
-    public static String APP_HASH = "014b35b6184100b085b0d0572f9b5103";
+    // PrimmGram: PrimmGram's own API credentials from my.telegram.org, injected at build time from
+    // PRIMMGRAM_API_ID / PRIMMGRAM_API_HASH (see gradle/primmgram.gradle, docs/API_CREDENTIALS.md).
+    // They are never committed. 0 / "" means the APK was built without them and cannot sign in.
+    public static int APP_ID = BuildConfig.PRIMMGRAM_API_ID;
+    public static String APP_HASH = BuildConfig.PRIMMGRAM_API_HASH;
 
     // SafetyNet key for Google Identity SDK, set it to empty to disable
-    public static String SAFETYNET_KEY = "AIzaSyDqt8P-7F7CPCseMkOiVRgb1LY8RN1bvH8";
-    public static String PLAYSTORE_APP_URL = "https://play.google.com/store/apps/details?id=org.telegram.messenger";
+    // PrimmGram: disabled; the key belongs to Telegram's Google Cloud project.
+    public static String SAFETYNET_KEY = "";
+    // PrimmGram: where "update the app" prompts lead (PrimmGram releases, not Telegram's Play Store page).
+    public static String PLAYSTORE_APP_URL = BuildConfig.PRIMMGRAM_UPDATE_URL;
     public static String HUAWEI_STORE_URL = "https://appgallery.huawei.com/app/C101184875";
     public static String GOOGLE_AUTH_CLIENT_ID = "760348033671-81kmi3pi84p11ub8hp9a1funsv0rn2p9.apps.googleusercontent.com";
 
@@ -41,8 +48,9 @@ public class BuildVars {
     public static boolean IS_BILLING_UNAVAILABLE = false;
 
     // works only on official app ids, disable on your forks
-    public static boolean SUPPORTS_PASSKEYS = true;
-    public static boolean SUPPORTS_FPNV = true;
+    // PrimmGram: disabled as instructed above.
+    public static boolean SUPPORTS_PASSKEYS = false;
+    public static boolean SUPPORTS_FPNV = false;
 
     static {
         if (ApplicationLoader.applicationContext != null) {

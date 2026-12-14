@@ -1,8 +1,12 @@
 import org.gradle.nativeplatform.platform.internal.DefaultNativePlatform
 
+// PrimmGram (modified 2026-12-14): API credentials and the update URL come from
+// gradle/primmgram.gradle instead of hardcoded values, native ABIs are configurable, and
+// Telegram's Firebase project (google-services.json) is no longer applied to the library.
 apply plugin: 'com.android.library'
 apply plugin: 'org.telegram.build-plugin'
 apply plugin: 'idea'
+apply from: rootProject.file('gradle/primmgram.gradle')
 
 idea {
     module {
@@ -162,12 +166,25 @@ android {
 
         multiDexEnabled true
 
+        ndk {
+            abiFilters.addAll(primmAbis)
+        }
+
+        buildConfigField "int", "PRIMMGRAM_API_ID", "${primmApiId}"
+        buildConfigField "String", "PRIMMGRAM_API_HASH", "\"${primmApiHash}\""
+        buildConfigField "String", "PRIMMGRAM_UPDATE_URL", "\"${primmUpdateUrl}\""
+
         externalNativeBuild {
             cmake {
                 version '3.22.1'
                 arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                 targets 'tmessages.49', 'twidget'
             }
+        }
+
+        // PrimmGram: CI caches native object files with ccache between runs.
+        if (primmProp('PRIMMGRAM_CCACHE') == 'true') {
+            externalNativeBuild.cmake.arguments.addAll(['-DCMAKE_C_COMPILER_LAUNCHER=ccache', '-DCMAKE_CXX_COMPILER_LAUNCHER=ccache'])
         }
     }
 
@@ -265,7 +282,9 @@ def getProps(String propName) {
         return "";
     }
 }
-apply plugin: 'com.google.gms.google-services'
+// PrimmGram: the google-services plugin is not applied here. TMessagesProj/google-services.json
+// belongs to Telegram's own Firebase project; PrimmGram's app module applies its own configuration
+// when one is provided (see TMessagesProj_App/build.gradle and docs/BUILDING.md).
 
 task checkVisibility {
     doFirst {

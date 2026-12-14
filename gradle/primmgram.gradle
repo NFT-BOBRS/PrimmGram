@@ -1,0 +1,52 @@
+// PrimmGram build configuration (not part of upstream Telegram).
+//
+// Applied from TMessagesProj/build.gradle and TMessagesProj_App/build.gradle. Reads values that
+// must never be committed (Telegram API credentials, signing keys) from, in order:
+//   1. environment variables (GitHub Actions secrets are passed this way),
+//   2. Gradle properties (-PNAME=value or ~/.gradle/gradle.properties),
+//   3. the git-ignored local.properties file in the repository root.
+// See docs/API_CREDENTIALS.md and docs/BUILDING.md.
+
+def primmLocalProperties = new Properties()
+def primmLocalPropertiesFile = rootProject.file('local.properties')
+if (primmLocalPropertiesFile.exists()) {
+    primmLocalPropertiesFile.withInputStream { primmLocalProperties.load(it) }
+}
+
+ext.primmProp = { String name, String fallback = null ->
+    def value = System.getenv(name)
+    if (!value) {
+        value = project.findProperty(name)
+    }
+    if (!value) {
+        value = primmLocalProperties.getProperty(name)
+    }
+    value = value != null ? value.toString().trim() : null
+    return value ? value : fallback
+}
+
+// Telegram API credentials from https://my.telegram.org (API development tools).
+def apiIdText = primmProp('PRIMMGRAM_API_ID', '0')
+if (!(apiIdText ==~ /\d+/)) {
+    throw new GradleException("PRIMMGRAM_API_ID must be a number, got '${apiIdText}'. See docs/API_CREDENTIALS.md.")
+}
+def apiHash = primmProp('PRIMMGRAM_API_HASH', '')
+if (apiHash && !(apiHash ==~ /[0-9a-fA-F]{32}/)) {
+    throw new GradleException('PRIMMGRAM_API_HASH must be the 32-character hex string from my.telegram.org. See docs/API_CREDENTIALS.md.')
+}
+ext.primmApiId = Integer.parseInt(apiIdText)
+ext.primmApiHash = apiHash
+ext.primmHasApiCredentials = primmApiId != 0 && !primmApiHash.isEmpty()
+if (!primmHasApiCredentials && !rootProject.hasProperty('primmApiWarningShown')) {
+    rootProject.ext.primmApiWarningShown = true
+    logger.warn('PrimmGram: PRIMMGRAM_API_ID / PRIMMGRAM_API_HASH are not set. The APK will build, but ' +
+            'signing in will fail until you build with your own credentials. See docs/API_CREDENTIALS.md.')
+}
+
+// ABIs to compile native code for. The full set matches upstream; CI narrows it to arm64-v8a
+// because every extra ABI repeats the whole native build.
+ext.primmAbis = primmProp('PRIMMGRAM_ABIS', 'armeabi-v7a,arm64-v8a,x86,x86_64')
+        .split(',').collect { it.trim() }.findAll { it }
+
+// Where the app sends users when Telegram's servers report that the client is outdated.
+ext.primmUpdateUrl = primmProp('PRIMMGRAM_UPDATE_URL', 'https://github.com/NFT-BOBRS/nft-bobrs/releases')

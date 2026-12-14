@@ -7,11 +7,11 @@ plugins {
     id 'gradlebuild.media3-settings-logic'
 }
 
+// PrimmGram (modified 2026-12-14): only the main app module and the test app are part of the
+// build. The Huawei AppGallery, HockeyApp beta and telegram.org standalone distributions are
+// Telegram's own store channels; their directories are kept unchanged for upstream merges.
 include ':TMessagesProj'
 include ':TMessagesProj_App'
-include ':TMessagesProj_AppHuawei'
-include ':TMessagesProj_AppHockeyApp'
-include ':TMessagesProj_AppStandalone'
 include ':TMessagesProj_AppTests'
 // Third-party modules, kept in TMessagesProj_Modules (media3 is an included build there, below).
 include ':TMessagesProj_Modules:webrtc'

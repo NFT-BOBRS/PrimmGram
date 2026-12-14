@@ -14,3 +14,9 @@ TMessagesProj_AppHockeyApp/afat/
 TMessagesProj_AppStandalone/afat/
 TMessagesProj_AppHuawei/afat/
 TMessagesProj/jni/ffmpeg/build_android
+
+# PrimmGram: never commit secrets (API credentials go in local.properties, which is ignored above)
+*.jks
+/primmgram*.keystore
+/.ccache/
+/dist/
