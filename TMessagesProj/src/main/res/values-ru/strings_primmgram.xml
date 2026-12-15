@@ -143,4 +143,7 @@
     <string name="PrimmColorsInfo">Цвета Material применяются к встроенным темам. Пользовательские и облачные темы сохраняют свои цвета.</string>
     <string name="PrimmSwatchColor">Цвет %1$d</string>
     <string name="PrimmChatThemes">Темы чатов и обои</string>
+    <!-- Экран приветствия (оформление Material) -->
+    <string name="PrimmWelcomeTitle">PrimmGram</string>
+    <string name="PrimmWelcomeMessage">Неофициальный клиент сети **Telegram**.\nБыстрый, бесплатный и безопасный.</string>
 </resources>

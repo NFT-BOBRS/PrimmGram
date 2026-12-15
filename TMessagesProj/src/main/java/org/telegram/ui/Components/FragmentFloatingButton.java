@@ -1,3 +1,7 @@
+/*
+ * Modified for PrimmGram: with the Material 3 Expressive design system the main floating button is
+ * a Material FAB (rounded square, primary container colours, elevation level 3).
+ */
 package org.telegram.ui.Components;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -7,14 +11,17 @@ import static org.telegram.messenger.AndroidUtilities.lerp;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Outline;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import androidx.annotation.DrawableRes;
+import androidx.core.graphics.ColorUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RawRes;
@@ -25,6 +32,9 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProviderThemed;
 import org.telegram.utils.glass.source.GlassSourceColor;
+
+import com.primmgram.design.ColorRole;
+import com.primmgram.design.DesignEngine;
 
 import java.util.ArrayList;
 
@@ -71,8 +81,19 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
 
         ScaleStateListAnimator.apply(this);
         if (!isSubButton) {
-            setOutlineProvider(ViewOutlineProviderImpl.BOUNDS_OVAL);
-            setTranslationZ(dpf2(0.5f));
+            if (DesignEngine.isMaterial()) {
+                // PrimmGram: Material FAB, a rounded square at elevation level 3
+                setOutlineProvider(new ViewOutlineProvider() {
+                    @Override
+                    public void getOutline(View view, Outline outline) {
+                        outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), materialRadius());
+                    }
+                });
+                setTranslationZ(dpf2(3f));
+            } else {
+                setOutlineProvider(ViewOutlineProviderImpl.BOUNDS_OVAL);
+                setTranslationZ(dpf2(0.5f));
+            }
         }
 
         if (isSubButton) {
@@ -190,15 +211,17 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
                 setBackground(themedBackground = Theme.createInsetRoundRectDrawable(themedBackgroundPressedColor = pressedColor, rad, dp(6)));
             }
         } else {
-            final int iconColor = Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider);
+            final boolean materialColors = DesignEngine.isColorSchemeActive() && resourcesProvider == null;
+            final int iconColor = materialColors ? DesignEngine.color(ColorRole.ON_PRIMARY_CONTAINER) : Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider);
             if (iconColor != themedIconColor || !themedIconColorSet) {
                 themedIconColor = iconColor;
                 themedIconColorSet = true;
                 imageView.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
             }
-            progressView.setProgressColor(Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider));
-            final int color = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
-            final int pressedColor = Theme.getColor(Theme.key_featuredStickers_addButtonPressed, resourcesProvider);
+            progressView.setProgressColor(iconColor);
+            final int color = materialColors ? DesignEngine.color(ColorRole.PRIMARY_CONTAINER) : Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
+            // Material: the pressed state layer is the icon colour at 10%
+            final int pressedColor = materialColors ? ColorUtils.blendARGB(color, iconColor, 0.10f) : Theme.getColor(Theme.key_featuredStickers_addButtonPressed, resourcesProvider);
             if (recolorBackground) {
                 if (color != themedBackgroundColor || pressedColor != themedBackgroundPressedColor) {
                     themedBackgroundColor = color;
@@ -210,9 +233,21 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
             } else {
                 themedBackgroundColor = color;
                 themedBackgroundPressedColor = pressedColor;
-                setBackground(themedBackground = Theme.createSimpleSelectorCircleDrawable(dp(48), color, pressedColor));
+                setBackground(themedBackground = DesignEngine.isMaterial()
+                        ? Theme.createSimpleSelectorRoundRectDrawable(materialRadius(), color, pressedColor)
+                        : Theme.createSimpleSelectorCircleDrawable(dp(48), color, pressedColor));
             }
         }
+    }
+
+    /** Material FAB corner: 16dp (the FAB's medium-large shape), scaled by the corner setting. */
+    private static int materialRadius() {
+        return dp(DesignEngine.shapes().scaled(16));
+    }
+
+    /** The icon colour the button uses (for icons drawn by other views on top of it). */
+    public int getIconColor() {
+        return themedIconColor;
     }
 
     public static final int SIZE = 48;

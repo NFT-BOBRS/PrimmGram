@@ -30,4 +30,7 @@
     <string name="PrimmColorsInfo">Material colours apply to the built-in themes. Custom and cloud themes keep their own colours.</string>
     <string name="PrimmSwatchColor">Colour %1$d</string>
     <string name="PrimmChatThemes">Chat themes and wallpapers</string>
+    <!-- Welcome screen (Material design) -->
+    <string name="PrimmWelcomeTitle">PrimmGram</string>
+    <string name="PrimmWelcomeMessage">An unofficial client for the **Telegram** network.\nFast, free and secure.</string>
 </resources>

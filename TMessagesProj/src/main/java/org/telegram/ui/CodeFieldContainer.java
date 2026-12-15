@@ -1,3 +1,7 @@
+/*
+ * Modified for PrimmGram: with the Material 3 Expressive design system the code boxes are filled
+ * tonal boxes (12dp corners, larger digits) with a 2dp primary outline when focused.
+ */
 package org.telegram.ui;
 
 import android.content.Context;
@@ -20,11 +24,16 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
 
+import com.primmgram.design.ColorRole;
+import com.primmgram.design.DesignEngine;
+
 public class CodeFieldContainer extends LinearLayout {
     public final static int TYPE_PASSCODE = 10;
 
     Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final boolean material = DesignEngine.isMaterial();
     float strokeWidth;
     public boolean ignoreOnTextChange;
     public boolean isFocusSuppressed;
@@ -40,7 +49,7 @@ public class CodeFieldContainer extends LinearLayout {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-        paint.setStrokeWidth(strokeWidth = AndroidUtilities.dp(1.5f));
+        paint.setStrokeWidth(strokeWidth = AndroidUtilities.dp(material ? 2f : 1.5f));
     }
 
     @Override
@@ -67,6 +76,22 @@ public class CodeFieldContainer extends LinearLayout {
                     AndroidUtilities.rectTmp.inset(offset, offset);
                 }
 
+                if (material) {
+                    // filled box; the outline shows focus, error and success only
+                    final float r = AndroidUtilities.dp(DesignEngine.shapes().scaled(12));
+                    final float focus = codeField.getFocusedProgress();
+                    final float error = codeField.getErrorProgress();
+                    int fill = ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhite), Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated), 0.10f);
+                    fill = ColorUtils.blendARGB(fill, Theme.getColor(Theme.key_text_RedBold), 0.12f * error);
+                    fillPaint.setColor(fill);
+                    canvas.drawRoundRect(AndroidUtilities.rectTmp, r, r, fillPaint);
+                    final float outline = Math.max(focus, Math.max(error, successProgress));
+                    if (outline > 0.01f) {
+                        paint.setAlpha((int) (255 * Math.min(1f, outline)));
+                        canvas.drawRoundRect(AndroidUtilities.rectTmp, r, r, paint);
+                        paint.setAlpha(255);
+                    }
+                } else
                 canvas.drawRoundRect(AndroidUtilities.rectTmp, AndroidUtilities.dp(4), AndroidUtilities.dp(4), paint);
             }
         }
@@ -169,7 +194,7 @@ public class CodeFieldContainer extends LinearLayout {
                 };
 
                 codeField[a].setImeOptions(EditorInfo.IME_ACTION_NEXT | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-                codeField[a].setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
+                codeField[a].setTextSize(TypedValue.COMPLEX_UNIT_DIP, material && length <= 6 ? 24 : 20);
                 codeField[a].setMaxLines(1);
                 codeField[a].setTypeface(AndroidUtilities.bold());
                 codeField[a].setPadding(0, 0, 0, 0);
@@ -196,6 +221,12 @@ public class CodeFieldContainer extends LinearLayout {
                     width = 34;
                     height = 42;
                     gapSize = 7;
+                }
+                if (material && length <= 6 && currentType != LoginActivity.AUTH_TYPE_MISSED_CALL) {
+                    // Material: larger boxes for the usual code lengths
+                    width = currentType == TYPE_PASSCODE ? 48 : 40;
+                    height = currentType == TYPE_PASSCODE ? 56 : 52;
+                    gapSize = currentType == TYPE_PASSCODE ? 12 : 8;
                 }
                 addView(codeField[a], LayoutHelper.createLinear(width, height, Gravity.CENTER_HORIZONTAL, 0, 0, a != length - 1 ? gapSize: 0, 0));
                 codeField[a].addTextChangedListener(new TextWatcher() {
