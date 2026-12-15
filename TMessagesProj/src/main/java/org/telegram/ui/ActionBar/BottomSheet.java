@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram: Material sheet surface (28dp top corners) under Material 3 Expressive.
  */
 
 package org.telegram.ui.ActionBar;
@@ -61,6 +63,9 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import org.telegram.messenger.AndroidUtilities;
+
+import com.primmgram.design.DesignEngine;
+import com.primmgram.ui.SurfaceDrawable;
 import org.telegram.messenger.AnimationNotificationsLocker;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.FileLog;
@@ -1362,7 +1367,11 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
         touchSlop = vc.getScaledTouchSlop();
 
         Rect padding = new Rect();
-        shadowDrawable = new FilterTrackingDrawable(context.getResources().getDrawable(R.drawable.sheet_shadow_round).mutate());
+        final Drawable sheetNinePatch = context.getResources().getDrawable(R.drawable.sheet_shadow_round).mutate();
+        // PrimmGram: under Material the sheet is a rounded surface with 28dp top corners (same padding as the nine-patch)
+        shadowDrawable = new FilterTrackingDrawable(DesignEngine.isMaterial()
+                ? new SurfaceDrawable(sheetNinePatch, AndroidUtilities.dp(DesignEngine.shapes().sheet())).setTopCornersOnly(true).setShadow(AndroidUtilities.dp(8), 0, 0x30000000)
+                : sheetNinePatch);
         shadowDrawable.setColorFilter(themedBackgroundFilter = new PorterDuffColorFilter(internalBackgroundColor = getThemedColor(Theme.key_dialogBackground), PorterDuff.Mode.MULTIPLY));
         shadowDrawable.getPadding(padding);
         backgroundPaddingLeft = padding.left;

@@ -1,4 +1,5 @@
-// Modified for PrimmGram (unofficial client), 2026-12-15: Settings entry for Appearance (PrimmGram design engine).
+// Modified for PrimmGram (unofficial client), 2026-12-15: Settings entry for Appearance (PrimmGram design engine);
+// Material list items in Settings (tonal round icon containers, Material row heights).
 
 package org.telegram.ui;
 
@@ -9,6 +10,9 @@ import static org.telegram.messenger.LocaleController.getString;
 import static org.telegram.ui.PremiumPreviewFragment.applyNewSpan;
 import static org.telegram.ui.PremiumPreviewFragment.applyNewSpanTimed;
 import static org.telegram.ui.Stars.StarGiftSheet.replaceUnderstood;
+
+import com.primmgram.design.DesignEngine;
+import com.primmgram.design.TonalPalette;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -31,6 +35,7 @@ import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
+import android.graphics.Rect;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -1308,9 +1313,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             if (LocaleController.isRTL) {
                 addView(valueView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 20, 0, 0, 0));
                 addView(textLayout, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1, Gravity.CENTER_VERTICAL | Gravity.FILL_HORIZONTAL, 20, 0, mini ? 12 : 18, 0));
-                addView(iconLayout, LayoutHelper.createLinear(28, 28, Gravity.CENTER_VERTICAL | Gravity.RIGHT, 0, 0, mini ? 9 : 18, 0));
+                addView(iconLayout, LayoutHelper.createLinear(materialIcon() ? 40 : 28, materialIcon() ? 40 : 28, Gravity.CENTER_VERTICAL | Gravity.RIGHT, 0, 0, mini ? 9 : materialIcon() ? 14 : 18, 0));
             } else {
-                addView(iconLayout, LayoutHelper.createLinear(28, 28, Gravity.CENTER_VERTICAL | Gravity.LEFT, mini ? 9 : 18, 0, 0, 0));
+                addView(iconLayout, LayoutHelper.createLinear(materialIcon() ? 40 : 28, materialIcon() ? 40 : 28, Gravity.CENTER_VERTICAL | Gravity.LEFT, mini ? 9 : materialIcon() ? 14 : 18, 0, 0, 0));
                 addView(textLayout, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1, Gravity.CENTER_VERTICAL | Gravity.FILL_HORIZONTAL,  mini ? 12 : 18, 0, 20, 0));
                 addView(valueView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 0, 0, 20, 0));
             }
@@ -1322,7 +1327,21 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
             subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider));
             valueView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider));
-            iconBackground.setDrawBorder(hasBackground && (resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark()));
+            final boolean dark = resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark();
+            iconBackground.setDrawBorder(hasBackground && dark && !materialIcon());
+            if (materialIcon() && hasBackground) {
+                // PrimmGram: Material tonal icon container in the item's own hue
+                iconBackground.setMaterial(dark);
+                iconView.setColorFilter(new PorterDuffColorFilter(iconBackground.materialIconColor, PorterDuff.Mode.SRC_IN));
+            } else {
+                iconBackground.clearMaterial();
+                iconView.clearColorFilter();
+            }
+        }
+
+        /** PrimmGram: Material list items (tonal round icon containers, 56/72dp rows). */
+        private boolean materialIcon() {
+            return !mini && DesignEngine.isMaterial();
         }
         @Override
         public void addColorKeys(HashSet<Integer> colors) {
@@ -1362,7 +1381,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
             super.onMeasure(
                 MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(dp(mini ? 44 : twoLines ? 60 : 50), MeasureSpec.EXACTLY)
+                MeasureSpec.makeMeasureSpec(dp(mini ? 44 : materialIcon() ? (twoLines ? 72 : 56) : twoLines ? 60 : 50), MeasureSpec.EXACTLY)
             );
         }
 
@@ -1378,9 +1397,28 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 strokePaint.setShader(strokeGradient);
             }
 
+            private int topColor;
+            private boolean material;
+            private int materialContainerColor;
+            int materialIconColor;
+
             public void setColor(int topColor, int bottomColor) {
+                this.topColor = topColor;
                 gradient = new LinearGradient(0, 0, 0, dp(28), new int[] { topColor, bottomColor }, new float[] { 0, 1 }, Shader.TileMode.CLAMP);
                 paint.setShader(gradient);
+            }
+
+            /** PrimmGram: a tonal circle (tone 90 light, 30 dark) of the item's hue; the icon in tone 10 / 90. */
+            void setMaterial(boolean dark) {
+                final TonalPalette palette = TonalPalette.fromColor(topColor, 40);
+                material = true;
+                materialContainerColor = palette.tone(dark ? 30 : 90);
+                materialIconColor = palette.tone(dark ? 90 : 10);
+                invalidateSelf();
+            }
+
+            void clearMaterial() {
+                material = false;
             }
 
             private boolean border;
@@ -1390,6 +1428,14 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             @Override
             public void draw(@NonNull Canvas canvas) {
+                if (material) {
+                    final Rect b = getBounds();
+                    paint.setShader(null);
+                    paint.setColor(materialContainerColor);
+                    canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), Math.min(b.width(), b.height()) / 2f, paint);
+                    paint.setShader(gradient);
+                    return;
+                }
                 final float r = dp(10);
                 AndroidUtilities.rectTmp.set(getBounds());
                 matrix.reset();

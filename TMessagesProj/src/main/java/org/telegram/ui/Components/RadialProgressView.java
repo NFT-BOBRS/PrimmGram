@@ -23,8 +23,14 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.ui.ActionBar.Theme;
 
+import com.primmgram.design.DesignEngine;
+import com.primmgram.ui.LoadingIndicatorDrawable;
+
 import java.util.HashSet;
 
+/*
+ * Modified for PrimmGram: Material 3 Expressive loading indicator for indeterminate spinners.
+ */
 public class RadialProgressView extends View implements Theme.Colorable {
 
     private long lastUpdateTime;
@@ -270,14 +276,47 @@ public class RadialProgressView extends View implements Theme.Colorable {
         int x = (getMeasuredWidth() - size) / 2;
         int y = (getMeasuredHeight() - size) / 2;
         cicleRect.set(x, y, x + size, y + size);
+        if (drawMaterialIndicator(canvas)) {
+            updateAnimation();
+            return;
+        }
         canvas.drawArc(cicleRect, radOffset, drawingCircleLenght = currentCircleLength, false, progressPaint);
         updateAnimation();
     }
 
     public void draw(Canvas canvas, float cx, float cy) {
         cicleRect.set(cx - size / 2f, cy - size / 2f, cx + size / 2f, cy +  size / 2f);
+        if (drawMaterialIndicator(canvas)) {
+            updateAnimation();
+            return;
+        }
         canvas.drawArc(cicleRect, radOffset, drawingCircleLenght = currentCircleLength, false, progressPaint);
         updateAnimation();
+    }
+
+    private LoadingIndicatorDrawable materialIndicator;
+
+    /**
+     * PrimmGram: under Material an indeterminate spinner of 24dp or more is Material 3 Expressive's
+     * loading indicator (a morphing shape) in the spinner's colour; small spinners inside buttons and
+     * determinate progress keep the arc.
+     */
+    private boolean drawMaterialIndicator(Canvas canvas) {
+        if (!noProgress || toCircle || size < AndroidUtilities.dp(24) || !DesignEngine.isMaterial()) {
+            return false;
+        }
+        if (materialIndicator == null) {
+            materialIndicator = new LoadingIndicatorDrawable(progressColor);
+            materialIndicator.start();
+        }
+        materialIndicator.setColors(progressColor, 0);
+        materialIndicator.setAlpha(progressPaint.getAlpha());
+        // the shape fills 38/48 of its bounds: scale the bounds so the shape is as large as the arc
+        final float half = size / 2f * 48f / 38f;
+        materialIndicator.setBounds((int) (cicleRect.centerX() - half), (int) (cicleRect.centerY() - half), (int) (cicleRect.centerX() + half), (int) (cicleRect.centerY() + half));
+        materialIndicator.draw(canvas);
+        drawingCircleLenght = 0;
+        return true;
     }
 
     public boolean isCircle() {

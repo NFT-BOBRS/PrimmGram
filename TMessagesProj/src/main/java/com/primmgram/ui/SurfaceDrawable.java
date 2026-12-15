@@ -36,6 +36,7 @@ public class SurfaceDrawable extends Drawable {
     private final Rect padding = new Rect();
     private final RectF rect = new RectF();
     private float radius;
+    private boolean topCornersOnly;
 
     /** @param paddingOf the nine-patch whose padding (its shadow inset) this keeps */
     public SurfaceDrawable(@Nullable Drawable paddingOf, float radiusPx) {
@@ -54,6 +55,13 @@ public class SurfaceDrawable extends Drawable {
         if (shadowPaint == null) {
             shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         }
+        invalidateSelf();
+        return this;
+    }
+
+    /** Rounds only the top corners (bottom sheets, which continue below the screen's edge). */
+    public SurfaceDrawable setTopCornersOnly(boolean topOnly) {
+        topCornersOnly = topOnly;
         invalidateSelf();
         return this;
     }
@@ -78,6 +86,9 @@ public class SurfaceDrawable extends Drawable {
             drawShadow(canvas, r);
         }
         canvas.drawRoundRect(rect, r, r, paint);
+        if (topCornersOnly && rect.height() > r) {
+            canvas.drawRect(rect.left, rect.bottom - r, rect.right, rect.bottom, paint);
+        }
     }
 
     private void drawShadow(Canvas canvas, float r) {
@@ -87,6 +98,9 @@ public class SurfaceDrawable extends Drawable {
             shadowPaint.setAlpha(Math.max(1, a));
             shadowPaint.setShadowLayer(shadowRadius, 0, shadowDy, (a << 24) | (shadowColor & 0xffffff));
             canvas.drawRoundRect(rect, r, r, shadowPaint);
+            if (topCornersOnly && rect.height() > r) {
+                canvas.drawRect(rect.left, rect.bottom - r, rect.right, rect.bottom, shadowPaint);
+            }
         } else {
             // hardware canvases before Android 9 draw no shadow layers: a few widening translucent outlines instead
             shadowPaint.clearShadowLayer();
