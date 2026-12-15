@@ -1,3 +1,7 @@
+/*
+ * Modified for PrimmGram: under the Material 3 Expressive design system text bubbles have no tail
+ * (see generateMaterialPath).
+ */
 package org.telegram.ui.ActionBar;
 
 import android.graphics.Bitmap;
@@ -23,6 +27,8 @@ import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.SharedConfig;
+
+import com.primmgram.design.DesignEngine;
 import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.telegram.ui.Components.blur3.utils.NinePatchBuilder;
 
@@ -704,8 +710,43 @@ public class MessageDrawable extends Drawable {
         return path;
     }
 
+    private final float[] materialRadii = new float[8];
+    private final RectF materialRect = new RectF();
+
+    /**
+     * PrimmGram, Material: a bubble without a tail. Large corners, small corners on the sender's
+     * side where messages group and at the bottom (Material's "tail"); the bubble keeps the area
+     * Telegram's tail leaves free, so the content inside does not move.
+     */
+    private void generateMaterialPath(Path path, Rect bounds, int padding, int rad, int nearRad, int top, boolean fullBottom, boolean fullTop) {
+        final int heightHalf = (bounds.height() - padding) >> 1;
+        rad = Math.min(rad, heightHalf);
+        nearRad = Math.min(nearRad, rad);
+        final float left = isOut ? bounds.left + padding : bounds.left + dp(8);
+        final float right = isOut ? bounds.right - dp(8) : bounds.right - padding;
+        final float topEdge = fullTop ? bounds.top + padding : top - topY - dp(2);
+        final float bottomEdge = fullBottom ? bounds.bottom - padding : top - topY + currentBackgroundHeight;
+        final float senderTop = fullTop ? (isTopNear ? nearRad : rad) : 0;
+        final float senderBottom = fullBottom ? nearRad : 0;
+        final float otherTop = fullTop ? rad : 0;
+        final float otherBottom = fullBottom ? (botButtonsBottom ? nearRad : rad) : 0;
+        final float tl = isOut ? otherTop : senderTop, tr = isOut ? senderTop : otherTop;
+        final float br = isOut ? senderBottom : otherBottom, bl = isOut ? otherBottom : senderBottom;
+        materialRadii[0] = materialRadii[1] = tl;
+        materialRadii[2] = materialRadii[3] = tr;
+        materialRadii[4] = materialRadii[5] = br;
+        materialRadii[6] = materialRadii[7] = bl;
+        materialRect.set(left, topEdge, right, bottomEdge);
+        path.addRoundRect(materialRect, materialRadii, Path.Direction.CW);
+    }
+
     private void generatePath(Path path, Rect bounds, int padding, int rad, int smallRad, int nearRad, int top, boolean drawFullBottom, boolean drawFullTop, boolean customPaint) {
         path.rewind();
+        if (currentType != TYPE_MEDIA && DesignEngine.isMaterial()) {
+            final boolean full = drawFullBubble || currentType == TYPE_PREVIEW || customPaint;
+            generateMaterialPath(path, bounds, padding, rad, nearRad, top, full || drawFullBottom, full || drawFullTop);
+            return;
+        }
         int heightHalf = (bounds.height() - padding) >> 1;
         if (rad > heightHalf) {
             rad = heightHalf;

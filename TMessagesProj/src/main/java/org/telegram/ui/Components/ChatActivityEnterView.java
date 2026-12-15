@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram: Material send and voice buttons (rounded squares at rest).
  */
 
 package org.telegram.ui.Components;
@@ -173,6 +175,8 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
+
+import com.primmgram.design.DesignEngine;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.BasePermissionsActivity;
 import org.telegram.ui.Business.BusinessLinksController;
@@ -4662,7 +4666,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         }
                     }
 
-                    final float r = dpf2(19);
+                    final float r = materialActionRadius(dpf2(19));
                     paint.setColor(getThemedColor(Theme.key_chat_messagePanelSend));
                     final float margin = dpf2(3);
                     final float height = dpf2(38);
@@ -19826,6 +19830,14 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     @SuppressLint("ViewConstructor")
+    /**
+     * PrimmGram: under Material the send and voice buttons at rest are rounded squares (14dp), like
+     * PrimmGram's FABs; Telegram draws circles (the given radius).
+     */
+    static float materialActionRadius(float telegramRadius) {
+        return DesignEngine.isMaterial() ? dpf2(DesignEngine.shapes().scaled(14)) : telegramRadius;
+    }
+
     public static class SendButton extends View implements ItemOptions.ScrimView {
         private boolean iconDimmed;
         private final AnimatedFloat iconDimT = new AnimatedFloat(this, 0, 260, CubicBezierInterpolator.EASE_OUT_QUINT);
@@ -20141,7 +20153,8 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
             // user 11-25: no halo around the send button while Always-AI rewrites (aiFx.drawGlow)
             if (isNewDesignSendButton) {
-                canvas.drawRoundRect(backgroundRect, dp(RADIUS), dp(RADIUS), backgroundPaint);
+                final float sendRadius = Math.min(materialActionRadius(dp(RADIUS)), backgroundRect.height() / 2f);
+                canvas.drawRoundRect(backgroundRect, sendRadius, sendRadius, backgroundPaint);
             }
             if (aiFxOn) aiFx.drawUnder(canvas, backgroundRect, backgroundPaint.getColor());
 
