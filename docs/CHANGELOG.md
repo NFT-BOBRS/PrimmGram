@@ -13,6 +13,18 @@ and v3 signatures. The certificate is `CN=PrimmGram, O=PrimmGram`, SHA-256
 `931387b313e2b5bd25363a3c3d0ee5ff541a90b430a83d9e190d295d59aad535`, which matches the pinned
 fingerprint. Artifact `PrimmGram-13.4.6-debug-arm64-v8a-349fb75`.
 
+### Added (identity and motion pass)
+- PrimmGram's own tab glyphs for the bottom navigation. They morph from outline to filled on a
+  spring when a tab is selected; Settings is a turning cookie shape instead of a gear.
+- An original icon set (45 icons) for the Settings list, header search and menu, composer and
+  message menu.
+- An animated PrimmGram launch splash (Android 12 and newer).
+- Original empty-state illustrations on the chat list and in folders.
+- The chat list header lifts on scroll: flat at the top, tonal with background blur when content
+  scrolls under it.
+- All PrimmGram motion follows the system animation setting; continuous decorative motion also
+  stops on power saver.
+
 ### Added
 - Welcome screen with PrimmGram's own illustration: expressive shapes that morph as the pages turn,
   a page indicator, a shape-morphing start button, and PrimmGram's name and description on the

@@ -1,5 +1,21 @@
 # PrimmGram development log
 
+## 2026-12-15: Identity and motion (creative pass)
+
+**Done**
+- Tab glyphs (outline to filled on a spring), 45 original icons as `drawable-anydpi` overrides,
+  the animated splash, empty-state illustrations, a scroll-responsive chat list header, and a
+  single motion policy (system animator setting; power saver for ambient motion).
+- Telegram 13.4.6 already renders hardware blur behind the chat list header (RenderNode,
+  Android 12 and newer); on older Android versions the header is an opaque surface without blur.
+  PrimmGram reuses this and does not add a second blur pipeline.
+
+**Verified:** compiles, resources link, the 20 design unit tests pass, the anydpi overrides are in
+the resource table next to Telegram's densities. Glyph, icon, splash and illustration geometry was
+previewed as SVG outside Android (not app screenshots).
+
+**Not verified:** anything on a device; frame rates (not measured).
+
 ## 2026-12-15: Material 3 Expressive redesign (milestones A to G)
 
 The first Phase 4 pass mostly changed colours and the navigation bar. This pass changes the

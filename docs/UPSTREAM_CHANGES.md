@@ -109,3 +109,17 @@ New PrimmGram files: `com/primmgram/design/ShapeMath.java`, `SpringCurve.java`, 
 `SurfaceDrawable.java` (top corners only); `res/drawable/primm_mark.xml`; the strings
 `PrimmWelcomeTitle` and `PrimmWelcomeMessage` (English and Russian); tests `ShapeMathTest`,
 `SpringCurveTest`, `SpringValueTest`; `docs/REDESIGN.md`, `docs/CHANGELOG.md`.
+
+## 2026-12-15: PrimmGram identity and motion (creative pass)
+
+| File | Change |
+|---|---|
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | Main tabs draw PrimmGram's glyphs (`PrimmTabIconDrawable`) in place of the Lottie icons, under Material |
+| `TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogsEmptyCell.java` | PrimmGram illustrations in place of the Lottie mascot, under Material |
+| `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java` | Scroll-responsive header (`drawMaterialHeader`), under Material |
+| `TMessagesProj/src/main/res/values-v31/styles.xml`, `values-night/styles.xml` | Launch splash icon `primm_splash`; dark splash background `#17151c` |
+
+Resource overrides (Telegram's files are not modified): 45 icons in `res/drawable-anydpi/` take
+precedence over Telegram's icons of the same names. New PrimmGram files: `com/primmgram/ui/PrimmGlyphs.java`,
+`PrimmTabIconDrawable.java`, `PrimmIllustrationDrawable.java`, `MotionPolicy.java`;
+`res/drawable/primm_splash.xml`; `tools/primm_icons.py`, `tools/primm_splash.py`.
