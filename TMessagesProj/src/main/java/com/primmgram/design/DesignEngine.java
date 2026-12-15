@@ -1,0 +1,171 @@
+/*
+ * This file is part of PrimmGram, an unofficial Telegram client based on Telegram for Android.
+ * It is licensed under GNU GPL v. 2 or later. You should have received a copy of the license
+ * in this archive (see LICENSE).
+ */
+
+package com.primmgram.design;
+
+import android.content.Context;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.FileLog;
+import org.telegram.ui.ActionBar.Theme;
+
+/**
+ * PrimmGram's design engine: the active design system, its colour scheme, shapes and motion.
+ *
+ * <p>Colours reach every screen through Telegram's theme: after Telegram computes a theme's colour
+ * table, {@link #buildThemeOverrides} maps it to the Material scheme, and {@code Theme.getColor}
+ * returns the mapped colour. A settings change calls {@link #invalidate}, which refreshes the theme;
+ * Telegram's own theme-change notification then redraws all open screens, so changes apply live.
+ */
+public final class DesignEngine {
+
+    private DesignEngine() {
+    }
+
+    private static volatile ColorScheme lightScheme, darkScheme;
+    private static volatile ShapeTokens shapes;
+    private static volatile MotionTokens motion;
+    private static int dynamicFingerprint;
+    private static volatile DesignSystem system;
+
+    /** The active design system (cached: it is read while drawing). */
+    public static DesignSystem system() {
+        DesignSystem s = system;
+        if (s == null) {
+            system = s = DesignSettings.designSystem();
+        }
+        return s;
+    }
+
+    public static boolean isMaterial() {
+        return system() == DesignSystem.MATERIAL3_EXPRESSIVE;
+    }
+
+    /** Whether Material colours replace the theme's colours. */
+    public static boolean isColorSchemeActive() {
+        return isMaterial() && DesignSettings.colorSource() != DesignSettings.ColorSource.THEME;
+    }
+
+    public static ShapeTokens shapes() {
+        ShapeTokens s = shapes;
+        if (s == null) {
+            shapes = s = new ShapeTokens(DesignSettings.cornerScale());
+        }
+        return s;
+    }
+
+    public static MotionTokens motion() {
+        MotionTokens m = motion;
+        if (m == null) {
+            motion = m = new MotionTokens(DesignSettings.motionSpeed());
+        }
+        return m;
+    }
+
+    public static ColorScheme scheme(boolean dark) {
+        ColorScheme s = dark ? darkScheme : lightScheme;
+        if (s == null) {
+            s = createScheme(dark);
+            if (dark) {
+                darkScheme = s;
+            } else {
+                lightScheme = s;
+            }
+        }
+        return s;
+    }
+
+    /** The scheme of the current theme (light or dark). */
+    public static ColorScheme scheme() {
+        return scheme(Theme.isCurrentThemeDark());
+    }
+
+    public static int color(ColorRole role) {
+        return scheme().get(role);
+    }
+
+    /** The seed of the scheme (for previews); the dynamic scheme's primary for Material You. */
+    public static int seedColor() {
+        switch (DesignSettings.colorSource()) {
+            case CUSTOM:
+                return DesignSettings.customSeed();
+            case DYNAMIC:
+                return scheme(false).primary.tone(40);
+            default:
+                return DesignSettings.PRIMMGRAM_SEED;
+        }
+    }
+
+    private static ColorScheme createScheme(boolean dark) {
+        final Context context = ApplicationLoader.applicationContext;
+        final DesignSettings.ColorSource source = DesignSettings.colorSource();
+        if (source == DesignSettings.ColorSource.DYNAMIC && context != null && DesignSettings.isDynamicColorSupported()) {
+            try {
+                dynamicFingerprint = DynamicColors.fingerprint(context);
+                return DynamicColors.scheme(context, dark);
+            } catch (Throwable e) {
+                FileLog.e(e);
+            }
+        }
+        return ColorScheme.fromSeed(source == DesignSettings.ColorSource.CUSTOM ? DesignSettings.customSeed() : DesignSettings.PRIMMGRAM_SEED, dark);
+    }
+
+    /**
+     * Material overrides for a theme's colour table, or null when the theme keeps its own colours:
+     * Material colours apply to Telegram's built-in themes (day and night variants); a custom or
+     * cloud theme the user chose keeps its colours.
+     */
+    public static ColorOverrides buildThemeOverrides(Theme.ThemeInfo theme, int[] base, int accentColor) {
+        if (!isColorSchemeActive() || theme == null || theme.info != null || theme.pathToFile != null && theme.assetName == null) {
+            return null;
+        }
+        try {
+            final TelegramThemeKeys keys = TelegramThemeKeys.get();
+            if (keys.excluded.length != base.length) {
+                return null;
+            }
+            double accentHue = ColorMath.hue(0xff3390ec);
+            if (ColorMath.chroma(accentColor) >= ThemeColorMapper.NEUTRAL_CHROMA) {
+                accentHue = ColorMath.hue(accentColor);
+            }
+            return ThemeColorMapper.map(base, scheme(theme.isDark()), accentHue, keys.roleLight, keys.roleDark, keys.excluded, keys.accentFamily);
+        } catch (Throwable e) {
+            FileLog.e(e);
+            return null;
+        }
+    }
+
+    /** Drops cached schemes and tokens and re-applies the current theme, live. */
+    public static void invalidate() {
+        lightScheme = null;
+        darkScheme = null;
+        system = null;
+        shapes = null;
+        motion = null;
+        AndroidUtilities.runOnUIThread(Theme::refreshThemeColors);
+    }
+
+    /** Called on configuration changes: a new wallpaper changes the Material You palettes. */
+    public static void onConfigurationChanged() {
+        final Context context = ApplicationLoader.applicationContext;
+        if (context == null || !DesignSettings.isDynamicColorSupported() || DesignSettings.colorSource() != DesignSettings.ColorSource.DYNAMIC) {
+            return;
+        }
+        try {
+            if (DynamicColors.fingerprint(context) != dynamicFingerprint) {
+                invalidate();
+            }
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+    }
+
+    public static void setColorSource(DesignSettings.ColorSource source, int customSeed) {
+        DesignSettings.setColorSource(source, customSeed);
+        invalidate();
+    }
+}

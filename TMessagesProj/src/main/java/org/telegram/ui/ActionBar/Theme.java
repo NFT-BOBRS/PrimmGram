@@ -4,6 +4,9 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-15: colours of built-in themes can come from the
+ * PrimmGram design engine (com.primmgram.design), consulted in getColor.
  */
 
 package org.telegram.ui.ActionBar;
@@ -5891,6 +5894,7 @@ public class Theme {
         applyCalculatedArticleCodeColors(currentColorsNoAccent, colors, currentTheme.isDark());
         shouldDrawGradientIcons = gradientIcons;
         currentColors = colors;
+        designColorOverrides = buildDesignColorOverrides(colors);
         if (!messages) {
             boolean async = !(LaunchActivity.getLastFragment() instanceof ChatActivity);
             reloadWallpaper(async);
@@ -8783,7 +8787,27 @@ public class Theme {
                 return animatingColors.valueAt(index);
             }
         }
+        // PrimmGram: the design engine's Material colours for this theme, if any
+        final com.primmgram.design.ColorOverrides design = designColorOverrides;
+        if (design != null && design.has(key)) {
+            return design.get(key);
+        }
         return getColorFromTable(currentColors, key, isDefault);
+    }
+
+    /** PrimmGram: Material colours for the current theme, rebuilt with every colour table (see refreshThemeColors). */
+    private static volatile com.primmgram.design.ColorOverrides designColorOverrides;
+
+    /** PrimmGram: the design engine's mapping of the theme's final colours, or null to keep them. */
+    private static com.primmgram.design.ColorOverrides buildDesignColorOverrides(SparseIntArray table) {
+        if (currentTheme == null || !com.primmgram.design.DesignEngine.isColorSchemeActive()) {
+            return null;
+        }
+        final int[] base = new int[colorsCount];
+        for (int key = 0; key < colorsCount; key++) {
+            base[key] = getColorFromTable(table, key, null);
+        }
+        return com.primmgram.design.DesignEngine.buildThemeOverrides(currentTheme, base, base[key_windowBackgroundWhiteBlueText]);
     }
 
     /**

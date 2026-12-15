@@ -6,6 +6,7 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-14: own contact MIME types.
+ * Modified for PrimmGram, 2026-12-15: refresh the design engine on configuration changes.
  */
 
 package org.telegram.ui;
@@ -7418,6 +7419,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         if (editorView != null) {
             editorView.onConfigurationChanged();
         }
+        // PrimmGram: Android's dynamic colours may have changed with the wallpaper
+        com.primmgram.design.DesignEngine.onConfigurationChanged();
         if (Theme.selectedAutoNightType == Theme.AUTO_NIGHT_TYPE_SYSTEM) {
             Theme.checkAutoNightThemeConditions();
         }
