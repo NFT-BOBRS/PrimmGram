@@ -1,6 +1,7 @@
 // PrimmGram (modified 2026-12-14): signing keys come from secrets instead of the dummy keystore
 // committed upstream, the debug package suffix is ".dev", native ABIs are configurable, and
 // Firebase is applied only with a google-services.json that belongs to PrimmGram.
+// PrimmGram (modified 2026-12-15): CI can require the PrimmGram key (PRIMMGRAM_REQUIRE_SIGNING)
 apply plugin: 'com.android.application'
 apply plugin: 'org.telegram.build-app-plugin'
 apply from: rootProject.file('gradle/primmgram.gradle')
@@ -63,9 +64,17 @@ android {
         }
     }
     def primmSigning = primmKeystore ? signingConfigs.primm : signingConfigs.debug
+    if (primmKeystore && !file(primmKeystore).isFile()) {
+        throw new GradleException("PrimmGram: PRIMMGRAM_KEYSTORE_FILE points to a missing file: ${primmKeystore}")
+    }
+    // CI sets PRIMMGRAM_REQUIRE_SIGNING=true: a build that would fall back to a throwaway key fails instead
+    // (an APK signed with another key cannot update an installed PrimmGram). See docs/SIGNING.md.
+    if (!primmKeystore && primmProp('PRIMMGRAM_REQUIRE_SIGNING') == 'true') {
+        throw new GradleException('PrimmGram: PRIMMGRAM_REQUIRE_SIGNING is set but PRIMMGRAM_KEYSTORE_FILE is not. See docs/SIGNING.md.')
+    }
     if (!primmKeystore) {
         logger.warn('PrimmGram: PRIMMGRAM_KEYSTORE_FILE is not set; APKs are signed with the local debug key. ' +
-                'Builds signed with different keys cannot be installed over each other. See docs/BUILDING.md.')
+                'Builds signed with different keys cannot be installed over each other. See docs/SIGNING.md.')
     }
 
     packaging {

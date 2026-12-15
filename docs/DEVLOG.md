@@ -1,5 +1,30 @@
 # PrimmGram development log
 
+## 2026-12-15: Permanent APK signing
+
+**Problem.** The Phase 4 APK did not install over Phase 3 ("App signature doesn't match"). My
+earlier report wrongly said it would: both CI runs had logged that `PRIMMGRAM_KEYSTORE_BASE64`
+was not set, so each APK was signed with a random debug key created on its build machine and
+deleted with it. That key cannot be recovered, and Android's key rotation would need it. So
+**one uninstall is required** before the first build with the permanent key. See
+[SIGNING.md](SIGNING.md).
+
+**Done**
+- `scripts/create-signing-key.sh` creates the permanent key once on the owner's device (computer or
+  Termux on Android) and stores the four secrets with the GitHub CLI. It never writes inside a git
+  checkout and refuses to replace an existing key or secret. Tested in the sandbox with a
+  throwaway output folder (deleted afterwards): key created, both refusals work, and the
+  fingerprint keytool prints equals the one apksigner reads from an APK signed with the key
+  (v1, v2 and v3 schemes verified).
+- CI fails without the signing secrets (except fork pull requests). It checks that the password
+  and alias open the keystore before building, verifies the APK with `apksigner`, prints the
+  certificate SHA-256, and fails if it differs from `signing/certificate-sha256.txt`.
+- Gradle fails instead of using a debug key when CI requires signing. Tested locally: required
+  without a key fails, a missing keystore path fails, a normal local build still configures.
+
+**Not possible from the build sandbox.** The proxy refuses the GitHub secrets API, so the key
+must be created and stored by the repository owner. Until then every CI build fails on purpose.
+
 ## 2026-12-15: Phase 4 Material 3 Expressive (first pass)
 
 **Checkpoint.** The device-tested Phase 3 build (commit 5474e66) is kept as branch `stable/phase3`

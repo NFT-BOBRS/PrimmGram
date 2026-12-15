@@ -33,6 +33,7 @@ credentials a working build needs.
 
 - [docs/RESEARCH_REPORT.md](docs/RESEARCH_REPORT.md): analysis of the upstream code and plan
 - [docs/BUILDING.md](docs/BUILDING.md): CI builds, secrets, local builds
+- [docs/SIGNING.md](docs/SIGNING.md): the permanent signing key, fingerprint checks, one-time uninstall
 - [docs/API_CREDENTIALS.md](docs/API_CREDENTIALS.md): getting an api_id / api_hash
 - [docs/UPSTREAM_CHANGES.md](docs/UPSTREAM_CHANGES.md): every upstream file PrimmGram modifies
 - [docs/DESIGN_ENGINE.md](docs/DESIGN_ENGINE.md): the design engine (tokens, colours, settings)

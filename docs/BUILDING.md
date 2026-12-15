@@ -22,9 +22,10 @@ Warnings shown in the run summary:
 
 - **NO-API-KEYS** in the file name: the `PRIMMGRAM_API_ID` / `PRIMMGRAM_API_HASH` secrets were not
   set, so the app cannot sign in. See [API_CREDENTIALS.md](API_CREDENTIALS.md).
-- **Signed with a throwaway key**: no signing secrets are set, so every build has a different
-  signature. Android refuses to install it over a previous build: uninstall first (this deletes
-  the app's local data; your Telegram account and cloud chats are unaffected).
+- Every APK from this repository is signed with PrimmGram's permanent key and checked against the
+  pinned certificate fingerprint; a build without the signing secrets fails. See
+  [SIGNING.md](SIGNING.md) (including the one-time uninstall when moving from the early throwaway-key
+  builds).
 
 ### Run a build manually
 
@@ -41,22 +42,14 @@ Actions → **Build APK** → **Run workflow**: choose the branch, `debug` or `r
 | Secret | Purpose |
 |---|---|
 | `PRIMMGRAM_API_ID`, `PRIMMGRAM_API_HASH` | Telegram API credentials ([how to get them](API_CREDENTIALS.md)) |
-| `PRIMMGRAM_KEYSTORE_BASE64` | Your release keystore, base64-encoded |
+| `PRIMMGRAM_KEYSTORE_BASE64` | PrimmGram's permanent signing keystore, base64-encoded (required) |
 | `PRIMMGRAM_KEYSTORE_PASSWORD`, `PRIMMGRAM_KEY_ALIAS`, `PRIMMGRAM_KEY_PASSWORD` | Keystore password, key alias, key password |
 | `PRIMMGRAM_GOOGLE_SERVICES_JSON` (optional) | `google-services.json` of *your* Firebase project, raw or base64 |
 
-### Create a signing key (once, on your computer)
+### Signing key
 
-```bash
-keytool -genkeypair -v -keystore primmgram-release.keystore -alias primmgram \
-  -keyalg RSA -keysize 4096 -validity 10000
-base64 -w0 primmgram-release.keystore > keystore.b64   # macOS: base64 -i primmgram-release.keystore
-```
-
-Put the contents of `keystore.b64` into `PRIMMGRAM_KEYSTORE_BASE64`, and the passwords and alias
-into the other three secrets. **Back up the keystore and its passwords somewhere safe**: if they
-are lost, no future build can be installed as an update over existing installs.
-Never commit the keystore (`*.jks` and `primmgram*.keystore` are git-ignored).
+Create it once with `scripts/create-signing-key.sh`; it stores the four signing secrets itself.
+Details, backups and fingerprint checks: [SIGNING.md](SIGNING.md).
 
 ### Firebase (optional, push notifications)
 
@@ -73,7 +66,7 @@ Requirements (from upstream's Dockerfile and build files): JDK 17+, Android SDK 
 build-tools 36.0.0, NDK 27.2.12479018, CMake 3.22.1, NASM (x86 ABIs only), ~20 GB free disk.
 
 ```bash
-git clone https://github.com/NFT-BOBRS/nft-bobrs.git PrimmGram
+git clone https://github.com/NFT-BOBRS/PrimmGram.git PrimmGram
 cd PrimmGram
 git submodule update --init --recursive --depth=1
 cat > local.properties <<'EOF'
@@ -93,6 +86,7 @@ Configuration keys (environment variable, `-P` Gradle property or `local.propert
 |---|---|---|
 | `PRIMMGRAM_API_ID` / `PRIMMGRAM_API_HASH` | unset | Telegram API credentials |
 | `PRIMMGRAM_ABIS` | all four ABIs | Native ABIs to build |
-| `PRIMMGRAM_KEYSTORE_FILE` + passwords/alias | unset | Signing key; else the local debug key |
+| `PRIMMGRAM_KEYSTORE_FILE` + passwords/alias | unset | Signing key; else the local debug key ([SIGNING.md](SIGNING.md)) |
+| `PRIMMGRAM_REQUIRE_SIGNING` | unset | `true`: fail instead of using a debug key (CI sets it) |
 | `PRIMMGRAM_UPDATE_URL` | GitHub releases page | Target of "update the app" prompts |
 | `PRIMMGRAM_CCACHE` | unset | `true` compiles native code through ccache |

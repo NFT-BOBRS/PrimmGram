@@ -21,3 +21,10 @@ TMessagesProj/jni/ffmpeg/build_android
 /.ccache/
 /dist/
 .kotlin/
+# PrimmGram signing material must never be committed (docs/SIGNING.md)
+*.keystore
+*.p12
+*.pfx
+*.keystore.base64.txt
+primmgram-signing-credentials.txt
+primmgram-signing/

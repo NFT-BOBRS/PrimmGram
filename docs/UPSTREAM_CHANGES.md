@@ -68,3 +68,14 @@ New PrimmGram files: `TMessagesProj/src/main/java/com/primmgram/design/*` (desig
 `TMessagesProj/src/main/java/com/primmgram/ui/*` (Appearance screen, swatches, theme mode,
 surface drawable), `TMessagesProj/src/main/res/drawable/primm_settings_design.xml`,
 `TMessagesProj/src/test/java/com/primmgram/design/DesignColorTest.java`, `docs/DESIGN_ENGINE.md`.
+
+## 2026-12-15: Permanent APK signing
+
+| File | Change |
+|---|---|
+| `TMessagesProj_App/build.gradle` | Fails when `PRIMMGRAM_REQUIRE_SIGNING=true` (set by CI) and no PrimmGram keystore is given, or when the keystore path does not exist |
+
+PrimmGram files: `.github/workflows/build-apk.yml` (signing secrets required except for fork pull
+requests; keystore checked before the build; `apksigner` verification and fingerprint pinning
+after it), `scripts/create-signing-key.sh`, `signing/certificate-sha256.txt`, `docs/SIGNING.md`,
+`.gitignore`.
