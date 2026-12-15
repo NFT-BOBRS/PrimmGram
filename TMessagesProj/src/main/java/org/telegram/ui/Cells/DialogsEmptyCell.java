@@ -4,6 +4,9 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-15: with Material 3 Expressive, the empty
+ * states show PrimmGram's own illustrations (PrimmIllustrationDrawable) in place of the Lottie mascot.
  */
 
 package org.telegram.ui.Cells;
@@ -36,6 +39,9 @@ import org.telegram.ui.Components.BlurredRecyclerView;
 import org.telegram.ui.Components.Easings;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RLottieImageView;
+
+import com.primmgram.design.DesignEngine;
+import com.primmgram.ui.PrimmIllustrationDrawable;
 import org.telegram.ui.Components.TextViewSwitcher;
 
 import java.lang.annotation.Retention;
@@ -75,6 +81,8 @@ public class DialogsEmptyCell extends LinearLayout {
 
     @EmptyType
     private int currentType = TYPE_UNSPECIFIED;
+    /** PrimmGram's illustration shown in place of the Lottie animation (Material design only). */
+    private PrimmIllustrationDrawable primmIllustration;
 
     @RawRes
     private int prevIcon;
@@ -92,6 +100,10 @@ public class DialogsEmptyCell extends LinearLayout {
         imageView.setScaleType(ImageView.ScaleType.CENTER);
         addView(imageView, LayoutHelper.createFrame(100, 100, Gravity.CENTER, 52, 4, 52, 0));
         imageView.setOnClickListener(v -> {
+            if (primmIllustration != null) {
+                primmIllustration.play();
+                return;
+            }
             if (!imageView.isPlaying()) {
                 imageView.setProgress(0.0f);
                 imageView.playAnimation();
@@ -182,8 +194,20 @@ public class DialogsEmptyCell extends LinearLayout {
                 }
             }
             if (prevIcon != icon) {
-                imageView.setAnimation(icon, 100, 100);
-                imageView.playAnimation();
+                if (DesignEngine.isMaterial()) {
+                    final PrimmIllustrationDrawable.Subject subject = icon == R.raw.utyan_newborn
+                        ? PrimmIllustrationDrawable.Subject.CHATS
+                        : icon == R.raw.filter_new ? PrimmIllustrationDrawable.Subject.FOLDER_ADD
+                        : PrimmIllustrationDrawable.Subject.FOLDER_EMPTY;
+                    imageView.clearAnimationDrawable();
+                    primmIllustration = new PrimmIllustrationDrawable(subject);
+                    imageView.setImageDrawable(primmIllustration);
+                    primmIllustration.play();
+                } else {
+                    primmIllustration = null;
+                    imageView.setAnimation(icon, 100, 100);
+                    imageView.playAnimation();
+                }
                 prevIcon = icon;
             }
         } else {
