@@ -1,3 +1,7 @@
+/*
+ * Modified for PrimmGram: under Material colours the search field is a Material search bar
+ * (surface-container-high pill, on-surface-variant icons and hint).
+ */
 package org.telegram.ui.Components;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -39,6 +43,9 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.Theme;
+
+import com.primmgram.design.ColorRole;
+import com.primmgram.design.DesignEngine;
 import org.telegram.ui.Adapters.FiltersView;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 
@@ -275,13 +282,16 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
     @Override
     public void updateColors() {
         final boolean isDark = resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark();
+        // PrimmGram: Material search bar, a pill in the surface-container-high colour with variant icons
+        final boolean materialColors = DesignEngine.isColorSchemeActive() && resourcesProvider == null && !isSectionBackground && !isWhiteBackground;
         bg = isSectionBackground ?
             Theme.createRoundRectDrawableShadowed(dp(20), getThemedColor(Theme.key_windowBackgroundWhite)) :
-            Theme.createRoundRectDrawable(dp(20), isWhiteBackground ? getThemedColor(Theme.key_windowBackgroundWhite) : getThemedColor(Theme.key_windowBackgroundWhiteBlackText, isDark ? 0.07f : 0.05f));
-        searchIcon.setColorFilter(getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.6f), PorterDuff.Mode.MULTIPLY);
-        closeIcon.setColorFilter(getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.6f), PorterDuff.Mode.MULTIPLY);
+            Theme.createRoundRectDrawable(dp(20), materialColors ? DesignEngine.color(ColorRole.SURFACE_CONTAINER_HIGH) : isWhiteBackground ? getThemedColor(Theme.key_windowBackgroundWhite) : getThemedColor(Theme.key_windowBackgroundWhiteBlackText, isDark ? 0.07f : 0.05f));
+        final int iconColor = materialColors ? DesignEngine.color(ColorRole.ON_SURFACE_VARIANT) : getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.6f);
+        searchIcon.setColorFilter(iconColor, materialColors ? PorterDuff.Mode.SRC_IN : PorterDuff.Mode.MULTIPLY);
+        closeIcon.setColorFilter(iconColor, materialColors ? PorterDuff.Mode.SRC_IN : PorterDuff.Mode.MULTIPLY);
         closeIcon.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), 1, dp(17)));
-        editText.setHintTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.5f));
+        editText.setHintTextColor(materialColors ? DesignEngine.color(ColorRole.ON_SURFACE_VARIANT) : getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.5f));
         editText.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
         editText.setCursorColor(getThemedColor(Theme.key_groupcreate_cursor));
         if (blurredBackgroundDrawable != null) {

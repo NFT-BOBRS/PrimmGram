@@ -4,6 +4,9 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram: Material list pressed state, 56dp Material FAB with the stories button
+ * centred above it (see also FragmentSearchField, FragmentFloatingButton).
  */
 
 package org.telegram.ui;
@@ -157,6 +160,8 @@ import org.telegram.ui.ActionBar.INavigationLayout;
 import org.telegram.ui.ActionBar.MenuDrawable;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
+
+import com.primmgram.design.DesignEngine;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Adapters.DialogsAdapter;
@@ -4028,6 +4033,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             };
             viewPage.listView.setVerticalScrollBarEnabled(true);
             viewPage.listView.setInstantClick(true);
+            if (DesignEngine.isMaterial()) {
+                // PrimmGram: Material list items, pressed state inset with rounded corners
+                viewPage.listView.setSelectorRadius(dp(DesignEngine.shapes().scaled(16)));
+                viewPage.listView.setSelectorInsets(dp(8), dp(2));
+                viewPage.listView.setSelectorDrawableColor(Theme.getColor(Theme.key_listSelector));
+            }
             viewPage.layoutManager = new LinearLayoutManager(context) {
 
                 @Override
@@ -4665,10 +4676,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         floatingButtonStories.setContentDescription(getString(R.string.StoryPrivacyButtonPost));
         floatingButtonStories.setImageResource(R.drawable.outline_fab_story_24);
         floatingButtonStories.setOnClickListener(v -> openStoriesRecorder());
-        contentView.addView(floatingButtonStories, FragmentFloatingButton.createSubButtonLayoutParams());
+        // PrimmGram: under Material the compose button is a 56dp FAB, the stories button above it centred on it
+        final boolean materialFab = DesignEngine.isMaterial();
+        FrameLayout.LayoutParams storiesLp = FragmentFloatingButton.createSubButtonLayoutParams();
+        if (materialFab) {
+            storiesLp.leftMargin = storiesLp.rightMargin = dp(24);
+        }
+        contentView.addView(floatingButtonStories, storiesLp);
 
         floatingButton3 = new FragmentFloatingButton(context, resourceProvider);
-        contentView.addView(floatingButton3, FragmentFloatingButton.createDefaultLayoutParams());
+        contentView.addView(floatingButton3, materialFab ? FragmentFloatingButton.createDefaultLayoutParamsBig() : FragmentFloatingButton.createDefaultLayoutParams());
         floatingButton3.setOnClickListener(v -> {
             if (parentLayout != null && parentLayout.isInPreviewMode()) {
                 finishPreviewFragment();
@@ -8880,9 +8897,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             floatingButton3.setTranslationY(baseTranslationY);
         }
         if (floatingButtonStories != null) {
-            floatingButtonStories.setTranslationY(baseTranslationY - dp(52));
+            final int storiesOffset = DesignEngine.isMaterial() ? dp(66) : dp(52);
+            floatingButtonStories.setTranslationY(baseTranslationY - storiesOffset);
             if (storyHint != null) {
-                storyHint.setTranslationY(baseTranslationY - dp(52));
+                storyHint.setTranslationY(baseTranslationY - storiesOffset);
             }
         }
     }

@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram: optional selector insets (Material's inset, rounded pressed state).
  */
 
 package org.telegram.ui.Components;
@@ -1741,6 +1743,14 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         selectorRadius = radius;
     }
 
+    private int selectorInsetX, selectorInsetY;
+
+    /** PrimmGram: insets the pressed-state selector from the row's edges (Material list items). */
+    public void setSelectorInsets(int horizontal, int vertical) {
+        selectorInsetX = horizontal;
+        selectorInsetY = vertical;
+    }
+
     public void setTopBottomSelectorRadius(int radius) {
         topBottomSelectorRadius = radius;
     }
@@ -2460,6 +2470,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
             Theme.setMaskDrawableRad(selectorDrawable, position == 0 ? topBottomSelectorRadius : 0, position == getAdapter().getItemCount() - 2 ? topBottomSelectorRadius : 0);
         }
         selectorRect.set(sel.getLeft(), sel.getTop(), sel.getRight(), sel.getBottom() - bottomPadding);
+        if (selectorInsetX != 0 || selectorInsetY != 0) {
+            selectorRect.inset(selectorInsetX, selectorInsetY);
+        }
 //        selectorRect.offset((int) sel.getTranslationX(), (int) sel.getTranslationY());
 
         final boolean enabled = sel.isEnabled();

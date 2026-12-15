@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram: Material list pressed state and 56dp FAB under Material.
  */
 
 package org.telegram.ui;
@@ -77,6 +79,8 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BackDrawable;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
+
+import com.primmgram.design.DesignEngine;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Adapters.ContactsAdapter;
@@ -344,6 +348,12 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         }
 
         listView = new RecyclerListView(context);
+        if (DesignEngine.isMaterial()) {
+            // PrimmGram: Material list items, pressed state inset with rounded corners
+            listView.setSelectorRadius(dp(DesignEngine.shapes().scaled(16)));
+            listView.setSelectorInsets(dp(8), dp(2));
+            listView.setSelectorDrawableColor(Theme.getColor(Theme.key_listSelector));
+        }
         searchListViewAdapter = new SearchAdapter(listView, context, ignoreUsers, selectedContacts, allowUsernameSearch, false, false, allowBots, allowSelf, true, 0, resourceProvider) {
             @Override
             protected void onSearchProgressChanged() {
@@ -762,7 +772,7 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 
         if (!createSecretChat && !returnAsResult) {
             floatingButton = new FragmentFloatingButton(context, resourceProvider);
-            contentView.addView(floatingButton, FragmentFloatingButton.createDefaultLayoutParams());
+            contentView.addView(floatingButton, DesignEngine.isMaterial() ? FragmentFloatingButton.createDefaultLayoutParamsBig() : FragmentFloatingButton.createDefaultLayoutParams());
             floatingButton.setOnClickListener(v -> {
                 if (MessagesController.getInstance(currentAccount).isFrozen()) {
                     AccountFrozenAlert.show(currentAccount);
