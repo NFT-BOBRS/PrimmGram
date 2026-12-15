@@ -71,6 +71,9 @@ public class ExpressiveButton extends TextView {
 
     /** Re-reads the Material scheme (call after the theme or colour source changes). */
     public void updateColors() {
+        if (fillPaint == null || style == null) {
+            return; // called by TextView's constructor, before this class's fields exist
+        }
         final int container, label;
         switch (style) {
             case FILLED:

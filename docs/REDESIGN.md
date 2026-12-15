@@ -66,7 +66,7 @@ screenshot of the app.
 
 | Screen | Status | What changed |
 |---|---|---|
-| Welcome (intro) | Restyled (structure) | PrimmGram illustration replaces Telegram's GL animation; page 1 shows PrimmGram's name and what it is; headline/body type; pill indicator; shape-morphing filled button; text-button language switch; tonal theme toggle |
+| Welcome (intro) | Restyled (structure) | PrimmGram illustration replaces Telegram's GL animation; page 1 shows PrimmGram's name and what it is; headline/body type; pill indicator; shape-morphing filled button; text-button language switch; 48dp circular theme toggle |
 | Phone number | Partial | Headline title; Material FAB; fields are Telegram's outlined fields in Material colours |
 | Country selection | Colours only | |
 | Code entry (SMS, call, email, fragment) | Partial | Headline title; filled tonal code boxes (12dp) with a 2dp focus outline and larger digits |
