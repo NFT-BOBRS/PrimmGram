@@ -79,3 +79,33 @@ PrimmGram files: `.github/workflows/build-apk.yml` (signing secrets required exc
 requests; keystore checked before the build; `apksigner` verification and fingerprint pinning
 after it), `scripts/create-signing-key.sh`, `signing/certificate-sha256.txt`, `docs/SIGNING.md`,
 `.gitignore`.
+
+## 2026-12-15: Material 3 Expressive redesign (milestones A to G)
+
+Every change below applies only under the Material 3 Expressive design system; otherwise the code
+path is upstream's. See `docs/REDESIGN.md` for the screen-by-screen status.
+
+| File | Change |
+|---|---|
+| `TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java` | Material welcome screen: PrimmGram illustration instead of the GL animation, PrimmGram first page, Material type, page indicator, button, language switch, theme toggle |
+| `TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java` | Headline titles; the FAB arrow takes the FAB's icon colour |
+| `TMessagesProj/src/main/java/org/telegram/ui/CodeFieldContainer.java` | Filled tonal code boxes with a focus outline, larger boxes and digits |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentFloatingButton.java` | Material FAB (rounded square, primary container, elevation 3) |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java` | Optional selector insets |
+| `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java` | Inset rounded pressed state; 56dp FAB with the stories button centred above it |
+| `TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java` | Inset rounded pressed state; 56dp FAB |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentSearchField.java` | Material search bar colours |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java` | Bubbles without a tail (`generateMaterialPath`) |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java` | Send and voice buttons rest as rounded squares |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java` | Sheet surface with 28dp top corners |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/RadialProgressView.java` | M3E loading indicator for indeterminate spinners of 24dp or more |
+| `TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java` | Tonal round icon containers and Material row heights in the main settings |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java` | Connected button group |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java` | Material 3 switch |
+
+New PrimmGram files: `com/primmgram/design/ShapeMath.java`, `SpringCurve.java`, `SpringValue.java`;
+`com/primmgram/ui/ExpressiveShapeDrawable.java`, `LoadingIndicatorDrawable.java`,
+`ExpressiveButton.java`, `PageIndicatorView.java`, `WelcomeHeroView.java`; changes to
+`SurfaceDrawable.java` (top corners only); `res/drawable/primm_mark.xml`; the strings
+`PrimmWelcomeTitle` and `PrimmWelcomeMessage` (English and Russian); tests `ShapeMathTest`,
+`SpringCurveTest`, `SpringValueTest`; `docs/REDESIGN.md`, `docs/CHANGELOG.md`.

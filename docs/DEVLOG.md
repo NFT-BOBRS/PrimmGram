@@ -1,5 +1,29 @@
 # PrimmGram development log
 
+## 2026-12-15: Material 3 Expressive redesign (milestones A to G)
+
+The first Phase 4 pass mostly changed colours and the navigation bar. This pass changes the
+components and the layout of screens. Rollback point: branch `stable/phase4-signed` (2e87873).
+
+**Done, by milestone**
+- **A, design system:** expressive shape maths with morphing, analytic springs from Material's
+  motion tokens, a value that follows its spring while drawing, a shape drawable, and the M3E
+  loading indicator. 20 unit tests pass.
+- **B, onboarding:** the welcome screen has PrimmGram's illustration and identity. Login has
+  headline titles, the Material FAB and filled code boxes.
+- **C, main:** the chat list and contacts have an inset rounded pressed state and 56dp FABs, and
+  the search bar uses Material colours.
+- **D, conversations:** bubbles have no tail. Send and voice are rounded squares.
+- **E to G:** sheets have 28dp top corners. Loading uses the M3E indicator. Main settings rows
+  have tonal icons and Material heights. Profile actions form a connected button group. Switches
+  are Material 3 switches.
+
+Each milestone was compiled and committed separately.
+
+**Not verified.** Nothing ran on a device: the build environment has no Android emulator (no
+KVM), so there are no screenshots. The status of each screen, with what remains, is in
+[REDESIGN.md](REDESIGN.md).
+
 ## 2026-12-15: Permanent APK signing
 
 **Problem.** The Phase 4 APK did not install over Phase 3 ("App signature doesn't match"). My
