@@ -4,6 +4,9 @@ Android installs an update only if it is signed with the **same certificate** as
 Every PrimmGram APK must therefore be signed with one permanent key. This page explains how that
 key is created, stored and checked.
 
+**Current certificate SHA-256**, pinned in [`signing/certificate-sha256.txt`](../signing/certificate-sha256.txt):
+`931387b313e2b5bd25363a3c3d0ee5ff541a90b430a83d9e190d295d59aad535`
+
 ## Why the Phase 4 APK did not install over Phase 3
 
 The signing secrets had not been created yet. Without them the build fell back to the Android
@@ -94,7 +97,9 @@ files.
 - **A build fails if the signing secrets are missing.** The only exception is a pull request from
   a fork, which gets no secrets. It builds with a throwaway key and its file name ends in
   `-THROWAWAY-KEY`.
-- After the build, `apksigner verify --print-certs` checks the signature and reads the
+- APKs carry v1, v2 and v3 signatures: v1 and v2 cover every Android version PrimmGram supports,
+  and v3 makes a later key rotation possible.
+- After the build, `apksigner verify --print-certs` checks the signature (v1 and v2 are required) and reads the
   certificate's SHA-256. The build **fails** if it differs from the fingerprint pinned in
   [`signing/certificate-sha256.txt`](../signing/certificate-sha256.txt). The fingerprint appears in
   the run's summary and as a notice.

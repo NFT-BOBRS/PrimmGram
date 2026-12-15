@@ -1,3 +1,4 @@
 # SHA-256 fingerprint of PrimmGram's APK signing certificate (public; never the key itself).
 # CI checks every APK it builds against the fingerprint below and fails on any other key.
-# One line: 64 hex digits, colons optional. Empty until the permanent key is created (docs/SIGNING.md).
+# One line: 64 hex digits, colons optional. Pinned 2026-12-15 from the first build signed with the permanent key (CI run 49568353745).
+931387b313e2b5bd25363a3c3d0ee5ff541a90b430a83d9e190d295d59aad535

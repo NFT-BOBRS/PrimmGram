@@ -25,6 +25,13 @@ deleted with it. That key cannot be recovered, and Android's key rotation would 
 **Not possible from the build sandbox.** The proxy refuses the GitHub secrets API, so the key
 must be created and stored by the repository owner. Until then every CI build fails on purpose.
 
+**Key in place (later the same day).** The owner created the key with the script. CI run
+49568353745 confirmed that all four signing secrets are set and open the keystore. apksigner
+verified the APK (v1 and v2; v3 was off by AGP default and is now enabled explicitly).
+Certificate `CN=PrimmGram, O=PrimmGram`, SHA-256
+`931387b313e2b5bd25363a3c3d0ee5ff541a90b430a83d9e190d295d59aad535`, now pinned. Every later build
+is checked against it.
+
 ## 2026-12-15: Phase 4 Material 3 Expressive (first pass)
 
 **Checkpoint.** The device-tested Phase 3 build (commit 5474e66) is kept as branch `stable/phase3`

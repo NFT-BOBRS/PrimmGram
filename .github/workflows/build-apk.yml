@@ -198,6 +198,13 @@ jobs:
           "$APKSIGNER" verify --verbose --print-certs "$APK" > "$RUNNER_TEMP/apksigner.txt" 2>&1 \
             || { cat "$RUNNER_TEMP/apksigner.txt"; echo "::error::apksigner could not verify the APK signature"; exit 1; }
           grep -E "^Verified using|^Signer #1 certificate (DN|SHA-256)" "$RUNNER_TEMP/apksigner.txt"
+          # v1 (Android 6) and v2 (Android 7+) are required; v3 makes a later key rotation possible
+          for scheme in "v1 scheme" "v2 scheme"; do
+            grep -q "^Verified using ${scheme} .*: true" "$RUNNER_TEMP/apksigner.txt" \
+              || { echo "::error::The APK is not signed with the ${scheme}"; exit 1; }
+          done
+          grep -q "^Verified using v3 scheme .*: true" "$RUNNER_TEMP/apksigner.txt" \
+            || echo "::warning::The APK has no v3 signature (needed only for a future key rotation)"
           CERT_SHA256=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/apksigner.txt" | tr 'A-F' 'a-f')
           [ ${#CERT_SHA256} -eq 64 ] || { echo "::error::Could not read the signing certificate's SHA-256"; exit 1; }
           if grep -q '^Signer #2' "$RUNNER_TEMP/apksigner.txt"; then

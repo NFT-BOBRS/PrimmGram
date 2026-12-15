@@ -60,6 +60,10 @@ android {
                 storePassword primmProp('PRIMMGRAM_KEYSTORE_PASSWORD')
                 keyAlias primmProp('PRIMMGRAM_KEY_ALIAS')
                 keyPassword primmProp('PRIMMGRAM_KEY_PASSWORD')
+                // v1 + v2 for every Android version PrimmGram supports; v3 so the key can be rotated later (docs/SIGNING.md)
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
             }
         }
     }
