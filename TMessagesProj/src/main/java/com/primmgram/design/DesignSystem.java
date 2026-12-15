@@ -1,0 +1,41 @@
+/*
+ * This file is part of PrimmGram, an unofficial Telegram client based on Telegram for Android.
+ * It is licensed under GNU GPL v. 2 or later. You should have received a copy of the license
+ * in this archive (see LICENSE).
+ */
+
+package com.primmgram.design;
+
+/**
+ * PrimmGram's design systems. The engine and settings are built for all three; only systems whose
+ * implementation is complete are offered to the user ({@link #isAvailable}).
+ */
+public enum DesignSystem {
+    /** Material 3 Expressive: the default. */
+    MATERIAL3_EXPRESSIVE("m3e", true),
+    /** Matte: flat, opaque surfaces. Not implemented yet. */
+    MATTE("matte", false),
+    /** Liquid Glass: translucent, blurred surfaces (built on upstream's glass renderer). Not implemented yet. */
+    LIQUID_GLASS("glass", false);
+
+    public final String id;
+    private final boolean available;
+
+    DesignSystem(String id, boolean available) {
+        this.id = id;
+        this.available = available;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public static DesignSystem fromId(String id) {
+        for (DesignSystem system : values()) {
+            if (system.id.equals(id) && system.available) {
+                return system;
+            }
+        }
+        return MATERIAL3_EXPRESSIVE;
+    }
+}
