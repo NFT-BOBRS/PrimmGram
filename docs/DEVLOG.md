@@ -1,5 +1,43 @@
 # PrimmGram development log
 
+## 2026-12-15: Phase 4 Material 3 Expressive (first pass)
+
+**Checkpoint.** The device-tested Phase 3 build (commit 5474e66) is kept as branch `stable/phase3`
+on GitHub (a tag could not be pushed from the build sandbox; the tag `v0.1.0-stable` exists
+locally only).
+
+**Done**
+- Design engine (`com.primmgram.design`, see [DESIGN_ENGINE.md](DESIGN_ENGINE.md)): design
+  systems (Material 3 Expressive implemented; Matte and Liquid Glass declared only), Material 3
+  colour roles from tonal palettes, Android 12+ wallpaper colours, shape, motion (expressive
+  springs) and type tokens, device-local settings.
+- Material colours applied to Telegram's built-in themes through `Theme.getColor`, live;
+  semantic colours (avatars, charts, premium, calls, stories, gifts, code) untouched; cloud and
+  custom themes unchanged.
+- Settings → Оформление: Светлая / Тёмная / Как в системе (through Telegram's day/night themes
+  and auto-night), colour source (Цвета обоев, PrimmGram, Свой цвет with 12 seed swatches, Цвета
+  темы Telegram), link to Telegram's chat themes and wallpapers.
+- Bottom navigation: Material active indicator behind the icon with a spring, Material surface
+  colour; the four tabs, gestures and long-press menus are unchanged.
+- Dialogs 28dp with 24sp titles, menus 16dp with a soft shadow, fully rounded buttons.
+
+**Verified (locally)**
+- `DesignColorTest`: 8 tests pass (tones, gamut, role-pair contrast >= 4.5:1 for 8 seeds in
+  light and dark, mapping rules).
+- `:TMessagesProj:compileDebugJavaWithJavac`, `:TMessagesProj_App:compileAfatDebugJavaWithJavac`,
+  `:TMessagesProj_App:processAfatDebugResources` succeed; the generated `localization_ru.bin`
+  contains the new Russian strings.
+
+**Not verified yet**
+- Anything on a device: colours on every screen, the indicator animation, dialogs and menus,
+  theme switching. There is no emulator in the build sandbox; this needs the CI APK on a phone.
+
+**Not done yet (Phase 4 continues)**
+- Deeper restyling of the chat list rows, conversation screen and bubbles, message composer,
+  profile and search (they take the Material colours now, but keep Telegram's layouts and shapes).
+- Matte and Liquid Glass design systems; corner-radius, animation-speed, transparency and
+  background controls (customisation studio).
+
 ## 2026-12-14: Phase 3 Russian localization and the four main tabs
 
 **Done**

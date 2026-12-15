@@ -45,3 +45,26 @@ New PrimmGram files: `gradle/primmgram.gradle`, `.github/workflows/build-apk.yml
 New PrimmGram files: `TMessagesProj/src/main/java/com/primmgram/PrimmGramSettings.java`,
 `PrimmGramStrings.java`, `TMessagesProj/src/main/res/values/strings_primmgram.xml`,
 `TMessagesProj/src/main/res/values-ru/strings_primmgram.xml`, `docs/REPOSITORY_MIGRATION.md`.
+
+## 2026-12-15: Phase 4 Material 3 Expressive (design engine, first pass)
+
+| File | Change |
+|---|---|
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java` | After `refreshThemeColors` builds a theme's colour table, the design engine maps it to the Material scheme; `getColor` returns the mapped colour (after theme animations, before the table). Only built-in themes; cloud and custom themes keep their colours |
+| `TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java` | `onConfigurationChanged` lets the design engine pick up new wallpaper colours (Material You) |
+| `TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java` | New Settings entry "Оформление" / Appearance after Chat settings |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | Material active indicator (pill behind the icon, spring animation) for main tabs; label below it |
+| `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | The long-press drag selector is the Material indicator |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/color/impl/BlurredBackgroundProviderImpl.java` | Main tab bar reads as Material's surface container |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java` | 28dp dialog shape (programmatic container keeping the nine-patch padding), 24sp title |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java` | 16dp menu shape with a soft shadow |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuSubItem.java` | First/last row ripples follow the menu corners |
+| `TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/ButtonWithCounterView.java` | Fully rounded buttons by default |
+
+Every change above is conditional on the Material 3 Expressive design system (the default) or, for
+colours, on a Material colour source; with "Telegram theme colours" the theme's own colours apply.
+
+New PrimmGram files: `TMessagesProj/src/main/java/com/primmgram/design/*` (design engine),
+`TMessagesProj/src/main/java/com/primmgram/ui/*` (Appearance screen, swatches, theme mode,
+surface drawable), `TMessagesProj/src/main/res/drawable/primm_settings_design.xml`,
+`TMessagesProj/src/test/java/com/primmgram/design/DesignColorTest.java`, `docs/DESIGN_ENGINE.md`.
