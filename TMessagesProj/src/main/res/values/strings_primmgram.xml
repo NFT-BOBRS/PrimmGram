@@ -14,4 +14,20 @@
     <!-- Optional News tab (offered when Telegram enables News for the account) -->
     <string name="PrimmShowNewsTab">Show News tab</string>
     <string name="PrimmHideNewsTab">Hide News tab</string>
+    <!-- Settings, Appearance (design engine) -->
+    <string name="PrimmDesignTitle">Appearance</string>
+    <string name="PrimmDesignInfo">Theme, colours, Material 3 Expressive</string>
+    <string name="PrimmThemeMode">Theme</string>
+    <string name="PrimmThemeLight">Light</string>
+    <string name="PrimmThemeDark">Dark</string>
+    <string name="PrimmThemeSystem">System</string>
+    <string name="PrimmThemeScheduled">Night mode on a schedule</string>
+    <string name="PrimmColors">Colours</string>
+    <string name="PrimmColorDynamic">Wallpaper colours</string>
+    <string name="PrimmColorPrimmGram">PrimmGram</string>
+    <string name="PrimmColorCustom">Custom colour</string>
+    <string name="PrimmColorTheme">Telegram theme colours</string>
+    <string name="PrimmColorsInfo">Material colours apply to the built-in themes. Custom and cloud themes keep their own colours.</string>
+    <string name="PrimmSwatchColor">Colour %1$d</string>
+    <string name="PrimmChatThemes">Chat themes and wallpapers</string>
 </resources>

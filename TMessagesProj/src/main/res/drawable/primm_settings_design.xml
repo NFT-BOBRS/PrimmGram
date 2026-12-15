@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PrimmGram: Settings, Appearance icon (a palette). Licensed under GNU GPL v. 2 or later. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,3 C7.03,3 3,6.8 3,11.5 C3,15.7 6.25,19.3 10.6,20.9 C11.9,21.4 13.1,20.6 13.1,19.3 L13.1,18.4 C13.1,17.1 14.1,16.1 15.4,16.1 L17.4,16.1 C19.5,16.1 21,14.6 21,12.6 C21,7.3 17,3 12,3 Z M7.6,13.2 A1.55,1.55 0 1,0 7.6,10.1 A1.55,1.55 0 1,0 7.6,13.2 Z M9.4,9.1 A1.55,1.55 0 1,0 9.4,6 A1.55,1.55 0 1,0 9.4,9.1 Z M14.6,9.1 A1.55,1.55 0 1,0 14.6,6 A1.55,1.55 0 1,0 14.6,9.1 Z M17.2,12.6 A1.55,1.55 0 1,0 17.2,9.5 A1.55,1.55 0 1,0 17.2,12.6 Z" />
+</vector>

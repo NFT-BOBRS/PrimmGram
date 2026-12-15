@@ -11,7 +11,9 @@ import android.content.Context;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.LaunchActivity;
 
 /**
  * PrimmGram's design engine: the active design system, its colour scheme, shapes and motion.
@@ -139,14 +141,25 @@ public final class DesignEngine {
         }
     }
 
-    /** Drops cached schemes and tokens and re-applies the current theme, live. */
+    /**
+     * Drops cached schemes and tokens and re-applies the current theme, live: through Telegram's
+     * own theme switch (as a theme or accent change does), which recolours the open screens and
+     * rebuilds the screens behind them; without a screen yet, by refreshing the colour table.
+     */
     public static void invalidate() {
         lightScheme = null;
         darkScheme = null;
         system = null;
         shapes = null;
         motion = null;
-        AndroidUtilities.runOnUIThread(Theme::refreshThemeColors);
+        AndroidUtilities.runOnUIThread(() -> {
+            final Theme.ThemeInfo theme = Theme.getActiveTheme();
+            if (theme != null && LaunchActivity.instance != null) {
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needSetDayNightTheme, theme, Theme.isCurrentThemeNight(), null, -1);
+            } else {
+                Theme.refreshThemeColors();
+            }
+        });
     }
 
     /** Called on configuration changes: a new wallpaper changes the Material You palettes. */

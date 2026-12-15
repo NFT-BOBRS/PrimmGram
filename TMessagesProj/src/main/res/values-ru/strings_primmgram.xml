@@ -127,4 +127,20 @@
     <string name="Warning">Предупреждение</string>
     <string name="WrongCodeTitle">Неверный код</string>
     <string name="YourPasswordReset">Ваш пароль успешно отключён</string>
+    <!-- Настройки, Оформление (дизайн-движок) -->
+    <string name="PrimmDesignTitle">Оформление</string>
+    <string name="PrimmDesignInfo">Тема, цвета, Material 3 Expressive</string>
+    <string name="PrimmThemeMode">Тема</string>
+    <string name="PrimmThemeLight">Светлая</string>
+    <string name="PrimmThemeDark">Тёмная</string>
+    <string name="PrimmThemeSystem">Как в системе</string>
+    <string name="PrimmThemeScheduled">Ночной режим по расписанию</string>
+    <string name="PrimmColors">Цвета</string>
+    <string name="PrimmColorDynamic">Цвета обоев</string>
+    <string name="PrimmColorPrimmGram">PrimmGram</string>
+    <string name="PrimmColorCustom">Свой цвет</string>
+    <string name="PrimmColorTheme">Цвета темы Telegram</string>
+    <string name="PrimmColorsInfo">Цвета Material применяются к встроенным темам. Пользовательские и облачные темы сохраняют свои цвета.</string>
+    <string name="PrimmSwatchColor">Цвет %1$d</string>
+    <string name="PrimmChatThemes">Темы чатов и обои</string>
 </resources>
