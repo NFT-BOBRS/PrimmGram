@@ -1,3 +1,7 @@
+/*
+ * Modified for PrimmGram: under Material the profile's action buttons form a connected button
+ * group (3dp apart, large outer corners, small corners between buttons).
+ */
 package org.telegram.ui.Components;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -11,6 +15,7 @@ import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.RadialGradient;
@@ -37,6 +42,9 @@ import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
 
 import org.telegram.messenger.AndroidUtilities;
+
+import com.primmgram.design.DesignEngine;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
@@ -148,11 +156,16 @@ public class ProfileActionsView extends View {
         invalidate();
     }
 
-    private void drawGlass(Canvas canvas, RectF rect, float radius, float alpha) {
+    private void drawGlass(Canvas canvas, RectF rect, float radius, float alpha, @Nullable float[] radii) {
         if (glassUsed == glass.size()) {
             glass.add(glassFactory.create(this, ProfileButtonsGlass.NO_COLORS).setRadius(radius));
         }
         final BlurredBackgroundDrawable drawable = glass.get(glassUsed++);
+        if (radii != null) {
+            drawable.setRadius(radii[0], radii[2], radii[4], radii[6]);
+        } else {
+            drawable.setRadius(radius);
+        }
         drawable.setBounds((int) rect.left, (int) rect.top, (int) Math.ceil(rect.right), (int) Math.ceil(rect.bottom));
         drawable.setAlpha((int) (0xFF * alpha));
         drawable.draw(canvas);
@@ -207,7 +220,7 @@ public class ProfileActionsView extends View {
         int w = getMeasuredWidth();
         if (w <= 0) return;
 
-        float betweenPadding = xpadding / 2f;
+        float betweenPadding = betweenPadding();
         float width = (w - betweenPadding * Math.max(0, activeCount - 1) - xpadding * 2f) / Math.max(1, activeCount);
 
         this.radialGradient = new RadialGradient(
@@ -235,9 +248,37 @@ public class ProfileActionsView extends View {
         invalidate();
     }
 
+    /** PrimmGram: Material's connected button group puts the buttons 3dp apart. */
+    private float betweenPadding() {
+        return DesignEngine.isMaterial() ? dp(3) : xpadding / 2f;
+    }
+
+    private final float[] groupRadii = new float[8];
+    private final Path groupPath = new Path();
+
+    /**
+     * PrimmGram: corners of a button in Material's connected button group, large on the group's outer
+     * ends and small between buttons. Returns false (one radius for all corners) without Material.
+     */
+    private boolean groupCorners(Action action, float r) {
+        if (!DesignEngine.isMaterial()) {
+            return false;
+        }
+        final float inner = dp(DesignEngine.shapes().scaled(6));
+        final boolean first = action == firstAction, last = action == lastAction;
+        final boolean rtl = LocaleController.isRTL;
+        final float left = (rtl ? last : first) ? r : inner;
+        final float right = (rtl ? first : last) ? r : inner;
+        groupRadii[0] = groupRadii[1] = left;
+        groupRadii[2] = groupRadii[3] = right;
+        groupRadii[4] = groupRadii[5] = right;
+        groupRadii[6] = groupRadii[7] = left;
+        return true;
+    }
+
     private float getItemWidth() {
         int w = getMeasuredWidth();
-        float betweenPadding = xpadding / 2f;
+        float betweenPadding = betweenPadding();
         return (w - betweenPadding * (activeCount - 1) - xpadding * 2f) / activeCount;
     }
 
@@ -260,7 +301,7 @@ public class ProfileActionsView extends View {
             return;
         }
 
-        final float betweenPadding = xpadding / 2f;
+        final float betweenPadding = betweenPadding();
         final float width = getItemWidth();
         float left = xpadding;
         float r = getRoundRadius();
@@ -303,8 +344,9 @@ public class ProfileActionsView extends View {
                 action.rect.width() / 2.0f * (1.0f - action.getScale()),
                 action.rect.height() / 2.0f * (1.0f - action.getScale())
             );
+            final boolean grouped = groupCorners(action, r);
             if (glassFactory != null) {
-                drawGlass(canvas, AndroidUtilities.rectTmp, r, action.getAlpha() * alphaFraction1);
+                drawGlass(canvas, AndroidUtilities.rectTmp, r, action.getAlpha() * alphaFraction1, grouped ? groupRadii : null);
                 continue;
             }
             int wasAlpha = paint.getAlpha();
@@ -312,12 +354,20 @@ public class ProfileActionsView extends View {
             paint.setAlpha((int) (newAlpha * (radialGradient != null ? 0.1f : 1f)));
             paint.setShadowLayer(0, 0, 0, 0);
 
+            if (grouped) {
+                groupPath.rewind();
+                groupPath.addRoundRect(AndroidUtilities.rectTmp, groupRadii, Path.Direction.CW);
+                canvas.drawPath(groupPath, paint);
+            } else
             canvas.drawRoundRect(AndroidUtilities.rectTmp, r, r, paint);
             if (radialGradient != null) {
                 int wasAlpha2 = shaderPaint.getAlpha();
                 shaderPaint.setAlpha((int) (action.getAlpha() * alphaFraction1 * wasAlpha2));
                 matrix.setTranslate(AndroidUtilities.rectTmp.left, AndroidUtilities.rectTmp.top);
                 radialGradient.setLocalMatrix(matrix);
+                if (grouped) {
+                    canvas.drawPath(groupPath, shaderPaint);
+                } else
                 canvas.drawRoundRect(AndroidUtilities.rectTmp, r, r, shaderPaint);
                 shaderPaint.setAlpha(wasAlpha2);
             }
@@ -898,7 +948,7 @@ public class ProfileActionsView extends View {
         float callAnimateFromY = callView.getTop();
         if (isOpen) {
             int c = actions.size();
-            final float betweenPadding = xpadding / 2f;
+            final float betweenPadding = betweenPadding();
             final float width = getItemWidth();
             float left = xpadding;
 

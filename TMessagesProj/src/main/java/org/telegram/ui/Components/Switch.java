@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram: Material 3 switch under Material 3 Expressive (see drawMaterial).
  */
 
 package org.telegram.ui.Components;
@@ -34,6 +36,10 @@ import androidx.annotation.Keep;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.Theme;
+
+import androidx.core.graphics.ColorUtils;
+
+import com.primmgram.design.DesignEngine;
 import org.telegram.ui.Cells.BaseCell;
 
 import me.vkryl.android.animator.BoolAnimator;
@@ -381,6 +387,10 @@ public class Switch extends View implements Theme.Colorable {
         if (getVisibility() != VISIBLE) {
             return;
         }
+        if (iconDrawable == null && drawIconType == 0 && DesignEngine.isMaterial()) {
+            drawMaterial(canvas);
+            return;
+        }
 
         int width = AndroidUtilities.dp(31);
         int thumb = AndroidUtilities.dp(20);
@@ -555,6 +565,49 @@ public class Switch extends View implements Theme.Colorable {
         }
         if (overrideColorProgress != 0) {
             canvas.drawBitmap(overlayBitmap[1], 0, 0, null);
+        }
+    }
+
+    private final Paint materialStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    /**
+     * PrimmGram: Material 3 switch, scaled to the 20dp high view: a track with an outline and a small
+     * thumb when off, a filled track and a larger thumb when on (the thumb grows as it slides).
+     */
+    private void drawMaterial(Canvas canvas) {
+        final float h = AndroidUtilities.dpf2(20), w = AndroidUtilities.dpf2(34);
+        final float x = (getMeasuredWidth() - w) / 2f, y = (getMeasuredHeight() - h) / 2f;
+        final float p = Math.max(0, Math.min(1, progress));
+        final int off = processColor(Theme.getColor(trackColorKey, resourcesProvider));
+        final int on = processColor(Theme.getColor(trackCheckedColorKey, resourcesProvider));
+        final int background = Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider);
+        final int thumbOn = processColor(Theme.getColor(thumbCheckedColorKey, resourcesProvider));
+
+        // track: surface-container-highest-like fill with an outline when off, the checked colour when on
+        final int offFill = ColorUtils.blendARGB(background, off, 0.16f);
+        paint.setColor(ColorUtils.blendARGB(offFill, on, p));
+        rectF.set(x, y, x + w, y + h);
+        canvas.drawRoundRect(rectF, h / 2f, h / 2f, paint);
+        if (p < 1f) {
+            final float sw = AndroidUtilities.dpf2(1.5f);
+            materialStroke.setStyle(Paint.Style.STROKE);
+            materialStroke.setStrokeWidth(sw);
+            materialStroke.setColor(off);
+            materialStroke.setAlpha((int) (Color.alpha(off) * (1f - p)));
+            rectF.inset(sw / 2f, sw / 2f);
+            canvas.drawRoundRect(rectF, h / 2f - sw / 2f, h / 2f - sw / 2f, materialStroke);
+        }
+
+        // thumb: 5dp radius off, 7.5dp on (Material's 16 and 24dp at this scale)
+        final float radius = AndroidUtilities.dpf2(5f + 2.5f * p);
+        final float cx = x + h / 2f + (w - h) * p;
+        final float cy = y + h / 2f;
+        paint.setColor(ColorUtils.blendARGB(off, thumbOn, p));
+        canvas.drawCircle(cx, cy, radius, paint);
+
+        if (rippleDrawable != null) {
+            rippleDrawable.setBounds((int) cx - AndroidUtilities.dp(18), (int) cy - AndroidUtilities.dp(18), (int) cx + AndroidUtilities.dp(18), (int) cy + AndroidUtilities.dp(18));
+            rippleDrawable.draw(canvas);
         }
     }
 
