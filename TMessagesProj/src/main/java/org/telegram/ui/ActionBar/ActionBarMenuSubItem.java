@@ -1,3 +1,5 @@
+// Modified for PrimmGram (unofficial client), 2026-12-15: menu-row ripples follow Material menu corners.
+
 package org.telegram.ui.ActionBar;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -54,7 +56,8 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
     private android.graphics.ColorFilter appliedIconFilter;
     private Drawable appliedSelectorBackground;
 
-    int selectorRad = 12;
+    // PrimmGram: the first and last rows' ripples follow the menu's corners (Material's 16dp with Material 3 Expressive)
+    int selectorRad = com.primmgram.design.DesignEngine.isMaterial() ? Math.round(com.primmgram.design.DesignEngine.shapes().menu()) : 12;
     boolean top;
     boolean bottom;
 

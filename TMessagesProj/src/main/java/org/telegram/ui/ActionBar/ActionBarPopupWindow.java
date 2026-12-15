@@ -4,6 +4,9 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-15: with Material 3 Expressive, popup menus take
+ * Material's large shape (16dp corners) with a soft shadow.
  */
 
 package org.telegram.ui.ActionBar;
@@ -153,6 +156,11 @@ public class ActionBarPopupWindow extends PopupWindow {
             this(context, R.drawable.popup_fixed_alert2, resourcesProvider);
         }
 
+        /** PrimmGram: Material's menu corner radius. */
+        private static float menuCornerRadius() {
+            return dp(com.primmgram.design.DesignEngine.shapes().menu());
+        }
+
         public ActionBarPopupWindowLayout(Context context, int resId, Theme.ResourcesProvider resourcesProvider) {
             this(context, resId, resourcesProvider, 0);
         }
@@ -163,6 +171,11 @@ public class ActionBarPopupWindow extends PopupWindow {
 
             if (resId != 0) {
                 backgroundDrawable = getResources().getDrawable(resId).mutate();
+                if (resId == R.drawable.popup_fixed_alert2 && com.primmgram.design.DesignEngine.isMaterial()) {
+                    // PrimmGram: Material's menu container, with the nine-patch's padding
+                    backgroundDrawable = new com.primmgram.ui.SurfaceDrawable(backgroundDrawable, menuCornerRadius())
+                        .setShadow(AndroidUtilities.dpf2(6), AndroidUtilities.dpf2(2), 0x38000000);
+                }
                 setPadding(dp(8), dp(8), dp(8), dp(8));
             }
             if (backgroundDrawable != null) {
@@ -548,7 +561,8 @@ public class ActionBarPopupWindow extends PopupWindow {
                         } else {
                             path.rewind();
                         }
-                        path.addRoundRect(AndroidUtilities.rectTmp, dp(12), dp(12), Path.Direction.CW);
+                        final float gapClipRadius = backgroundDrawable instanceof com.primmgram.ui.SurfaceDrawable ? menuCornerRadius() : dp(12);
+                        path.addRoundRect(AndroidUtilities.rectTmp, gapClipRadius, gapClipRadius, Path.Direction.CW);
                         canvas.clipPath(path);
                         for (int i = 0; i < linearLayout.getChildCount(); i++) {
                             if (linearLayout.getChildAt(i) instanceof GapView && linearLayout.getChildAt(i).getVisibility() == View.VISIBLE) {

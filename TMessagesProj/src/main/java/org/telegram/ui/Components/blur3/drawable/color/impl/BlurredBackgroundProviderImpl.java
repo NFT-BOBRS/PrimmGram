@@ -1,3 +1,5 @@
+// Modified for PrimmGram (unofficial client), 2026-12-15: main tabs take Material's surface container colour.
+
 package org.telegram.ui.Components.blur3.drawable.color.impl;
 
 import static org.telegram.messenger.AndroidUtilities.dpf2;
@@ -23,7 +25,11 @@ public class BlurredBackgroundProviderImpl {
             .setBackgroundColor((r, isDark) -> {
                 final float alpha = LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) ? 0.85f : 0.76f;
                 final int colorBg = Theme.getColor(Theme.key_windowBackgroundWhite, r);
-                final int colorTarget = Theme.getColor(Theme.key_glass_targetMainTabs, r);
+                int colorTarget = Theme.getColor(Theme.key_glass_targetMainTabs, r);
+                if (r == null && com.primmgram.design.DesignEngine.isColorSchemeActive()) {
+                    // PrimmGram: the bar reads as Material's navigation-bar surface (surface container)
+                    colorTarget = com.primmgram.design.DesignEngine.scheme(isDark).get(com.primmgram.design.ColorRole.SURFACE_CONTAINER);
+                }
                 return solveSrcColor(colorBg, colorTarget, alpha);
             })
             .setStrokeColorTop(0x11000000, 0x06FFFFFF)

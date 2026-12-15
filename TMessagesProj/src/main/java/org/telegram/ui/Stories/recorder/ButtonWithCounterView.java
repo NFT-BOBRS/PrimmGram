@@ -1,3 +1,5 @@
+// Modified for PrimmGram (unofficial client), 2026-12-15: fully rounded buttons with Material 3 Expressive.
+
 package org.telegram.ui.Stories.recorder;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -42,7 +44,9 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
 
     private Theme.ResourcesProvider resourcesProvider;
 
-    private int radiusDp = 8;
+    // PrimmGram: with Material 3 Expressive, buttons are fully rounded by default (Material's 48dp button: 24dp corners);
+    // a caller's own radius (setRoundRadius) still wins
+    private int radiusDp = com.primmgram.design.DesignEngine.isMaterial() ? Math.round(com.primmgram.design.DesignEngine.shapes().buttonDp(48)) : 8;
 
     private final Paint paint;
     public final AnimatedTextView.AnimatedTextDrawable text;
@@ -117,7 +121,7 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
         addView(rippleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         if (filled) {
-            ThemeBind.fillBackground(this, Theme.createRoundRectDrawable(dp(8), backgroundColor = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)), ThemeBind.of(Theme.key_featuredStickers_addButton), resourcesProvider);
+            ThemeBind.fillBackground(this, Theme.createRoundRectDrawable(dp(radiusDp), backgroundColor = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)), ThemeBind.of(Theme.key_featuredStickers_addButton), resourcesProvider);
         }
 
         paint = new Paint(Paint.ANTI_ALIAS_FLAG);

@@ -1,3 +1,8 @@
+/*
+ * Modified for PrimmGram (unofficial client), 2026-12-15: with Material 3 Expressive, main tabs show
+ * Material's active indicator (a pill behind the icon that springs open) in place of the full-tab tint.
+ */
+
 package org.telegram.ui.Components.glass;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -25,6 +30,15 @@ import androidx.annotation.RawRes;
 import androidx.annotation.StringRes;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
+
+import androidx.dynamicanimation.animation.DynamicAnimation;
+import androidx.dynamicanimation.animation.FloatPropertyCompat;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
+
+import com.primmgram.design.ColorRole;
+import com.primmgram.design.DesignEngine;
+import com.primmgram.design.MotionTokens;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ContactsController;
@@ -151,7 +165,12 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     protected void dispatchDraw(@NonNull Canvas canvas) {
         final float viewWidth = hasVisualWidth ? visualWidth : getWidth();
         final float selectedFactor = hasGestureSelectedOverride ? gestureSelectedOverride : isSelectedAnimator.getFloatValue();
-        if (selectedFactor > 0 && !skipDrawSelector) {
+        if (materialIndicator) {
+            final float p = hasGestureSelectedOverride ? gestureSelectedOverride : indicatorProgress;
+            if (p > 0 && !skipDrawSelector) {
+                drawMaterialIndicator(canvas, viewWidth / 2f, p * MathUtils.clamp(attachScale, 0, 1), indicatorColor(resourcesProvider));
+            }
+        } else if (selectedFactor > 0 && !skipDrawSelector) {
             final float alpha = AnimatorUtils.DECELERATE_INTERPOLATOR.getInterpolation(selectedFactor);
 
             paintCounterBackground.setColor(Theme.multAlpha(colorSelected, 0.09f * alpha));
@@ -232,6 +251,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
     public void setSelected(boolean selected, boolean animated) {
         isSelectedAnimator.setValue(selected, animated);
+        if (materialIndicator) {
+            animateIndicator(selected ? 1f : 0f, animated);
+        }
         checkPlayAnimation(animated);
 
         textView.setTypeface(selected ? AndroidUtilities.getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_EXTRA_BOLD) : AndroidUtilities.bold());
@@ -475,6 +497,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         tab.textView.setText(LocaleController.getString(stringRes));
         tab.checkPlayAnimation(false);
         tab.imageView.setLayoutParams(LayoutHelper.createFrame(24, 24, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 4, 0, 0));
+        tab.setupMaterialIndicator(tab.imageView, 24);
         tab.colorDefault = Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider);
         tab.colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
         tab.colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);
@@ -496,6 +519,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         tab.backupImageView = backupImageView;
 
         tab.addView(backupImageView, LayoutHelper.createFrame(22, 22, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 5, 0, 0));
+        tab.setupMaterialIndicator(backupImageView, 22);
         tab.colorDefault = Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider);
         tab.colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
         tab.colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);
@@ -544,6 +568,83 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
     public BackupImageView getBackupImageView() {
         return backupImageView;
+    }
+
+    // PrimmGram: Material 3 navigation-bar active indicator
+
+    /** Material's active indicator: a pill behind the icon (Material's is 56x32 in an 80dp bar; this bar's tabs are 48dp). */
+    public static final float INDICATOR_WIDTH = 52, INDICATOR_HEIGHT = 28, INDICATOR_CENTER_Y = 14;
+
+    private boolean materialIndicator;
+    private float indicatorProgress;
+    private SpringAnimation indicatorSpring;
+    private final Paint indicatorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    private static final FloatPropertyCompat<GlassTabView> INDICATOR_PROGRESS = new FloatPropertyCompat<GlassTabView>("indicator") {
+        @Override
+        public float getValue(GlassTabView view) {
+            return view.indicatorProgress;
+        }
+
+        @Override
+        public void setValue(GlassTabView view, float value) {
+            view.indicatorProgress = value;
+            view.invalidate();
+        }
+    };
+
+    /** With Material 3 Expressive: the icon sits in the indicator and the label below it. */
+    private void setupMaterialIndicator(android.view.View icon, int iconSize) {
+        if (!DesignEngine.isMaterial()) {
+            return;
+        }
+        materialIndicator = true;
+        icon.setLayoutParams(LayoutHelper.createFrame(iconSize, iconSize, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, INDICATOR_CENTER_Y - iconSize / 2f, 0, 0));
+        textView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, INDICATOR_CENTER_Y + INDICATOR_HEIGHT / 2f + 2, 0, 0));
+        indicatorProgress = isSelectedAnimator.getValue() ? 1 : 0;
+    }
+
+    private void animateIndicator(float target, boolean animated) {
+        if (!animated || !isAttachedToWindow() || android.os.Build.VERSION.SDK_INT >= 26 && !android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            if (indicatorSpring != null) {
+                indicatorSpring.cancel();
+            }
+            indicatorProgress = target;
+            invalidate();
+            return;
+        }
+        if (indicatorSpring == null) {
+            indicatorSpring = new SpringAnimation(this, INDICATOR_PROGRESS);
+            indicatorSpring.setMinimumVisibleChange(DynamicAnimation.MIN_VISIBLE_CHANGE_SCALE);
+        }
+        // opening is spatial and may overshoot; closing is an effect and settles without bounce
+        final MotionTokens.Spring tokens = DesignEngine.motion().scaled(target > 0 ? MotionTokens.EXPRESSIVE_FAST_SPATIAL : MotionTokens.FAST_EFFECTS);
+        indicatorSpring.setSpring(new SpringForce(target).setDampingRatio(tokens.dampingRatio).setStiffness(tokens.stiffness));
+        indicatorSpring.start();
+    }
+
+    private void drawMaterialIndicator(Canvas canvas, float cx, float progress, int color) {
+        final float alpha = MathUtils.clamp(progress, 0, 1);
+        // the indicator grows out from the icon's centre, as Material's does
+        final float width = dpf2(INDICATOR_WIDTH) * lerp(0.5f, 1f, progress);
+        final float height = dpf2(INDICATOR_HEIGHT);
+        final float cy = dpf2(INDICATOR_CENTER_Y);
+        tmpRectF.set(cx - width / 2f, cy - height / 2f, cx + width / 2f, cy + height / 2f);
+        indicatorPaint.setColor(Theme.multAlpha(color, alpha));
+        canvas.drawRoundRect(tmpRectF, height / 2f, height / 2f, indicatorPaint);
+    }
+
+    /** The indicator's colour: Material's secondary container, or a tint of the selected colour with the theme's own colours. */
+    public static int indicatorColor(Theme.ResourcesProvider resourcesProvider) {
+        if (DesignEngine.isColorSchemeActive()) {
+            final boolean dark = resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark();
+            return DesignEngine.scheme(dark).get(ColorRole.SECONDARY_CONTAINER);
+        }
+        return Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), 0.14f);
+    }
+
+    public boolean hasMaterialIndicator() {
+        return materialIndicator;
     }
 
     private boolean selfMeasure;

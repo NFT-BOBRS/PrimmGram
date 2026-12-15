@@ -1,3 +1,5 @@
+// Modified for PrimmGram (unofficial client), 2026-12-15: Material active indicator as the dragged tab selector.
+
 package org.telegram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -320,7 +322,9 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
-        if (drawCustomSelector) {
+        if (drawCustomSelector && drawMaterialSelector(canvas)) {
+            // PrimmGram: Material's indicator follows the finger
+        } else if (drawCustomSelector) {
             final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
             final float sWidth = getInterpolatedWidthByX(x, this);
             final float sHeight = getHeight() - getPaddingTop() - getPaddingBottom();
@@ -336,6 +340,24 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
 
     final Paint selectorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    /** PrimmGram: with Material tabs, the dragged selector is Material's active indicator; false for other tabs. */
+    private boolean drawMaterialSelector(Canvas canvas) {
+        View tab = findSelectedTab();
+        if (tab == null && getChildCount() > 0) {
+            tab = getChildAt(0);
+        }
+        if (!(tab instanceof GlassTabView) || !((GlassTabView) tab).hasMaterialIndicator()) {
+            return false;
+        }
+        final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
+        final float width = AndroidUtilities.dpf2(GlassTabView.INDICATOR_WIDTH);
+        final float height = AndroidUtilities.dpf2(GlassTabView.INDICATOR_HEIGHT);
+        final float cy = tab.getTop() + AndroidUtilities.dpf2(GlassTabView.INDICATOR_CENTER_Y);
+        selectorPaint.setColor(GlassTabView.indicatorColor(resourcesProvider));
+        canvas.drawRoundRect(x - width / 2f, cy - height / 2f, x + width / 2f, cy + height / 2f, height / 2f, height / 2f, selectorPaint);
+        return true;
+    }
     final SpringAnimation scaleX = new SpringAnimation(this, DynamicAnimation.SCALE_X, 1f);
     final SpringAnimation scaleY = new SpringAnimation(this, DynamicAnimation.SCALE_Y, 1f);
 
