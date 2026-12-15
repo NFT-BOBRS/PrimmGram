@@ -8,6 +8,11 @@ Tested: the code compiles, 20 design unit tests pass, and the GitHub Actions APK
 with the permanent key and its certificate is checked against the pinned fingerprint. **Not yet
 tested on a device.** See `docs/REDESIGN.md` for the status of each screen.
 
+Build: GitHub Actions run 49598150858 (commit 349fb75) succeeded. `apksigner` verified the v1, v2
+and v3 signatures. The certificate is `CN=PrimmGram, O=PrimmGram`, SHA-256
+`931387b313e2b5bd25363a3c3d0ee5ff541a90b430a83d9e190d295d59aad535`, which matches the pinned
+fingerprint. Artifact `PrimmGram-13.4.6-debug-arm64-v8a-349fb75`.
+
 ### Added
 - Welcome screen with PrimmGram's own illustration: expressive shapes that morph as the pages turn,
   a page indicator, a shape-morphing start button, and PrimmGram's name and description on the
