@@ -6,7 +6,9 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram: Material list pressed state, 56dp Material FAB with the stories button
- * centred above it (see also FragmentSearchField, FragmentFloatingButton).
+ * centred above it (see also FragmentSearchField, FragmentFloatingButton). The header is
+ * scroll-responsive: flat and opaque at the top of the list, tonal with the frosted blur showing
+ * once content scrolls under it (drawMaterialHeader).
  */
 
 package org.telegram.ui;
@@ -161,7 +163,11 @@ import org.telegram.ui.ActionBar.MenuDrawable;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
 
+import com.primmgram.design.ColorRole;
 import com.primmgram.design.DesignEngine;
+import com.primmgram.design.MotionTokens;
+import com.primmgram.design.SpringValue;
+import com.primmgram.ui.MotionPolicy;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Adapters.DialogsAdapter;
@@ -574,6 +580,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private BackDrawable backDrawable;
 
     private final Paint actionBarDefaultPaint = new Paint();
+    /** PrimmGram: 0 = header flat at the top of the list, 1 = lifted over scrolled content. */
+    private final SpringValue primmHeaderLift = new SpringValue(MotionTokens.DEFAULT_EFFECTS, 0f);
 
     private @Nullable ImageView actionModeCloseView;
     private NumberTextView selectedDialogsCountTextView;
@@ -931,6 +939,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         public void drawBlurRect(Canvas canvas, float y, Rect rectTmp, Paint blurScrimPaint) {
+            if (blurScrimPaint == actionBarDefaultPaint && DesignEngine.isMaterial()) {
+                drawMaterialHeader(canvas, y, rectTmp, blurScrimPaint);
+                return;
+            }
             if (!SharedConfig.chatBlurEnabled() || iBlur3SourceGlassFrosted == null || !BlurredBackgroundProviderImpl.checkBlurEnabled(currentAccount, resourceProvider)) {
                 canvas.drawRect(rectTmp, blurScrimPaint);
                 return;
@@ -947,6 +959,38 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             blurScrimPaint.setAlpha(blurAlpha);
             canvas.drawRect(rectTmp, blurScrimPaint);
             blurScrimPaint.setAlpha(oldScrimAlpha);
+        }
+
+        /**
+         * PrimmGram: the Material header lifts with scrolling. With the list at the top it is the flat
+         * surface colour (no blur pass at all); once content is under it, it springs to the tonal
+         * surface container and lets the frosted blur of that content show through.
+         */
+        private void drawMaterialHeader(Canvas canvas, float y, Rect rectTmp, Paint scrimPaint) {
+            final long now = android.os.SystemClock.elapsedRealtime();
+            final RecyclerListView list = viewPages != null && viewPages[0] != null ? viewPages[0].listView : null;
+            final boolean contentUnder = list != null && list.canScrollVertically(-1);
+            primmHeaderLift.setTarget(contentUnder ? 1f : 0f, now, MotionPolicy.animationsEnabled());
+            final float lift = Math.max(0f, Math.min(1f, primmHeaderLift.update(now)));
+            final boolean blur = lift > 0.01f && SharedConfig.chatBlurEnabled() && iBlur3SourceGlassFrosted != null
+                && BlurredBackgroundProviderImpl.checkBlurEnabled(currentAccount, resourceProvider);
+            if (blur) {
+                canvas.save();
+                canvas.translate(0, -y);
+                iBlur3SourceGlassFrosted.draw(canvas, rectTmp.left, rectTmp.top + y, rectTmp.right, rectTmp.bottom + y);
+                canvas.restore();
+            }
+            final int oldColor = scrimPaint.getColor();
+            final int tonal = ColorUtils.blendARGB(oldColor, DesignEngine.color(ColorRole.SURFACE_CONTAINER), lift);
+            final boolean isThemeLight = resourceProvider != null ? !resourceProvider.isDark() : !Theme.isCurrentThemeDark();
+            final int blurAlpha = isThemeLight ? 216 : ChatActivity.ACTION_BAR_BLUR_ALPHA;
+            scrimPaint.setColor(tonal);
+            scrimPaint.setAlpha(blur ? (int) (255 + (blurAlpha - 255) * lift) : Color.alpha(oldColor));
+            canvas.drawRect(rectTmp, scrimPaint);
+            scrimPaint.setColor(oldColor);
+            if (primmHeaderLift.isRunning()) {
+                invalidate();
+            }
         }
 
         @Override
