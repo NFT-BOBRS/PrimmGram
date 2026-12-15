@@ -1,6 +1,8 @@
 /*
  * Modified for PrimmGram (unofficial client), 2026-12-15: with Material 3 Expressive, main tabs show
- * Material's active indicator (a pill behind the icon that springs open) in place of the full-tab tint.
+ * Material's active indicator (a pill behind the icon that springs open) in place of the full-tab tint,
+ * and PrimmGram's own glyphs (PrimmTabIconDrawable, outline to filled on a spring) in place of the
+ * Telegram Lottie icons for Chats, Contacts, Settings, News and Calls.
  */
 
 package org.telegram.ui.Components.glass;
@@ -39,6 +41,8 @@ import androidx.dynamicanimation.animation.SpringForce;
 import com.primmgram.design.ColorRole;
 import com.primmgram.design.DesignEngine;
 import com.primmgram.design.MotionTokens;
+import com.primmgram.ui.PrimmGlyphs;
+import com.primmgram.ui.PrimmTabIconDrawable;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ContactsController;
@@ -324,8 +328,35 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     private boolean iconAtRest;
     private boolean restingSelected;
 
+    /** PrimmGram's glyph for a main tab (Material design only), drawn in place of the Lottie icon. */
+    private PrimmTabIconDrawable primmIcon;
+
+    private static PrimmGlyphs.Glyph primmGlyphFor(TabAnimation animation) {
+        if (animation == null || !DesignEngine.isMaterial()) {
+            return null;
+        }
+        switch (animation) {
+            case CHATS: return PrimmGlyphs.Glyph.CHATS;
+            case CONTACTS: return PrimmGlyphs.Glyph.CONTACTS;
+            case SETTINGS: return PrimmGlyphs.Glyph.SETTINGS;
+            case NEWS: return PrimmGlyphs.Glyph.NEWS;
+            case CALLS: return PrimmGlyphs.Glyph.CALLS;
+            default: return null;
+        }
+    }
+
     private void checkPlayAnimation(boolean animated) {
         final boolean isSelected = isSelectedAnimator.getValue();
+
+        if (primmIcon != null && tabAnimationBot == null) {
+            if (imageView.getDrawable() != primmIcon) {
+                imageView.clearAnimationDrawable();
+                imageView.setImageDrawable(primmIcon);
+                applyColors();
+            }
+            primmIcon.setSelected(isSelected, animated && !iconJumpsWithoutAnimation);
+            return;
+        }
 
         if (tabAnimationBot !=  null) {
             boolean animatedIcon = true;
@@ -494,6 +525,8 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         GlassTabView tab = new GlassTabView(context);
         tab.resourcesProvider = resourcesProvider;
         tab.tabAnimation = tabAnimation;
+        final PrimmGlyphs.Glyph glyph = primmGlyphFor(tabAnimation);
+        tab.primmIcon = glyph != null ? new PrimmTabIconDrawable(glyph) : null;
         tab.textView.setText(LocaleController.getString(stringRes));
         tab.checkPlayAnimation(false);
         tab.imageView.setLayoutParams(LayoutHelper.createFrame(24, 24, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 4, 0, 0));
@@ -792,6 +825,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     public void setTabAnimation(TabAnimation animation) {
         tabAnimation = animation;
         tabAnimationBot = null;
+        if (primmIcon != null) {
+            final PrimmGlyphs.Glyph glyph = primmGlyphFor(animation);
+            primmIcon = glyph != null ? new PrimmTabIconDrawable(glyph) : null;
+        }
         lastIconAnimationRaw = 0;
         lastBotIconId = 0;
         iconAtRest = false;
