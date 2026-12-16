@@ -166,4 +166,25 @@
     <string name="PrimmStreakStop">Сбросить у меня</string>
     <string name="PrimmStreakConfirm">Удалить стрик на этом устройстве? Для нового стрика нужно снова обменяться приглашением и ответом.</string>
     <string name="PrimmStreakLocal">Счётчик хранится на этом устройстве. Код в сообщении связывает приглашение с этим чатом.</string>
+    <!-- PrimmGram settings -->
+    <string name="PrimmModTitle">Настройки мода</string>
+    <string name="PrimmModSummary">Оформление PrimmGram, размытие и стрики</string>
+    <string name="PrimmMaterial">Material 3 Expressive</string>
+    <string name="PrimmModPalette">Тема и цвета</string>
+    <string name="PrimmModScope">Настройки мода действуют для всех аккаунтов на устройстве. Если выключить Material, выбранные цвета сохранятся.</string>
+    <string name="PrimmModList">Список чатов</string>
+    <string name="PrimmModBrand">PrimmGram вместо «Чаты»</string>
+    <string name="PrimmModBlur">Размытие при прокрутке</string>
+    <string name="PrimmModBlurInfo">Чем быстрее листаете, тем сильнее размытие. При остановке оно плавно исчезает.</string>
+    <string name="PrimmModBlurLegacy">На этой версии Android список при прокрутке слегка бледнеет. Для размытия нужен Android 12 или новее.</string>
+    <string name="PrimmModBlurPaused">Сейчас размытие недоступно. Оно зависит от возможностей устройства, настроек анимации и энергосбережения.</string>
+    <string name="PrimmModPrivate">Личные чаты</string>
+    <string name="PrimmModStreaks">Стрики с друзьями</string>
+    <string name="PrimmModCounters">Показывать счётчик 🔥</string>
+    <string name="PrimmModStreakInfo">Начните стрик через меню чата в PrimmGram. Каждый день вы оба должны отправить хотя бы по одному сообщению. Если скрыть 🔥, подсчёт продолжится.</string>
+    <string name="PrimmModStreakOff">Стрики выключены. Сообщения за это время не засчитаются. Если пропустить целый день, серия прервётся.</string>
+    <string name="PrimmModTabs">Нижняя панель</string>
+    <string name="PrimmModNews">Вкладка «Новости»</string>
+    <string name="PrimmModNewsInfo">Вкладка «Новости» заменяет «Контакты» на нижней панели у аккаунтов с доступом к ленте.</string>
+    <string name="PrimmModNewsUnavailable">Telegram пока не открыл доступ к ленте новостей для этого аккаунта.</string>
 </resources>

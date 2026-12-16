@@ -2849,6 +2849,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             currentConnectionState = getConnectionsManager().getConnectionState();
 
             observersGroup.addGlobal(NotificationCenter.emojiLoaded);
+            observersGroup.addGlobal(NotificationCenter.primmChatTitleChanged);
+            observersGroup.addGlobal(NotificationCenter.primmStreakSettingsChanged);
             if (!onlySelect) {
                 observersGroup.addGlobal(NotificationCenter.closeSearchByActiveAction);
                 observersGroup.addGlobal(NotificationCenter.proxySettingsChanged);
@@ -3491,7 +3493,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             } else {
                 statusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(null, dp(26));
                 statusDrawable.center = true;
-                actionBar.setTitle(getString(R.string.PrimmWelcomeTitle), statusDrawable);
+                actionBar.setTitle(com.primmgram.PrimmGramStrings.chatsTitle(), statusDrawable);
                 updateStatus(UserConfig.getInstance(currentAccount).getCurrentUser(), false);
             }
             if (folderId == 0) {
@@ -4492,7 +4494,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 @Override
                 public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                     viewPage.dialogsItemAnimator.onListScroll(-dy);
-                    if (DesignEngine.isMaterial() && !onlySelect && recyclerView.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
+                    if (!onlySelect && recyclerView.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
                         viewPage.listView.scrollBlur.moved(dy);
                     }
                     if (floatingButton3 != null && viewPages != null && viewPage == viewPages[0]) {
@@ -10750,6 +10752,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @SuppressWarnings("unchecked")
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
+        if (id == NotificationCenter.primmChatTitleChanged) {
+            if (statusDrawable != null && actionBar != null) {
+                actionBar.setTitle(com.primmgram.PrimmGramStrings.chatsTitle(), statusDrawable);
+            }
+            if (dialogStoriesCell != null) dialogStoriesCell.updatePrimmTitle();
+            return;
+        }
+        if (id == NotificationCenter.primmStreakSettingsChanged) {
+            AndroidUtilities.cancelRunOnUIThread(primmListTick);
+            if (!isPaused) primmListTick.run();
+            return;
+        }
         if (id == NotificationCenter.primmStreakChanged) {
             refreshPrimmRows((Long) args[0]);
             return;
@@ -11508,7 +11522,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private final Runnable primmListTick = new Runnable() {
         @Override public void run() {
             refreshPrimmRows(0);
-            AndroidUtilities.runOnUIThread(this, com.primmgram.streak.Streaks.untilBoundary(currentAccount));
+            if (com.primmgram.PrimmGramSettings.showStreakCounters()) {
+                AndroidUtilities.runOnUIThread(this, com.primmgram.streak.Streaks.untilBoundary(currentAccount));
+            }
         }
     };
 

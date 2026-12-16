@@ -6,6 +6,7 @@
 
 package com.primmgram.streak;
 
+import com.primmgram.PrimmGramSettings;
 import java.util.List;
 import java.util.TimeZone;
 import org.telegram.messenger.AndroidUtilities;
@@ -49,7 +50,7 @@ public final class Streaks {
     }
 
     public static int count(int account, long peer) {
-        if (!DialogObject.isUserDialog(peer)) return 0;
+        if (!DialogObject.isUserDialog(peer) || !PrimmGramSettings.showStreakCounters()) return 0;
         UserConfig u = UserConfig.getInstance(account);
         String data = u.getPreferences().getString(key(u.getClientUserId(), peer), null);
         return data == null ? 0 : StreakLedger.read(data).count(now(account));
@@ -91,7 +92,8 @@ public final class Streaks {
 
     /** Ignore local echoes until an actual server acknowledgement arrives. */
     public static void confirmed(int account, long peer, TLRPC.Message m) {
-        if (!DialogObject.isUserDialog(peer) || !m.out || !valid(m, peer)) return;
+        if (!DialogObject.isUserDialog(peer) || !PrimmGramSettings.areStreaksEnabled()
+                || !m.out || !valid(m, peer) || m.date < PrimmGramSettings.streaksFrom()) return;
         if (!eligible(account, peer, MessagesController.getInstance(account).getUser(peer))) return;
         StreakLedger ledger = read(account, peer);
         if (handle(ledger, UserConfig.getInstance(account).getClientUserId(), peer, m, now(account))) {
@@ -101,7 +103,9 @@ public final class Streaks {
 
     /** Updates as well as loaded history. Replays are safe, including reversed cache pages. */
     public static void observe(int account, long peer, List<MessageObject> messages) {
-        if (!DialogObject.isUserDialog(peer) || messages == null || messages.isEmpty()) return;
+        if (!DialogObject.isUserDialog(peer) || messages == null || messages.isEmpty()
+                || !PrimmGramSettings.areStreaksEnabled()) return;
+        int from = PrimmGramSettings.streaksFrom();
         if (!eligible(account, peer, MessagesController.getInstance(account).getUser(peer))) return;
         long self = UserConfig.getInstance(account).getClientUserId();
         int now = now(account);
@@ -111,7 +115,7 @@ public final class Streaks {
             // Pair first so earlier entries on a newest-first page are counted too.
             for (int i = messages.size() - 1; i >= 0 && !ledger.active(); i--) {
                 MessageObject o = messages.get(i);
-                if (o == null || o.scheduled || o.messageOwner == null || o.messageOwner.id <= 0) continue;
+                if (o == null || o.scheduled || o.messageOwner == null || o.messageOwner.id <= 0 || o.messageOwner.date < from) continue;
                 TLRPC.Message m = o.messageOwner;
                 if (StreakLedger.hasCode(m.message) && valid(m, peer)) {
                     changed |= handle(ledger, self, peer, m, now);
@@ -121,7 +125,7 @@ public final class Streaks {
         if (ledger.active()) {
             for (int i = 0; i < messages.size(); i++) {
                 MessageObject o = messages.get(i);
-                if (o == null || o.scheduled || o.messageOwner == null || o.messageOwner.id <= 0) continue;
+                if (o == null || o.scheduled || o.messageOwner == null || o.messageOwner.id <= 0 || o.messageOwner.date < from) continue;
                 TLRPC.Message m = o.messageOwner;
                 if (valid(m, peer)) changed |= ledger.record(m.out, m.date, now);
             }

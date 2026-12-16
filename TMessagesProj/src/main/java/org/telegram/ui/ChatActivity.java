@@ -477,6 +477,7 @@ public class ChatActivity extends BaseFragment implements
     private ActionBarMenuItem topicsPanelItem;
     private TopicsSidePanel topicsPanel;
     private ActionBarMenuItem.Item translateItem;
+    private ActionBarMenuItem.Item primmStreakItem;
     private ActionBarMenuItem searchIconItem;
     private ActionBarMenu.LazyItem audioCallIconItem;
     private boolean searchItemVisible;
@@ -2954,6 +2955,7 @@ public class ChatActivity extends BaseFragment implements
         if (chatMode != MODE_PINNED) {
             observersGroup.add(NotificationCenter.didReceiveNewMessages);
             observersGroup.add(NotificationCenter.primmStreakChanged);
+            observersGroup.addGlobal(NotificationCenter.primmStreakSettingsChanged);
         }
         if (chatMode == 0) {
             observersGroup.add(NotificationCenter.didLoadSponsoredMessages);
@@ -4498,8 +4500,9 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
 
-            if (canUsePrimmStreak()) {
-                headerItem.lazilyAddSubItem(PRIMM_STREAK, R.drawable.msg_fave, getString(R.string.PrimmStreakMenu));
+            if (isPrimmStreakPeer()) {
+                primmStreakItem = headerItem.lazilyAddSubItem(PRIMM_STREAK, R.drawable.msg_fave, getString(R.string.PrimmStreakMenu));
+                primmStreakItem.setVisibility(canUsePrimmStreak() ? View.VISIBLE : View.GONE);
             }
             if (searchItem != null) {
                 headerItem.lazilyAddSubItem(search, R.drawable.msg_search, LocaleController.getString(R.string.Search));
@@ -20722,6 +20725,10 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private boolean canUsePrimmStreak() {
+        return com.primmgram.PrimmGramSettings.areStreaksEnabled() && isPrimmStreakPeer();
+    }
+
+    private boolean isPrimmStreakPeer() {
         return chatMode == MODE_DEFAULT && currentEncryptedChat == null && !isThreadChat()
                 && Streaks.eligible(currentAccount, dialog_id, currentUser);
     }
@@ -20790,7 +20797,7 @@ public class ChatActivity extends BaseFragment implements
 
     private final Runnable primmDayTick = new Runnable() {
         @Override public void run() {
-            if (canUsePrimmStreak() && Streaks.read(currentAccount, dialog_id).active()) {
+            if (com.primmgram.PrimmGramSettings.showStreakCounters() && isPrimmStreakPeer() && Streaks.read(currentAccount, dialog_id).active()) {
                 updateTitle(false);
                 AndroidUtilities.runOnUIThread(this, Streaks.untilBoundary(currentAccount));
             }
@@ -21904,11 +21911,16 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void didReceivedNotification(int id, int account, final Object... args) {
-        if (id == NotificationCenter.primmStreakChanged) {
-            if ((Long) args[0] == dialog_id && canUsePrimmStreak()) {
+        if (id == NotificationCenter.primmStreakSettingsChanged || id == NotificationCenter.primmStreakChanged) {
+            if (id == NotificationCenter.primmStreakChanged && (Long) args[0] != dialog_id) return;
+            if (primmStreakItem != null) {
+                primmStreakItem.setVisibility(canUsePrimmStreak() ? View.VISIBLE : View.GONE);
+            }
+            if (isPrimmStreakPeer()) {
                 updateTitle(false);
                 AndroidUtilities.cancelRunOnUIThread(primmDayTick);
-                if (!isPaused && Streaks.read(currentAccount, dialog_id).active()) {
+                if (!isPaused && com.primmgram.PrimmGramSettings.showStreakCounters()
+                        && Streaks.read(currentAccount, dialog_id).active()) {
                     AndroidUtilities.runOnUIThread(primmDayTick, Streaks.untilBoundary(currentAccount));
                 }
             }
@@ -31444,7 +31456,7 @@ public class ChatActivity extends BaseFragment implements
     public void onResume() {
         super.onResume();
         AndroidUtilities.cancelRunOnUIThread(primmDayTick);
-        if (canUsePrimmStreak() && Streaks.read(currentAccount, dialog_id).active()) {
+        if (com.primmgram.PrimmGramSettings.showStreakCounters() && isPrimmStreakPeer() && Streaks.read(currentAccount, dialog_id).active()) {
             AndroidUtilities.runOnUIThread(primmDayTick, Streaks.untilBoundary(currentAccount));
         }
         checkShowBlur(false);

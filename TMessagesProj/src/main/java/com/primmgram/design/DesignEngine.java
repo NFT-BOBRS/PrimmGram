@@ -182,6 +182,11 @@ public final class DesignEngine {
         }
     }
 
+    public static void setMaterialEnabled(boolean enabled) {
+        DesignSettings.setDesignSystem(enabled ? DesignSystem.MATERIAL3_EXPRESSIVE : DesignSystem.CLASSIC);
+        invalidate();
+    }
+
     public static void setColorSource(DesignSettings.ColorSource source, int customSeed) {
         DesignSettings.setColorSource(source, customSeed);
         invalidate();

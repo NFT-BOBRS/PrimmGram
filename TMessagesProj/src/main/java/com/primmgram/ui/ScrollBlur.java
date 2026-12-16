@@ -31,7 +31,7 @@ public final class ScrollBlur implements Runnable {
 
     public void moved(int dy) {
         if (dy == 0) return;
-        if (!list.isHardwareAccelerated() || !MotionPolicy.ambientMotionEnabled() ||
+        if (!com.primmgram.PrimmGramSettings.isScrollBlurEnabled() || !list.isHardwareAccelerated() || !MotionPolicy.ambientMotionEnabled() ||
                 (supported && !SharedConfig.chatBlurEnabled())) {
             reset();
             return;

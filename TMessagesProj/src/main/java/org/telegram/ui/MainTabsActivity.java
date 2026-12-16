@@ -538,12 +538,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     /** PrimmGram: switches the opt-in News tab; the tabs and pages follow through {@link #checkOptionalTabs}. */
     private void setNewsTabEnabled(boolean enabled) {
         com.primmgram.PrimmGramSettings.setNewsTabEnabled(enabled);
-        // the setting is shared by all accounts: every account's tabs re-check it
-        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-            if (UserConfig.getInstance(a).isClientActivated()) {
-                NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.callTabsVisibleToggled);
-            }
-        }
     }
 
     /** [NEWS-SETTINGS] News settings, through the feed when it is open (it follows a change). */

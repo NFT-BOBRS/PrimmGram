@@ -334,7 +334,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         addView(titleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         telegramLogoView = new TextView(context);
-        telegramLogoView.setText(getString(R.string.PrimmWelcomeTitle));
+        updatePrimmTitle();
         telegramLogoView.setTextColor(getTextLogoColor());
         telegramLogoView.setTypeface(AndroidUtilities.bold());
         telegramLogoView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 18);
@@ -1350,6 +1350,10 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         ArrayList<Long> peerIds = new ArrayList<>();
         peerIds.add(UserConfig.getInstance(currentAccount).clientUserId);
         fragment.getOrCreateStoryViewer().open(getContext(), null, peerIds, 0, null, null, StoriesListPlaceProvider.of(listViewMini), false);
+    }
+
+    public void updatePrimmTitle() {
+        telegramLogoView.setText(com.primmgram.PrimmGramStrings.chatsTitle());
     }
 
     public void onResume() {
