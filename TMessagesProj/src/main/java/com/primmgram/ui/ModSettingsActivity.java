@@ -30,6 +30,18 @@ public class ModSettingsActivity extends UniversalFragment {
     private static final int MATERIAL = 1, APPEARANCE = 2, TITLE = 3, SCROLL = 4;
     private static final int STREAKS = 5, COUNTERS = 6, NEWS = 7, SNOW = 8, FONT = 20;
     private AppIconsSelectorCell icons;
+    private boolean fontsExpanded;
+    private static final int FONT_PICKER = 9;
+    private static final int[] FONT_NAMES = {R.string.PrimmFontDefault, R.string.PrimmFontSerif,
+            R.string.PrimmFontNarrow, R.string.PrimmFontMono};
+    private static final String[] FAMILIES = {"sans-serif", "serif", "sans-serif-condensed", "monospace"};
+
+    private CharSequence sample(int i) {
+        android.text.SpannableString label = new android.text.SpannableString(getString(FONT_NAMES[i]));
+        label.setSpan(new android.text.style.TypefaceSpan(FAMILIES[i]), 0, label.length(),
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return label;
+    }
 
     private void appearanceChanged() {
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmAppearanceChanged);
@@ -47,7 +59,26 @@ public class ModSettingsActivity extends UniversalFragment {
         if (DesignEngine.isMaterial()) {
             items.add(UItem.asButton(APPEARANCE, R.drawable.msg_palette, getString(R.string.PrimmModPalette)));
         }
-        items.add(UItem.asShadow(getString(R.string.PrimmModScope)));
+        int font = Math.max(0, Math.min(FONT_NAMES.length - 1, PrimmGramSettings.chatFont()));
+        items.add(UItem.asButton(FONT_PICKER, getString(R.string.PrimmFont), sample(font)));
+        if (fontsExpanded) {
+            for (int i = 0; i < FONT_NAMES.length; i++) {
+                items.add(UItem.asRadio(FONT + i, sample(i)).setChecked(font == i));
+            }
+        }
+        items.add(UItem.asShadow(getString(fontsExpanded ? R.string.PrimmFontInfo : R.string.PrimmModScope)));
+
+        items.add(UItem.asHeader(getString(R.string.PrimmEffects)));
+        items.add(UItem.asSwitchNoIcon(SNOW, getString(R.string.PrimmSnow)).setChecked(PrimmGramSettings.snowEnabled()));
+        if (PrimmGramSettings.snowEnabled()) {
+            items.add(UItem.asSlideView(new String[]{getString(R.string.PrimmSnowLight),
+                    getString(R.string.PrimmSnowMedium), getString(R.string.PrimmSnowHeavy)},
+                    PrimmGramSettings.snowDensity(), value -> {
+                        if (PrimmGramSettings.snowDensity() != value) PrimmGramSettings.setSnowDensity(value);
+                    }).setId(10));
+        }
+        items.add(UItem.asShadow(getString(MotionPolicy.ambientMotionEnabled()
+                ? R.string.PrimmSnowHint : R.string.PrimmModScrollPaused)));
 
         items.add(UItem.asHeader(getString(R.string.PrimmModIcons)));
         if (icons == null || icons.getContext() != getContext()) {
@@ -59,9 +90,7 @@ public class ModSettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(getString(R.string.PrimmModList)));
         items.add(UItem.asSwitchNoIcon(TITLE, getString(R.string.PrimmModBrand)).setChecked(PrimmGramSettings.isBrandTitleEnabled()));
         items.add(UItem.asSwitchNoIcon(SCROLL, getString(R.string.PrimmModScroll)).setChecked(PrimmGramSettings.isSmoothScrollEnabled()));
-        items.add(UItem.asSwitchNoIcon(SNOW, getString(R.string.PrimmSnow)).setChecked(PrimmGramSettings.snowEnabled()));
-        items.add(UItem.asShadow(getString(MotionPolicy.ambientMotionEnabled()
-                ? R.string.PrimmModScrollInfo : R.string.PrimmModScrollPaused)));
+        items.add(UItem.asShadow(getString(R.string.PrimmModScrollInfo)));
 
         if (Build.VERSION.SDK_INT >= 31) {
             items.add(UItem.asHeader(getString(R.string.PrimmTrail)));
@@ -75,17 +104,6 @@ public class ModSettingsActivity extends UniversalFragment {
                     }));
             items.add(UItem.asShadow(getString(R.string.PrimmTrailInfo)));
         }
-
-        items.add(UItem.asHeader(getString(R.string.PrimmFont)));
-        int currentFont = PrimmGramSettings.chatFont();
-        int[] names = {R.string.PrimmFontDefault, R.string.PrimmFontSerif, R.string.PrimmFontNarrow, R.string.PrimmFontMono};
-        String[] families = {"sans-serif", "serif", "sans-serif-condensed", "monospace"};
-        for (int i = 0; i < names.length; i++) {
-            android.text.SpannableString sample = new android.text.SpannableString(getString(names[i]));
-            sample.setSpan(new android.text.style.TypefaceSpan(families[i]), 0, sample.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            items.add(UItem.asRadio(FONT + i, sample).setChecked(currentFont == i));
-        }
-        items.add(UItem.asShadow(getString(R.string.PrimmFontInfo)));
 
         items.add(UItem.asHeader(getString(R.string.PrimmModPrivate)));
         items.add(UItem.asSwitchNoIcon(STREAKS, getString(R.string.PrimmModStreaks)).setChecked(PrimmGramSettings.areStreaksEnabled()));
@@ -114,8 +132,12 @@ public class ModSettingsActivity extends UniversalFragment {
             case TITLE:
                 PrimmGramSettings.setBrandTitleEnabled(!PrimmGramSettings.isBrandTitleEnabled());
                 break;
+            case FONT_PICKER:
+                fontsExpanded = !fontsExpanded;
+                break;
             case FONT: case FONT + 1: case FONT + 2: case FONT + 3:
-                if (item.id - FONT == PrimmGramSettings.chatFont()) return;
+                fontsExpanded = false;
+                if (item.id - FONT == PrimmGramSettings.chatFont()) break;
                 PrimmGramSettings.setChatFont(item.id - FONT);
                 Theme.applyPrimmChatFont();
                 appearanceChanged();
@@ -123,7 +145,6 @@ public class ModSettingsActivity extends UniversalFragment {
                 break;
             case SNOW:
                 PrimmGramSettings.setSnowEnabled(!PrimmGramSettings.snowEnabled());
-                appearanceChanged();
                 break;
             case SCROLL:
                 PrimmGramSettings.setSmoothScrollEnabled(!PrimmGramSettings.isSmoothScrollEnabled());

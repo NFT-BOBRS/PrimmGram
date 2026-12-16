@@ -6,8 +6,6 @@
 
 package com.primmgram.ui;
 
-import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.graphics.RenderEffect;
 import android.graphics.RuntimeShader;
 import android.graphics.Shader;
@@ -18,7 +16,6 @@ import android.view.ViewGroup;
 
 import com.primmgram.PrimmGramSettings;
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.DialogCell;
 
 /** Keeps the chat moving with the finger. Only the row's own pixels trail its motion. */
@@ -27,8 +24,7 @@ public final class ChatListMotion implements Runnable {
     private int strength, step;
     private long previous, lastFrame;
     private float velocity, level;
-    private boolean posted, snow;
-    private Paint flakes;
+    private boolean posted;
     private RowEffects effects;
 
     public ChatListMotion(ViewGroup list) {
@@ -38,7 +34,6 @@ public final class ChatListMotion implements Runnable {
     public void refresh(boolean active) {
         stop();
         boolean animate = active && MotionPolicy.ambientMotionEnabled();
-        snow = animate && PrimmGramSettings.snowEnabled();
         strength = animate && Build.VERSION.SDK_INT >= 31 ? PrimmGramSettings.trailStrength() : 0;
         list.invalidate();
     }
@@ -97,40 +92,11 @@ public final class ChatListMotion implements Runnable {
 
     public void stop() {
         if (posted) list.removeCallbacks(this);
-        posted = snow = false;
+        posted = false;
         strength = 0;
         level = velocity = 0;
         previous = 0;
         apply(0);
-    }
-
-    public void drawSnow(Canvas canvas) {
-        if (!snow || !list.isShown() || !list.hasWindowFocus() || !MotionPolicy.ambientMotionEnabled()) return;
-        if (flakes == null) flakes = new Paint(Paint.ANTI_ALIAS_FLAG);
-        float dp = AndroidUtilities.density;
-        float width = list.getWidth(), height = list.getHeight() + 12f * dp;
-        long now = SystemClock.uptimeMillis();
-        int color = Theme.isCurrentThemeDark() ? 0xffe8f4ff : 0xff608ab4;
-        int save = canvas.save();
-        canvas.clipRect(0, list.getPaddingTop(), width, list.getHeight() - list.getPaddingBottom());
-        for (int i = 0; i < 38; ++i) {
-            int period = 10500 + (i * 1319 % 9800);
-            float phase = ((now + 7571L * i) % period) / (float) period;
-            float y = height * phase - 6 * dp;
-            float x = width * ((i * 59 + 3) % 101) / 101f + 11 * dp * (float) Math.sin(phase * 12 + i);
-            float r = dp * (0.85f + (i % 4) * .38f);
-            flakes.setColor(color);
-            flakes.setAlpha(85 + 22 * (i % 4));
-            if (i % 5 == 0) {
-                r *= 2.6f;
-                flakes.setStrokeWidth(dp);
-                canvas.drawLine(x, y-r, x, y+r, flakes);
-                canvas.drawLine(x-.86f*r, y-.5f*r, x+.86f*r, y+.5f*r, flakes);
-                canvas.drawLine(x-.86f*r, y+.5f*r, x+.86f*r, y-.5f*r, flakes);
-            } else canvas.drawCircle(x, y, r, flakes);
-        }
-        canvas.restoreToCount(save);
-        list.postInvalidateDelayed(33);
     }
 
     @android.annotation.TargetApi(31)

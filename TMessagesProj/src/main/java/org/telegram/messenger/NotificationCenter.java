@@ -41,6 +41,7 @@ public class NotificationCenter {
     public static final int dialogsNeedReload = totalEvents++;
     public static final int primmStreakChanged = totalEvents++;
     public static final int primmStreakSettingsChanged = totalEvents++;
+    public static final int primmSnowChanged = totalEvents++;
     public static final int primmAppearanceChanged = totalEvents++;
     public static final int primmChatTitleChanged = totalEvents++;
     public static final int closeChats = totalEvents++;

@@ -55,14 +55,14 @@
     <string name="PrimmStreakLocal">The counter is stored on this device. The code in the message links the invitation to this chat.</string>
     <!-- PrimmGram settings -->
     <string name="PrimmModTitle">Mod settings</string>
-    <string name="PrimmModSummary">PrimmGram appearance, blur and streaks</string>
+    <string name="PrimmModSummary">Colours, fonts, effects and streaks</string>
     <string name="PrimmMaterial">Material 3 Expressive</string>
     <string name="PrimmModPalette">Theme and colours</string>
-    <string name="PrimmModScope">These settings apply to all accounts on this device. Switching off Material keeps your colour choices for later.</string>
+    <string name="PrimmModScope">Hold the Settings tab to open mod settings for all accounts on this device.</string>
     <string name="PrimmModList">Chat list</string>
     <string name="PrimmModBrand">Show PrimmGram instead of Chats</string>
     <string name="PrimmModScroll">Smooth scrolling</string>
-    <string name="PrimmModScrollInfo">Smooth scrolling extends the glide. Snow falls over the chat list.</string>
+    <string name="PrimmModScrollInfo">After a swipe, the chat list glides a little longer before stopping.</string>
     <string name="PrimmModScrollPaused">Effects pause when power saving is active or animations are disabled.</string>
     <string name="PrimmModPrivate">Private chats</string>
     <string name="PrimmModStreaks">Streaks with friends</string>
@@ -74,8 +74,8 @@
     <string name="PrimmModNewsInfo">News replaces Contacts on the bottom bar for accounts with access to the feed.</string>
     <string name="PrimmModNewsUnavailable">Telegram has not enabled the news feed for this account.</string>
     <string name="PrimmModIcons">App icon</string>
-    <string name="PrimmModIconsHint">Swipe to see all five icons. Your launcher may take a moment to update.</string>
-    <string name="PrimmSnow">Falling snow</string>
+    <string name="PrimmModIconsHint">Swipe to choose an icon. Your launcher may take a moment to update.</string>
+    <string name="PrimmSnow">Snow across the app</string>
     <string name="PrimmTrail">Motion trail on chats</string>
     <string name="PrimmTrailOff">Off</string>
     <string name="PrimmTrailLow">Light</string>
@@ -92,4 +92,9 @@
     <string name="PrimmIconSun">Sun</string>
     <string name="PrimmIconLuna">Luna</string>
     <string name="PrimmIconFlash">Flash</string>
+    <string name="PrimmEffects">Visual effects</string>
+    <string name="PrimmSnowLight">Light</string>
+    <string name="PrimmSnowMedium">Medium</string>
+    <string name="PrimmSnowHeavy">Heavy</string>
+    <string name="PrimmSnowHint">Snow follows you between screens and pauses in power saving mode.</string>
 </resources>

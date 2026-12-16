@@ -4839,6 +4839,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         scroller = new Scroller(activity);
 
         windowView = new PhotoViewerWindowView(activity);
+        com.primmgram.ui.WindowSnow.install(windowView);
         windowView.setBackground(backgroundDrawable);
         windowView.setFocusable(false);
 

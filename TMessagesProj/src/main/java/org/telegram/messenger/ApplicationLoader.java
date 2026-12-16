@@ -350,6 +350,9 @@ public class ApplicationLoader extends Application {
             public void onActivityStarted(Activity activity) {
                 boolean wasInBackground = isBackground();
                 super.onActivityStarted(activity);
+                if (activity.getWindow() != null) {
+                    com.primmgram.ui.WindowSnow.install(activity.getWindow().getDecorView());
+                }
                 if (wasInBackground) {
                     ensureCurrentNetworkGet(true);
                     SimBindController.onAppForeground();

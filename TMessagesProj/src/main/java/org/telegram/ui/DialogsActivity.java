@@ -1731,7 +1731,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     public class DialogsRecyclerView extends BlurredRecyclerView implements StoriesListPlaceProvider.ClippedView {
 
         private final com.primmgram.ui.ChatListMotion motion = new com.primmgram.ui.ChatListMotion(this);
-        private boolean highFrameRate;
 
         private void refreshMotion() {
             motion.refresh(!isPaused && !onlySelect && initialDialogsType == DIALOGS_TYPE_DEFAULT);
@@ -1762,15 +1761,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         protected float getListFlingFriction() {
             float friction = super.getListFlingFriction();
             return smoothChatScroll() ? friction * 0.86f : friction;
-        }
-
-        private void updateScrollRate(boolean moving) {
-            if (android.os.Build.VERSION.SDK_INT < 35) return;
-            boolean high = moving && smoothChatScroll();
-            if (highFrameRate == high) return;
-            highFrameRate = high;
-            setRequestedFrameRate(high ? View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
-                    : View.REQUESTED_FRAME_RATE_CATEGORY_NO_PREFERENCE);
         }
 
         public boolean updateDialogsOnNextDraw;
@@ -2081,7 +2071,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 poller = UserListPoller.getInstance(currentAccount);
             }
             poller.checkList( this);
-            if (!alwaysDrawChild && animationSupportListView == null) motion.drawSnow(canvas);
         }
 
         @Override
@@ -2108,7 +2097,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         @Override
         protected void onDetachedFromWindow() {
             motion.stop();
-            updateScrollRate(false);
             super.onDetachedFromWindow();
         }
 
@@ -4505,7 +4493,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
                 @Override
                 public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
-                    viewPage.listView.updateScrollRate(newState != RecyclerView.SCROLL_STATE_IDLE);
                     if (newState == RecyclerView.SCROLL_STATE_IDLE) viewPage.listView.motion.settle();
                     if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
                         wasManualScroll = true;

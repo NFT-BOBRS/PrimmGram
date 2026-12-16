@@ -43,6 +43,16 @@ public final class PrimmGramSettings {
 
     public static void setSnowEnabled(boolean enabled) {
         prefs().edit().putBoolean("chat_list_snow", enabled).apply();
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmSnowChanged);
+    }
+
+    public static int snowDensity() {
+        return Math.max(0, Math.min(2, prefs().getInt("snow_density", 1)));
+    }
+
+    public static void setSnowDensity(int density) {
+        prefs().edit().putInt("snow_density", Math.max(0, Math.min(2, density))).apply();
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmSnowChanged);
     }
 
     public static int chatFont() {

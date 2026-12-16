@@ -1538,6 +1538,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
             @Override
             public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
                 checkStopHeavyOperations(newState);
+                com.primmgram.ui.MotionPolicy.moving(recyclerView, newState != SCROLL_STATE_IDLE);
                 if (newState != SCROLL_STATE_IDLE && currentChildView != null) {
                     if (selectChildRunnable != null) {
                         AndroidUtilities.cancelRunOnUIThread(selectChildRunnable);
@@ -2871,6 +2872,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     @Override
     protected void onDetachedFromWindow() {
+        com.primmgram.ui.MotionPolicy.moving(this, false);
         super.onDetachedFromWindow();
         selectorPosition = NO_POSITION;
         selectorView = null;
