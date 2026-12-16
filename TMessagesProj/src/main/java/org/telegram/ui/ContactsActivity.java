@@ -760,6 +760,7 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 if (floatingButton != null && !searching) {
+                    floatingButton.setActionExpanded(!recyclerView.canScrollVertically(-1));
                     boolean goingDown = dy > 0;
                     if (dy != 0 && scrollUpdated && (goingDown || scrollingManually)) {
                         floatingButtonVisibleByScroll = !goingDown;
@@ -784,6 +785,7 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
             floatingButton.setAnimation(R.raw.write_contacts_fab_icon, 44);
             floatingButton.imageView.getAnimatedDrawable().setCurrentFrame(floatingButton.imageView.getAnimatedDrawable().getFramesCount() - 1);
             floatingButton.setContentDescription(getString(R.string.CreateNewContact));
+            floatingButton.setActionLabel(floatingButton.getContentDescription());
         }
 
         if (initialSearchString != null) {

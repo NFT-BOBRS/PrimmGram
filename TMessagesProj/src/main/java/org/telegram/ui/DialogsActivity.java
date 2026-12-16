@@ -4494,6 +4494,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 @Override
                 public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                     viewPage.dialogsItemAnimator.onListScroll(-dy);
+                    if (floatingButton3 != null && viewPages != null && viewPage == viewPages[0]) {
+                        floatingButton3.setActionExpanded(!recyclerView.canScrollVertically(-1));
+                    }
                     int firstVisiblePosition = -1;
                     int lastVisiblePosition = -1;
                     for (int i = 0; i < recyclerView.getChildCount(); i++) {
@@ -8970,6 +8973,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         } else {
             floatingButton3.setImageResource(R.drawable.filled_fab_compose_32);
             floatingButton3.setContentDescription(LocaleController.getString(R.string.NewMessageTitle));
+            if (initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect && !inPreviewMode && folderId == 0 && communityId == 0) {
+                floatingButton3.setActionLabel(floatingButton3.getContentDescription());
+            }
         }
     }
 
