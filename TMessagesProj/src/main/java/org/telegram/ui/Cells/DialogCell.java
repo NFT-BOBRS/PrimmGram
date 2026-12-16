@@ -75,6 +75,7 @@ import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.LocaleController;
+import com.primmgram.design.MaterialLayout;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
@@ -197,14 +198,26 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         boolean unread = isUnread();
         int ink = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
         int primary = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider);
-        float intensity = selected ? .23f : pinned ? .15f : unread ? .085f : .045f;
+        // Leave enough contrast for the tertiary title of a secret chat on light surfaces.
+        MaterialLayout.Row state = MaterialLayout.row(selected, pinned, unread);
         float lift = 1f - rightFragmentOpenedProgress;
-        primmRowPaint.setColor(ColorUtils.setAlphaComponent(selected || pinned || unread ? primary : ink,
-                Math.round(255 * intensity * lift)));
+        primmRowPaint.setColor(ColorUtils.setAlphaComponent(state == MaterialLayout.Row.PLAIN ? ink : primary,
+                Math.round(state.alpha * lift)));
         float inset = dp(6);
-        float radius = Math.min(dp(com.primmgram.design.DesignEngine.corner(selected ? 12 : pinned ? 20 : 16, 0)), getHeight() / 2f);
+        float radius = Math.min(dp(com.primmgram.design.DesignEngine.corner(state.cornerDp, 0)), getHeight() / 2f);
         float bottom = AndroidUtilities.lerp(getMeasuredHeight(), getCollapsedHeight(), rightFragmentOpenedProgress);
         canvas.drawRoundRect(inset, dp(1), getWidth() - inset, bottom - dp(1), radius, radius, primmRowPaint);
+        if (selected) {
+            float stroke = AndroidUtilities.dpf2(1.5f);
+            float edge = inset + stroke / 2;
+            float gap = dp(1) + stroke / 2;
+            float innerRadius = Math.max(0, radius - stroke / 2);
+            primmRowPaint.setStyle(Paint.Style.STROKE);
+            primmRowPaint.setStrokeWidth(stroke);
+            primmRowPaint.setColor(ColorUtils.setAlphaComponent(primary, Math.round(190 * lift)));
+            canvas.drawRoundRect(edge, gap, getWidth() - edge, bottom - gap, innerRadius, innerRadius, primmRowPaint);
+            primmRowPaint.setStyle(Paint.Style.FILL);
+        }
         return true;
     }
     private Paint counterPaintOutline;

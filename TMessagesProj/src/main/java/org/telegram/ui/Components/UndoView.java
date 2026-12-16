@@ -289,7 +289,8 @@ public class UndoView extends FrameLayout implements Theme.Colorable {
 
         undoButton = new LinearLayout(context);
         undoButton.setOrientation(LinearLayout.HORIZONTAL);
-        undoButton.setBackground(Theme.createRadSelectorDrawable(getThemedColor(Theme.key_undo_cancelColor) & 0x22ffffff, AndroidUtilities.dp(2), AndroidUtilities.dp(2)));
+        int actionRadius = AndroidUtilities.dp(com.primmgram.design.DesignEngine.corner(20, 2));
+        undoButton.setBackground(Theme.createRadSelectorDrawable(getThemedColor(Theme.key_undo_cancelColor) & 0x22ffffff, actionRadius, actionRadius));
         addView(undoButton, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL | Gravity.RIGHT, 0, 0, 11, 0));
         undoButton.setOnClickListener(v -> {
             if (!canUndo()) {
@@ -324,7 +325,7 @@ public class UndoView extends FrameLayout implements Theme.Colorable {
         textPaint.setColor(getThemedColor(Theme.key_undo_infoColor));
 
         setWillNotDraw(false);
-        backgroundDrawable = Theme.createRoundRectDrawable(AndroidUtilities.dp(10), getThemedColor(Theme.key_undo_background));
+        backgroundDrawable = Theme.createRoundRectDrawable(AndroidUtilities.dp(com.primmgram.design.DesignEngine.corner(16, 10)), getThemedColor(Theme.key_undo_background));
 
         setOnTouchListener((v, event) -> true);
 

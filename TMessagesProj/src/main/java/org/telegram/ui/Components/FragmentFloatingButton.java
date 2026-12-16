@@ -27,6 +27,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RawRes;
 
 import org.telegram.messenger.LocaleController;
+import com.primmgram.design.MaterialLayout;
 import org.telegram.messenger.utils.ViewOutlineProviderImpl;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
@@ -167,8 +168,8 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
                     actionLabel.getText(), actionLabel.getPaint()));
             final int width = side + textWidth + dp(22);
             // Keep a useful part of the list clear in split-screen and with long translations.
-            final boolean show = expanded && !getProgressVisible() && textWidth > 0
-                    && width <= limit * .68f && actionLabel.getLineHeight() <= side - dp(8);
+            final boolean show = expanded && !getProgressVisible()
+                    && MaterialLayout.fitsLabel(limit, side, dp(22), textWidth, actionLabel.getLineHeight(), dp(8));
             actionLabel.setVisibility(show ? VISIBLE : GONE);
             widthMeasureSpec = MeasureSpec.makeMeasureSpec(Math.min(limit, show ? width : side), MeasureSpec.EXACTLY);
         }

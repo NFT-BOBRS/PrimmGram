@@ -69,6 +69,7 @@ import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.GenericProvider;
 import org.telegram.messenger.LocaleController;
+import com.primmgram.design.MaterialLayout;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
@@ -2767,7 +2768,8 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         final int key = child.isSelected() || child.isActivated()
                 ? Theme.key_windowBackgroundWhiteBlueText : Theme.key_windowBackgroundWhiteBlackText;
         int color = Theme.getColor(key, resourcesProvider);
-        int opacity = child.isSelected() || child.isActivated() ? 38 : 13;
+        int opacity = (child.isSelected() || child.isActivated()
+                ? MaterialLayout.Row.SELECTED : MaterialLayout.Row.PLAIN).alpha;
         primmListPaint.setColor(ColorUtils.setAlphaComponent(color, Math.round(opacity * Math.min(1f, child.getAlpha()))));
         final float r = dp(com.primmgram.design.DesignEngine.corner(16, 0));
         float x = child.getX(), y = child.getY();
