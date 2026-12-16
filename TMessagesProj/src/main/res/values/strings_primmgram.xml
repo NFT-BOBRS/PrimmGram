@@ -33,4 +33,24 @@
     <!-- Welcome screen (Material design) -->
     <string name="PrimmWelcomeTitle">PrimmGram</string>
     <string name="PrimmWelcomeMessage">An unofficial client for the **Telegram** network.\nFast, free and secure.</string>
+    <!-- Private chat streaks -->
+    <string name="PrimmStreakMenu">Streak</string>
+    <string name="PrimmStreakRules">Each of you needs to send one message in this chat per day. If either of you misses a full day, the count starts over.</string>
+    <string name="PrimmStreakStart">Both of you need PrimmGram. Insert the invitation, then send it yourself. Your friend has 7 days to open the chat menu → Streak and send a confirmation.</string>
+    <string name="PrimmStreakIncoming">Your friend invited you. Insert the confirmation and send it. If both of you write today, that will be day one.</string>
+    <string name="PrimmStreakWaiting">Invitation sent. Waiting for confirmation in PrimmGram. Invitations expire after 7 days.</string>
+    <string name="PrimmStreakInviteButton">Insert invitation</string>
+    <string name="PrimmStreakAcceptButton">Insert reply</string>
+    <string name="PrimmStreakInvite">🔥 Start a streak with me! In PrimmGram, open the chat menu → Streak and send a confirmation.</string>
+    <string name="PrimmStreakAccept">🔥 I accept your PrimmGram streak invite!</string>
+    <string name="PrimmStreakBusy">Finish recording, editing or working on your draft first. Your text will stay intact.</string>
+    <string name="PrimmStreakCount">🔥 Days in a row — %1$d</string>
+    <string name="PrimmStreakZone">The day resets at midnight (%1$s), using the first invitation’s UTC offset.</string>
+    <string name="PrimmStreakNone">Neither of you has written today.</string>
+    <string name="PrimmStreakMine">Your message counted. Your friend still needs to send a message today.</string>
+    <string name="PrimmStreakTheirs">Your friend has written. Your message will complete today.</string>
+    <string name="PrimmStreakDone">Both of you have written today. Day complete!</string>
+    <string name="PrimmStreakStop">Reset for me</string>
+    <string name="PrimmStreakConfirm">Reset this streak on this device? A new streak will require a fresh invitation and reply.</string>
+    <string name="PrimmStreakLocal">The counter is stored on this device. The code in the message links the invitation to this chat.</string>
 </resources>

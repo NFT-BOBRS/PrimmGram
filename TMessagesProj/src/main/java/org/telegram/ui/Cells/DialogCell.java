@@ -1334,12 +1334,17 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private static final float BADGE_DRAWABLE_SIZE = 16;
     private static final float BADGE_DRAWABLE_OFFSET = (BADGE_SIZE - BADGE_DRAWABLE_SIZE) / 2f;
 
+    private int primmStreakCount;
+
     public void buildLayout() {
         if (isTransitionSupport) {
             return;
         }
         if (isDialogCell) {
-            boolean needUpdate = updateHelper.update();
+            int nextStreak = !isTopic && currentDialogFolderId == 0 && getMeasuredWidth() >= dp(230)
+                    ? com.primmgram.streak.Streaks.count(currentAccount, currentDialogId) : 0;
+            boolean needUpdate = updateHelper.update() || primmStreakCount != nextStreak;
+            primmStreakCount = nextStreak;
             if (!needUpdate && currentDialogFolderId == 0 && currentDialogCommunityId == 0 && encryptedChat == null) {
                 return;
             }
@@ -2362,6 +2367,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
         int timeWidth;
         if (drawTime) {
+            if (isDialogCell && primmStreakCount > 0) timeString = "🔥" + primmStreakCount + "  " + timeString;
             final TextPaint tp = getTimeTextPaint();
             timeWidth = (int) Math.ceil(tp.measureText(timeString));
             timeLayout = new StaticLayout(timeString, tp, timeWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);

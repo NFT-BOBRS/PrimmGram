@@ -146,4 +146,24 @@
     <!-- Экран приветствия (оформление Material) -->
     <string name="PrimmWelcomeTitle">PrimmGram</string>
     <string name="PrimmWelcomeMessage">Неофициальный клиент сети **Telegram**.\nБыстрый, бесплатный и безопасный.</string>
+    <!-- Private chat streaks -->
+    <string name="PrimmStreakMenu">Стрик</string>
+    <string name="PrimmStreakRules">Чтобы засчитать день, каждому нужно отправить хотя бы одно сообщение в этот чат. Если за целый день один из вас не написал, счёт начнётся заново.</string>
+    <string name="PrimmStreakStart">Для стрика нужен PrimmGram у обоих. Вставьте приглашение и отправьте его сами. Другу нужно открыть меню этого чата → Стрик и отправить подтверждение в течение 7 дней.</string>
+    <string name="PrimmStreakIncoming">Друг предложил стрик. Вставьте подтверждение и отправьте его. Если вы оба напишете сегодня, это будет первый день.</string>
+    <string name="PrimmStreakWaiting">Приглашение отправлено. Ждём подтверждения друга в PrimmGram. Приглашение действует 7 дней.</string>
+    <string name="PrimmStreakInviteButton">Вставить приглашение</string>
+    <string name="PrimmStreakAcceptButton">Вставить ответ</string>
+    <string name="PrimmStreakInvite">🔥 Давай вести стрик! Открой в PrimmGram меню этого чата → Стрик и отправь подтверждение.</string>
+    <string name="PrimmStreakAccept">🔥 Принимаю приглашение в стрик PrimmGram!</string>
+    <string name="PrimmStreakBusy">Сначала завершите запись, редактирование или работу с черновиком. Ваш текст останется на месте.</string>
+    <string name="PrimmStreakCount">🔥 Дней подряд — %1$d</string>
+    <string name="PrimmStreakZone">Новый день начинается в 00:00 (%1$s). Это время первого приглашения.</string>
+    <string name="PrimmStreakNone">Сегодня ещё никто не написал.</string>
+    <string name="PrimmStreakMine">Ваше сообщение засчитано. Сегодня осталось написать другу.</string>
+    <string name="PrimmStreakTheirs">Друг уже написал. Ваше сообщение завершит день.</string>
+    <string name="PrimmStreakDone">Сегодня оба написали. День засчитан!</string>
+    <string name="PrimmStreakStop">Сбросить у меня</string>
+    <string name="PrimmStreakConfirm">Удалить стрик на этом устройстве? Для нового стрика нужно снова обменяться приглашением и ответом.</string>
+    <string name="PrimmStreakLocal">Счётчик хранится на этом устройстве. Код в сообщении связывает приглашение с этим чатом.</string>
 </resources>

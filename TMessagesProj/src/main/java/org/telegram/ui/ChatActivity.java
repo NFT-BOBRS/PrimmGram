@@ -16,6 +16,8 @@ import static org.telegram.messenger.AndroidUtilities.lerp;
 import static org.telegram.messenger.LocaleController.formatPluralStringComma;
 import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
+import com.primmgram.streak.Streaks;
+import com.primmgram.streak.StreakLedger;
 import static org.telegram.ui.bots.AffiliateProgramFragment.percents;
 
 import android.Manifest;
@@ -1714,6 +1716,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int view_as_topics = 59;
 
     private final static int search = 40;
+    private static final int PRIMM_STREAK = 2091;
 
     private final static int topic_close = 60;
     private final static int open_forum = 61;
@@ -2950,6 +2953,7 @@ public class ChatActivity extends BaseFragment implements
         }
         if (chatMode != MODE_PINNED) {
             observersGroup.add(NotificationCenter.didReceiveNewMessages);
+            observersGroup.add(NotificationCenter.primmStreakChanged);
         }
         if (chatMode == 0) {
             observersGroup.add(NotificationCenter.didLoadSponsoredMessages);
@@ -3411,6 +3415,7 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void onFragmentDestroy() {
+        AndroidUtilities.cancelRunOnUIThread(primmDayTick);
         AndroidUtilities.cancelRunOnUIThread(addToChatsOfferEnd); // [NEWS-ADD-CHATS]
         if (channelMembershipMenu != null) channelMembershipMenu.dismissImmediately();
         TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
@@ -4084,6 +4089,8 @@ public class ChatActivity extends BaseFragment implements
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/help", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
                 } else if (id == bot_settings) {
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/settings", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
+                } else if (id == PRIMM_STREAK) {
+                    showPrimmStreak();
                 } else if (id == search) {
                     openSearchWithText(isSupportedTags() ? "" : null);
                 } else if (id == translate) {
@@ -4491,6 +4498,9 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
 
+            if (canUsePrimmStreak()) {
+                headerItem.lazilyAddSubItem(PRIMM_STREAK, R.drawable.msg_fave, getString(R.string.PrimmStreakMenu));
+            }
             if (searchItem != null) {
                 headerItem.lazilyAddSubItem(search, R.drawable.msg_search, LocaleController.getString(R.string.Search));
             }
@@ -20711,6 +20721,82 @@ public class ChatActivity extends BaseFragment implements
         return currentUser != null && currentEncryptedChat == null && chatMode == 0 && getMessagesController().isDialogSpam(currentUser.id);
     }
 
+    private boolean canUsePrimmStreak() {
+        return chatMode == MODE_DEFAULT && currentEncryptedChat == null && !isThreadChat()
+                && Streaks.eligible(currentAccount, dialog_id, currentUser);
+    }
+
+    private String primmPeerTitle(String title) {
+        if (!canUsePrimmStreak()) return title;
+        int count = Streaks.count(currentAccount, dialog_id);
+        return count > 0 ? title + "  🔥" + count : title;
+    }
+
+    private void showPrimmStreak() {
+        if (getParentActivity() == null || !canUsePrimmStreak()) return;
+        Streaks.observe(currentAccount, dialog_id, messages);
+        final StreakLedger ledger = Streaks.read(currentAccount, dialog_id);
+        final int now = Streaks.now(currentAccount);
+        AlertDialog.Builder b = new AlertDialog.Builder(getParentActivity(), themeDelegate);
+        b.setTitle(getString(R.string.PrimmStreakMenu));
+        String body;
+        if (ledger.active()) {
+            b.setTitle(String.format(java.util.Locale.ROOT, getString(R.string.PrimmStreakCount), ledger.count(now)));
+            int state = ledger.today(now);
+            body = getString(state == 3 ? R.string.PrimmStreakDone : state == 1 ? R.string.PrimmStreakMine
+                    : state == 2 ? R.string.PrimmStreakTheirs : R.string.PrimmStreakNone);
+            body += "\n\n" + String.format(java.util.Locale.ROOT, getString(R.string.PrimmStreakZone), ledger.zone());
+            b.setPositiveButton(getString(R.string.OK), null);
+        } else if (ledger.waiting(now)) {
+            body = getString(R.string.PrimmStreakWaiting);
+            b.setPositiveButton(getString(R.string.OK), null);
+        } else {
+            boolean accept = ledger.invited(now);
+            body = getString(accept ? R.string.PrimmStreakIncoming : R.string.PrimmStreakStart);
+            b.setPositiveButton(getString(accept ? R.string.PrimmStreakAcceptButton : R.string.PrimmStreakInviteButton),
+                    (dialog, which) -> AndroidUtilities.runOnUIThread(() -> insertPrimmInvite(accept)));
+            b.setNegativeButton(getString(R.string.Cancel), null);
+        }
+        if (ledger.active() || ledger.waiting(now) || ledger.invited(now)) {
+            b.setNeutralButton(getString(R.string.PrimmStreakStop), (dialog, which) ->
+                    AndroidUtilities.runOnUIThread(() -> {
+                        if (getParentActivity() == null || !canUsePrimmStreak()) return;
+                        AlertDialog.Builder reset = new AlertDialog.Builder(getParentActivity(), themeDelegate);
+                        reset.setTitle(getString(R.string.PrimmStreakMenu));
+                        reset.setMessage(getString(R.string.PrimmStreakConfirm));
+                        reset.setPositiveButton(getString(R.string.PrimmStreakStop),
+                                (d, i) -> Streaks.stop(currentAccount, dialog_id));
+                        reset.setNegativeButton(getString(R.string.Cancel), null);
+                        showDialog(reset.create());
+                    }));
+        }
+        b.setMessage(body + "\n\n" + getString(R.string.PrimmStreakRules) + "\n\n" + getString(R.string.PrimmStreakLocal));
+        showDialog(b.create());
+    }
+
+    private void insertPrimmInvite(boolean accept) {
+        if (getParentActivity() == null || !canUsePrimmStreak()) return;
+        if (chatActivityEnterView == null || chatActivityEnterView.isEditingMessage()
+                || chatActivityEnterView.isRecordingAudioVideo() || !TextUtils.isEmpty(chatActivityEnterView.getFieldText())) {
+            AlertDialog.Builder busy = new AlertDialog.Builder(getParentActivity(), themeDelegate);
+            busy.setMessage(getString(R.string.PrimmStreakBusy));
+            busy.setPositiveButton(getString(R.string.OK), null);
+            showDialog(busy.create());
+            return;
+        }
+        String label = getString(accept ? R.string.PrimmStreakAccept : R.string.PrimmStreakInvite);
+        chatActivityEnterView.setFieldText(label + "\n" + Streaks.token(currentAccount, dialog_id));
+    }
+
+    private final Runnable primmDayTick = new Runnable() {
+        @Override public void run() {
+            if (canUsePrimmStreak() && Streaks.read(currentAccount, dialog_id).active()) {
+                updateTitle(false);
+                AndroidUtilities.runOnUIThread(this, Streaks.untilBoundary(currentAccount));
+            }
+        }
+    };
+
     public void updateTitle(boolean animated) {
         if (avatarContainer == null) {
             return;
@@ -20811,13 +20897,13 @@ public class ChatActivity extends BaseFragment implements
                 final boolean premium = !spam && getMessagesController().isPremiumUser(currentUser);
                 final TLRPC.EmojiStatus emojiStatus = !spam && !titleEmojiStatusHidden ? currentUser.emoji_status : null;
                 if (!TextUtils.isEmpty(currentUser.phone)) {
-                    avatarContainer.setTitle(PhoneFormat.getInstance().format("+" + currentUser.phone), currentUser.scam, currentUser.fake, spam, currentUser.verified, premium, emojiStatus, animated);
+                    avatarContainer.setTitle(primmPeerTitle(PhoneFormat.getInstance().format("+" + currentUser.phone)), currentUser.scam, currentUser.fake, spam, currentUser.verified, premium, emojiStatus, animated);
                 } else {
-                    avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser))), currentUser.scam, currentUser.fake, spam, currentUser.verified, premium, emojiStatus, animated);
+                    avatarContainer.setTitle(primmPeerTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser)))), currentUser.scam, currentUser.fake, spam, currentUser.verified, premium, emojiStatus, animated);
                 }
             } else {
                 final boolean spam = isSpamMarkedDialog();
-                avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser))), currentUser.scam, currentUser.fake, spam, currentUser.verified, !spam && getMessagesController().isPremiumUser(currentUser), !spam && !titleEmojiStatusHidden && !MessagesController.isSupportUser(currentUser) ? currentUser.emoji_status : null, animated);
+                avatarContainer.setTitle(primmPeerTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser)))), currentUser.scam, currentUser.fake, spam, currentUser.verified, !spam && getMessagesController().isPremiumUser(currentUser), !spam && !titleEmojiStatusHidden && !MessagesController.isSupportUser(currentUser) ? currentUser.emoji_status : null, animated);
             }
         }
         setParentActivityTitle(avatarContainer.getTitleTextView().getText());
@@ -21818,6 +21904,16 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void didReceivedNotification(int id, int account, final Object... args) {
+        if (id == NotificationCenter.primmStreakChanged) {
+            if ((Long) args[0] == dialog_id && canUsePrimmStreak()) {
+                updateTitle(false);
+                AndroidUtilities.cancelRunOnUIThread(primmDayTick);
+                if (!isPaused && Streaks.read(currentAccount, dialog_id).active()) {
+                    AndroidUtilities.runOnUIThread(primmDayTick, Streaks.untilBoundary(currentAccount));
+                }
+            }
+            return;
+        }
         if (id == NotificationCenter.messagesDidLoad) {
             didReceivedNotification_messagesDidLoad(id, account, args);
         } else {
@@ -31347,6 +31443,10 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        AndroidUtilities.cancelRunOnUIThread(primmDayTick);
+        if (canUsePrimmStreak() && Streaks.read(currentAccount, dialog_id).active()) {
+            AndroidUtilities.runOnUIThread(primmDayTick, Streaks.untilBoundary(currentAccount));
+        }
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -31575,6 +31675,7 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void onPause() {
+        AndroidUtilities.cancelRunOnUIThread(primmDayTick);
         if (channelMembershipMenu != null) channelMembershipMenu.dismissImmediately();
         org.telegram.messenger.FeedReports.pendingLink.left(); // a link cancelled here sends nothing later
         super.onPause();
