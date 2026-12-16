@@ -29,6 +29,41 @@ public final class PrimmGramSettings {
     private static final String KEY_STREAKS_FROM = "streaks_from";
     private static final String KEY_COUNTERS = "streak_counters";
 
+    public static int trailStrength() {
+        return prefs().getInt("motion_trail", 2);
+    }
+
+    public static void setTrailStrength(int strength) {
+        prefs().edit().putInt("motion_trail", Math.max(0, Math.min(3, strength))).apply();
+    }
+
+    public static boolean snowEnabled() {
+        return prefs().getBoolean("chat_list_snow", false);
+    }
+
+    public static void setSnowEnabled(boolean enabled) {
+        prefs().edit().putBoolean("chat_list_snow", enabled).apply();
+    }
+
+    public static int chatFont() {
+        return prefs().getInt("chat_font", 0);
+    }
+
+    public static void setChatFont(int font) {
+        prefs().edit().putInt("chat_font", font).apply();
+    }
+
+    public static android.graphics.Typeface typeface(int font, boolean bold) {
+        String family;
+        switch (font) {
+            case 1: family = "serif"; break;
+            case 2: family = "sans-serif-condensed"; break;
+            case 3: family = "monospace"; break;
+            default: return bold ? org.telegram.messenger.AndroidUtilities.bold() : null;
+        }
+        return android.graphics.Typeface.create(family, bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+    }
+
     private PrimmGramSettings() {
     }
 

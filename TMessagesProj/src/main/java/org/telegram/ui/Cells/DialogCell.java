@@ -1335,6 +1335,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private static final float BADGE_DRAWABLE_OFFSET = (BADGE_SIZE - BADGE_DRAWABLE_SIZE) / 2f;
 
     private int primmStreakCount;
+    private android.graphics.Typeface primmTypeface;
 
     public void buildLayout() {
         if (isTransitionSupport) {
@@ -1343,7 +1344,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         if (isDialogCell) {
             int nextStreak = !isTopic && currentDialogFolderId == 0 && getMeasuredWidth() >= dp(230)
                     ? com.primmgram.streak.Streaks.count(currentAccount, currentDialogId) : 0;
-            boolean needUpdate = updateHelper.update() || primmStreakCount != nextStreak;
+            android.graphics.Typeface face = Theme.dialogs_messagePaint[0].getTypeface();
+            boolean needUpdate = updateHelper.update() || primmStreakCount != nextStreak || primmTypeface != face;
+            primmTypeface = face;
             primmStreakCount = nextStreak;
             if (!needUpdate && currentDialogFolderId == 0 && currentDialogCommunityId == 0 && encryptedChat == null) {
                 return;

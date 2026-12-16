@@ -62,8 +62,8 @@
     <string name="PrimmModList">Chat list</string>
     <string name="PrimmModBrand">Show PrimmGram instead of Chats</string>
     <string name="PrimmModScroll">Smooth scrolling</string>
-    <string name="PrimmModScrollInfo">After a swipe, chats glide a little longer before stopping. Text and photos stay sharp.</string>
-    <string name="PrimmModScrollPaused">Smooth scrolling pauses when power saving is active or animations are disabled.</string>
+    <string name="PrimmModScrollInfo">Smooth scrolling extends the glide. Snow falls over the chat list.</string>
+    <string name="PrimmModScrollPaused">Effects pause when power saving is active or animations are disabled.</string>
     <string name="PrimmModPrivate">Private chats</string>
     <string name="PrimmModStreaks">Streaks with friends</string>
     <string name="PrimmModCounters">Show the 🔥 counter</string>
@@ -73,4 +73,23 @@
     <string name="PrimmModNews">News tab</string>
     <string name="PrimmModNewsInfo">News replaces Contacts on the bottom bar for accounts with access to the feed.</string>
     <string name="PrimmModNewsUnavailable">Telegram has not enabled the news feed for this account.</string>
+    <string name="PrimmModIcons">App icon</string>
+    <string name="PrimmModIconsHint">Swipe to see all five icons. Your launcher may take a moment to update.</string>
+    <string name="PrimmSnow">Falling snow</string>
+    <string name="PrimmTrail">Motion trail on chats</string>
+    <string name="PrimmTrailOff">Off</string>
+    <string name="PrimmTrailLow">Light</string>
+    <string name="PrimmTrailMid">Medium</string>
+    <string name="PrimmTrailHigh">Strong</string>
+    <string name="PrimmTrailInfo">Only chat rows leave a short trail as they move. The faster the swipe, the longer the trail.</string>
+    <string name="PrimmFont">Chat font</string>
+    <string name="PrimmFontDefault">Default</string>
+    <string name="PrimmFontSerif">Serif</string>
+    <string name="PrimmFontNarrow">Condensed</string>
+    <string name="PrimmFontMono">Monospace</string>
+    <string name="PrimmFontInfo">Applies to chat names, previews and message text.</string>
+    <string name="PrimmIconMint">Mint</string>
+    <string name="PrimmIconSun">Sun</string>
+    <string name="PrimmIconLuna">Luna</string>
+    <string name="PrimmIconFlash">Flash</string>
 </resources>

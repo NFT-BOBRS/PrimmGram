@@ -9,6 +9,10 @@ package com.primmgram.ui;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.view.View;
+import android.os.Build;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Cells.AppIconsSelectorCell;
 
 import com.primmgram.PrimmGramSettings;
 import com.primmgram.design.DesignEngine;
@@ -24,7 +28,12 @@ import java.util.ArrayList;
 /** PrimmGram controls shared by accounts on this device. */
 public class ModSettingsActivity extends UniversalFragment {
     private static final int MATERIAL = 1, APPEARANCE = 2, TITLE = 3, SCROLL = 4;
-    private static final int STREAKS = 5, COUNTERS = 6, NEWS = 7;
+    private static final int STREAKS = 5, COUNTERS = 6, NEWS = 7, SNOW = 8, FONT = 20;
+    private AppIconsSelectorCell icons;
+
+    private void appearanceChanged() {
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmAppearanceChanged);
+    }
 
     @Override
     protected CharSequence getTitle() {
@@ -40,11 +49,43 @@ public class ModSettingsActivity extends UniversalFragment {
         }
         items.add(UItem.asShadow(getString(R.string.PrimmModScope)));
 
+        items.add(UItem.asHeader(getString(R.string.PrimmModIcons)));
+        if (icons == null || icons.getContext() != getContext()) {
+            icons = new AppIconsSelectorCell(getContext(), this, currentAccount, true);
+        }
+        items.add(UItem.asCustom(icons, 110));
+        items.add(UItem.asShadow(getString(R.string.PrimmModIconsHint)));
+
         items.add(UItem.asHeader(getString(R.string.PrimmModList)));
         items.add(UItem.asSwitchNoIcon(TITLE, getString(R.string.PrimmModBrand)).setChecked(PrimmGramSettings.isBrandTitleEnabled()));
         items.add(UItem.asSwitchNoIcon(SCROLL, getString(R.string.PrimmModScroll)).setChecked(PrimmGramSettings.isSmoothScrollEnabled()));
+        items.add(UItem.asSwitchNoIcon(SNOW, getString(R.string.PrimmSnow)).setChecked(PrimmGramSettings.snowEnabled()));
         items.add(UItem.asShadow(getString(MotionPolicy.ambientMotionEnabled()
                 ? R.string.PrimmModScrollInfo : R.string.PrimmModScrollPaused)));
+
+        if (Build.VERSION.SDK_INT >= 31) {
+            items.add(UItem.asHeader(getString(R.string.PrimmTrail)));
+            items.add(UItem.asSlideView(new String[]{getString(R.string.PrimmTrailOff), getString(R.string.PrimmTrailLow),
+                    getString(R.string.PrimmTrailMid), getString(R.string.PrimmTrailHigh)}, PrimmGramSettings.trailStrength(),
+                    value -> {
+                        if (PrimmGramSettings.trailStrength() != value) {
+                            PrimmGramSettings.setTrailStrength(value);
+                            appearanceChanged();
+                        }
+                    }));
+            items.add(UItem.asShadow(getString(R.string.PrimmTrailInfo)));
+        }
+
+        items.add(UItem.asHeader(getString(R.string.PrimmFont)));
+        int currentFont = PrimmGramSettings.chatFont();
+        int[] names = {R.string.PrimmFontDefault, R.string.PrimmFontSerif, R.string.PrimmFontNarrow, R.string.PrimmFontMono};
+        String[] families = {"sans-serif", "serif", "sans-serif-condensed", "monospace"};
+        for (int i = 0; i < names.length; i++) {
+            android.text.SpannableString sample = new android.text.SpannableString(getString(names[i]));
+            sample.setSpan(new android.text.style.TypefaceSpan(families[i]), 0, sample.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            items.add(UItem.asRadio(FONT + i, sample).setChecked(currentFont == i));
+        }
+        items.add(UItem.asShadow(getString(R.string.PrimmFontInfo)));
 
         items.add(UItem.asHeader(getString(R.string.PrimmModPrivate)));
         items.add(UItem.asSwitchNoIcon(STREAKS, getString(R.string.PrimmModStreaks)).setChecked(PrimmGramSettings.areStreaksEnabled()));
@@ -72,6 +113,17 @@ public class ModSettingsActivity extends UniversalFragment {
                 return;
             case TITLE:
                 PrimmGramSettings.setBrandTitleEnabled(!PrimmGramSettings.isBrandTitleEnabled());
+                break;
+            case FONT: case FONT + 1: case FONT + 2: case FONT + 3:
+                if (item.id - FONT == PrimmGramSettings.chatFont()) return;
+                PrimmGramSettings.setChatFont(item.id - FONT);
+                Theme.applyPrimmChatFont();
+                appearanceChanged();
+                DesignEngine.invalidate();
+                break;
+            case SNOW:
+                PrimmGramSettings.setSnowEnabled(!PrimmGramSettings.snowEnabled());
+                appearanceChanged();
                 break;
             case SCROLL:
                 PrimmGramSettings.setSmoothScrollEnabled(!PrimmGramSettings.isSmoothScrollEnabled());

@@ -175,8 +175,8 @@
     <string name="PrimmModList">Список чатов</string>
     <string name="PrimmModBrand">PrimmGram вместо «Чаты»</string>
     <string name="PrimmModScroll">Плавная прокрутка</string>
-    <string name="PrimmModScrollInfo">После свайпа список чуть дольше движется по инерции и мягко останавливается. Текст и фото остаются чёткими.</string>
-    <string name="PrimmModScrollPaused">Плавная прокрутка приостановлена из-за энергосбережения или отключённых анимаций.</string>
+    <string name="PrimmModScrollInfo">Плавная прокрутка продлевает движение по инерции. Снег падает поверх списка чатов.</string>
+    <string name="PrimmModScrollPaused">Эффекты приостановлены из-за энергосбережения или отключённых анимаций.</string>
     <string name="PrimmModPrivate">Личные чаты</string>
     <string name="PrimmModStreaks">Стрики с друзьями</string>
     <string name="PrimmModCounters">Показывать счётчик 🔥</string>
@@ -186,4 +186,23 @@
     <string name="PrimmModNews">Вкладка «Новости»</string>
     <string name="PrimmModNewsInfo">Вкладка «Новости» заменяет «Контакты» на нижней панели у аккаунтов с доступом к ленте.</string>
     <string name="PrimmModNewsUnavailable">Telegram пока не открыл доступ к ленте новостей для этого аккаунта.</string>
+    <string name="PrimmModIcons">Иконка приложения</string>
+    <string name="PrimmModIconsHint">Листайте вбок, чтобы увидеть все пять иконок. Значок на рабочем столе может обновиться с задержкой.</string>
+    <string name="PrimmSnow">Падающий снег</string>
+    <string name="PrimmTrail">След при прокрутке чатов</string>
+    <string name="PrimmTrailOff">Выкл.</string>
+    <string name="PrimmTrailLow">Слабый</string>
+    <string name="PrimmTrailMid">Средний</string>
+    <string name="PrimmTrailHigh">Сильный</string>
+    <string name="PrimmTrailInfo">При свайпе за строками чатов тянется лёгкий след. Чем быстрее движение, тем он длиннее.</string>
+    <string name="PrimmFont">Шрифт чатов</string>
+    <string name="PrimmFontDefault">Стандартный</string>
+    <string name="PrimmFontSerif">С засечками</string>
+    <string name="PrimmFontNarrow">Узкий</string>
+    <string name="PrimmFontMono">Моноширинный</string>
+    <string name="PrimmFontInfo">Меняет имена в списке чатов, превью и текст сообщений.</string>
+    <string name="PrimmIconMint">Мята</string>
+    <string name="PrimmIconSun">Солнце</string>
+    <string name="PrimmIconLuna">Луна</string>
+    <string name="PrimmIconFlash">Искра</string>
 </resources>

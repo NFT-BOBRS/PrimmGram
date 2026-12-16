@@ -1730,7 +1730,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     public class DialogsRecyclerView extends BlurredRecyclerView implements StoriesListPlaceProvider.ClippedView {
 
+        private final com.primmgram.ui.ChatListMotion motion = new com.primmgram.ui.ChatListMotion(this);
         private boolean highFrameRate;
+
+        private void refreshMotion() {
+            motion.refresh(!isPaused && !onlySelect && initialDialogsType == DIALOGS_TYPE_DEFAULT);
+        }
+
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            refreshMotion();
+        }
+
+        @Override public void onChildAttachedToWindow(View child) {
+            super.onChildAttachedToWindow(child);
+            motion.row(child, true);
+        }
+
+        @Override public void onChildDetachedFromWindow(View child) {
+            motion.row(child, false);
+            super.onChildDetachedFromWindow(child);
+        }
 
         private boolean smoothChatScroll() {
             return !onlySelect && initialDialogsType == DIALOGS_TYPE_DEFAULT
@@ -2061,6 +2081,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 poller = UserListPoller.getInstance(currentAccount);
             }
             poller.checkList( this);
+            if (!alwaysDrawChild && animationSupportListView == null) motion.drawSnow(canvas);
         }
 
         @Override
@@ -2086,6 +2107,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         @Override
         protected void onDetachedFromWindow() {
+            motion.stop();
             updateScrollRate(false);
             super.onDetachedFromWindow();
         }
@@ -2871,6 +2893,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             observersGroup.addGlobal(NotificationCenter.emojiLoaded);
             observersGroup.addGlobal(NotificationCenter.primmChatTitleChanged);
+            observersGroup.addGlobal(NotificationCenter.primmAppearanceChanged);
             observersGroup.addGlobal(NotificationCenter.primmStreakSettingsChanged);
             if (!onlySelect) {
                 observersGroup.addGlobal(NotificationCenter.closeSearchByActiveAction);
@@ -4483,6 +4506,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 @Override
                 public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
                     viewPage.listView.updateScrollRate(newState != RecyclerView.SCROLL_STATE_IDLE);
+                    if (newState == RecyclerView.SCROLL_STATE_IDLE) viewPage.listView.motion.settle();
                     if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
                         wasManualScroll = true;
                         scrollingManually = true;
@@ -4515,6 +4539,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 @Override
                 public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                     viewPage.dialogsItemAnimator.onListScroll(-dy);
+                    if (recyclerView.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) viewPage.listView.motion.moved(dy);
                     if (floatingButton3 != null && viewPages != null && viewPage == viewPages[0]) {
                         floatingButton3.setActionExpanded(!recyclerView.canScrollVertically(-1));
                     }
@@ -7097,6 +7122,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         super.onResume();
         AndroidUtilities.cancelRunOnUIThread(primmListTick);
         primmListTick.run();
+        refreshChatMotion();
         listViewTick();
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();
@@ -7329,6 +7355,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     public void onPause() {
         AndroidUtilities.cancelRunOnUIThread(primmListTick);
         super.onPause();
+        refreshChatMotion();
         endListViews();
         if (storiesBulletin != null) {
             storiesBulletin.hide();
@@ -10770,6 +10797,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @SuppressWarnings("unchecked")
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
+        if (id == NotificationCenter.primmAppearanceChanged) {
+            refreshChatMotion();
+            refreshPrimmRows(0);
+            return;
+        }
         if (id == NotificationCenter.primmChatTitleChanged) {
             if (statusDrawable != null && actionBar != null) {
                 actionBar.setTitle(com.primmgram.PrimmGramStrings.chatsTitle(), statusDrawable);
@@ -11534,6 +11566,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 //                }
 //            }
             viewPages[b].updateList(false);
+        }
+    }
+
+    private void refreshChatMotion() {
+        if (viewPages == null) return;
+        for (ViewPage page : viewPages) {
+            if (page != null && page.listView != null) page.listView.refreshMotion();
         }
     }
 
