@@ -591,6 +591,22 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         } else {
             visible = false;
         }
+        if (DesignEngine.isMaterial() && !searchItem.isSearchFieldVisible2()
+                && listView.getChildCount() > 0 && com.primmgram.ui.MotionPolicy.animationsEnabled()) {
+            // Bind the title to the last 32dp of the profile header so reversing a drag
+            // also reverses the transition without restarting an animator.
+            if (actionBarVisibleAnimator != null) {
+                actionBarVisibleAnimator.cancel();
+                actionBarVisibleAnimator = null;
+            }
+            View first = listView.getChildAt(0);
+            float distance = first.getY() + first.getHeight() - simpleActionBar.getHeight();
+            float progress = listView.getChildAdapterPosition(first) > 0 ? 1f
+                    : Math.max(0f, Math.min(1f, 1f - distance / dp(32)));
+            actionBarVisible = progress >= 1f;
+            setActionBarVisibilityFactor(progress * progress * (3f - 2f * progress));
+            return;
+        }
         if (actionBarVisible == visible && !force) return;
 
         actionBarVisible = visible;

@@ -174,10 +174,9 @@
     <string name="PrimmModScope">Настройки мода действуют для всех аккаунтов на устройстве. Если выключить Material, выбранные цвета сохранятся.</string>
     <string name="PrimmModList">Список чатов</string>
     <string name="PrimmModBrand">PrimmGram вместо «Чаты»</string>
-    <string name="PrimmModBlur">Размытие при прокрутке</string>
-    <string name="PrimmModBlurInfo">Чем быстрее листаете, тем сильнее размытие. При остановке оно плавно исчезает.</string>
-    <string name="PrimmModBlurLegacy">На этой версии Android список при прокрутке слегка бледнеет. Для размытия нужен Android 12 или новее.</string>
-    <string name="PrimmModBlurPaused">Сейчас размытие недоступно. Оно зависит от возможностей устройства, настроек анимации и энергосбережения.</string>
+    <string name="PrimmModScroll">Плавная прокрутка</string>
+    <string name="PrimmModScrollInfo">После свайпа список чуть дольше движется по инерции и мягко останавливается. Текст и фото остаются чёткими.</string>
+    <string name="PrimmModScrollPaused">Плавная прокрутка приостановлена из-за энергосбережения или отключённых анимаций.</string>
     <string name="PrimmModPrivate">Личные чаты</string>
     <string name="PrimmModStreaks">Стрики с друзьями</string>
     <string name="PrimmModCounters">Показывать счётчик 🔥</string>

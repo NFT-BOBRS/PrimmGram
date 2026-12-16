@@ -23,7 +23,7 @@ public final class PrimmGramSettings {
 
     private static final String KEY_SHOW_NEWS_TAB = "show_news_tab";
 
-    private static final String KEY_BLUR = "scroll_blur";
+    private static final String KEY_SMOOTH_SCROLL = "scroll_blur";
     private static final String KEY_TITLE = "brand_title";
     private static final String KEY_STREAKS = "streaks";
     private static final String KEY_STREAKS_FROM = "streaks_from";
@@ -55,12 +55,12 @@ public final class PrimmGramSettings {
         }
     }
 
-    public static boolean isScrollBlurEnabled() {
-        return prefs().getBoolean(KEY_BLUR, true);
+    public static boolean isSmoothScrollEnabled() {
+        return prefs().getBoolean(KEY_SMOOTH_SCROLL, true);
     }
 
-    public static void setScrollBlurEnabled(boolean enabled) {
-        prefs().edit().putBoolean(KEY_BLUR, enabled).apply();
+    public static void setSmoothScrollEnabled(boolean enabled) {
+        prefs().edit().putBoolean(KEY_SMOOTH_SCROLL, enabled).apply();
     }
 
     public static boolean isBrandTitleEnabled() {

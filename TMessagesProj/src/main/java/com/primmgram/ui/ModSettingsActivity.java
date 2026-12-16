@@ -8,7 +8,6 @@ package com.primmgram.ui;
 
 import static org.telegram.messenger.LocaleController.getString;
 
-import android.os.Build;
 import android.view.View;
 
 import com.primmgram.PrimmGramSettings;
@@ -24,7 +23,7 @@ import java.util.ArrayList;
 
 /** PrimmGram controls shared by accounts on this device. */
 public class ModSettingsActivity extends UniversalFragment {
-    private static final int MATERIAL = 1, APPEARANCE = 2, TITLE = 3, BLUR = 4;
+    private static final int MATERIAL = 1, APPEARANCE = 2, TITLE = 3, SCROLL = 4;
     private static final int STREAKS = 5, COUNTERS = 6, NEWS = 7;
 
     @Override
@@ -43,14 +42,9 @@ public class ModSettingsActivity extends UniversalFragment {
 
         items.add(UItem.asHeader(getString(R.string.PrimmModList)));
         items.add(UItem.asSwitchNoIcon(TITLE, getString(R.string.PrimmModBrand)).setChecked(PrimmGramSettings.isBrandTitleEnabled()));
-        items.add(UItem.asSwitchNoIcon(BLUR, getString(R.string.PrimmModBlur)).setChecked(PrimmGramSettings.isScrollBlurEnabled()));
-        int hint = R.string.PrimmModBlurInfo;
-        if (Build.VERSION.SDK_INT < 31) {
-            hint = R.string.PrimmModBlurLegacy;
-        } else if (!MotionPolicy.ambientMotionEnabled()) {
-            hint = R.string.PrimmModBlurPaused;
-        }
-        items.add(UItem.asShadow(getString(hint)));
+        items.add(UItem.asSwitchNoIcon(SCROLL, getString(R.string.PrimmModScroll)).setChecked(PrimmGramSettings.isSmoothScrollEnabled()));
+        items.add(UItem.asShadow(getString(MotionPolicy.ambientMotionEnabled()
+                ? R.string.PrimmModScrollInfo : R.string.PrimmModScrollPaused)));
 
         items.add(UItem.asHeader(getString(R.string.PrimmModPrivate)));
         items.add(UItem.asSwitchNoIcon(STREAKS, getString(R.string.PrimmModStreaks)).setChecked(PrimmGramSettings.areStreaksEnabled()));
@@ -79,8 +73,8 @@ public class ModSettingsActivity extends UniversalFragment {
             case TITLE:
                 PrimmGramSettings.setBrandTitleEnabled(!PrimmGramSettings.isBrandTitleEnabled());
                 break;
-            case BLUR:
-                PrimmGramSettings.setScrollBlurEnabled(!PrimmGramSettings.isScrollBlurEnabled());
+            case SCROLL:
+                PrimmGramSettings.setSmoothScrollEnabled(!PrimmGramSettings.isSmoothScrollEnabled());
                 break;
             case STREAKS:
                 PrimmGramSettings.setStreaksEnabled(!PrimmGramSettings.areStreaksEnabled(), Streaks.now(currentAccount));

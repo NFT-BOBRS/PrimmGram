@@ -61,10 +61,9 @@
     <string name="PrimmModScope">These settings apply to all accounts on this device. Switching off Material keeps your colour choices for later.</string>
     <string name="PrimmModList">Chat list</string>
     <string name="PrimmModBrand">Show PrimmGram instead of Chats</string>
-    <string name="PrimmModBlur">Blur while scrolling</string>
-    <string name="PrimmModBlurInfo">Faster swipes add more blur. The list clears when it stops.</string>
-    <string name="PrimmModBlurLegacy">On this version of Android, the list fades slightly during scrolling. Full blur requires Android 12 or newer.</string>
-    <string name="PrimmModBlurPaused">Blur is currently unavailable. It depends on device support, animations and power saving settings.</string>
+    <string name="PrimmModScroll">Smooth scrolling</string>
+    <string name="PrimmModScrollInfo">After a swipe, chats glide a little longer before stopping. Text and photos stay sharp.</string>
+    <string name="PrimmModScrollPaused">Smooth scrolling pauses when power saving is active or animations are disabled.</string>
     <string name="PrimmModPrivate">Private chats</string>
     <string name="PrimmModStreaks">Streaks with friends</string>
     <string name="PrimmModCounters">Show the 🔥 counter</string>

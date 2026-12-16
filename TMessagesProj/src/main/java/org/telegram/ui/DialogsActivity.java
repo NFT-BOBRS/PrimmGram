@@ -1730,7 +1730,28 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     public class DialogsRecyclerView extends BlurredRecyclerView implements StoriesListPlaceProvider.ClippedView {
 
-        private final com.primmgram.ui.ScrollBlur scrollBlur = new com.primmgram.ui.ScrollBlur(this);
+        private boolean highFrameRate;
+
+        private boolean smoothChatScroll() {
+            return !onlySelect && initialDialogsType == DIALOGS_TYPE_DEFAULT
+                    && com.primmgram.PrimmGramSettings.isSmoothScrollEnabled()
+                    && MotionPolicy.ambientMotionEnabled();
+        }
+
+        @Override
+        protected float getListFlingFriction() {
+            float friction = super.getListFlingFriction();
+            return smoothChatScroll() ? friction * 0.86f : friction;
+        }
+
+        private void updateScrollRate(boolean moving) {
+            if (android.os.Build.VERSION.SDK_INT < 35) return;
+            boolean high = moving && smoothChatScroll();
+            if (highFrameRate == high) return;
+            highFrameRate = high;
+            setRequestedFrameRate(high ? View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
+                    : View.REQUESTED_FRAME_RATE_CATEGORY_NO_PREFERENCE);
+        }
 
         public boolean updateDialogsOnNextDraw;
         private boolean firstLayout = true;
@@ -2010,12 +2031,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
 
             if (animationSupportListView == null) {
-                Canvas target = scrollBlur.begin(canvas);
-                try {
-                    super.dispatchDraw(target);
-                } finally {
-                    scrollBlur.finish(canvas, target);
-                }
+                super.dispatchDraw(canvas);
             }
 
             if (drawMovingViewsOverlayed()) {
@@ -2070,7 +2086,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         @Override
         protected void onDetachedFromWindow() {
-            scrollBlur.reset();
+            updateScrollRate(false);
             super.onDetachedFromWindow();
         }
 
@@ -4466,7 +4482,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
                 @Override
                 public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
-                    if (newState == RecyclerView.SCROLL_STATE_IDLE) viewPage.listView.scrollBlur.settle();
+                    viewPage.listView.updateScrollRate(newState != RecyclerView.SCROLL_STATE_IDLE);
                     if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
                         wasManualScroll = true;
                         scrollingManually = true;
@@ -4499,9 +4515,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 @Override
                 public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                     viewPage.dialogsItemAnimator.onListScroll(-dy);
-                    if (!onlySelect && recyclerView.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
-                        viewPage.listView.scrollBlur.moved(dy);
-                    }
                     if (floatingButton3 != null && viewPages != null && viewPage == viewPages[0]) {
                         floatingButton3.setActionExpanded(!recyclerView.canScrollVertically(-1));
                     }
