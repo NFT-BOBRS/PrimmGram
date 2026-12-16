@@ -2010,7 +2010,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
 
             if (animationSupportListView == null) {
-                super.dispatchDraw(canvas);
+                Canvas target = scrollBlur.begin(canvas);
+                try {
+                    super.dispatchDraw(target);
+                } finally {
+                    scrollBlur.finish(canvas, target);
+                }
             }
 
             if (drawMovingViewsOverlayed()) {

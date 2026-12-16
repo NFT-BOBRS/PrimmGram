@@ -16,7 +16,6 @@ import com.primmgram.design.DesignEngine;
 import com.primmgram.streak.Streaks;
 
 import org.telegram.messenger.R;
-import org.telegram.messenger.SharedConfig;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
@@ -48,7 +47,7 @@ public class ModSettingsActivity extends UniversalFragment {
         int hint = R.string.PrimmModBlurInfo;
         if (Build.VERSION.SDK_INT < 31) {
             hint = R.string.PrimmModBlurLegacy;
-        } else if (!SharedConfig.chatBlurEnabled() || !MotionPolicy.ambientMotionEnabled()) {
+        } else if (!MotionPolicy.ambientMotionEnabled()) {
             hint = R.string.PrimmModBlurPaused;
         }
         items.add(UItem.asShadow(getString(hint)));
