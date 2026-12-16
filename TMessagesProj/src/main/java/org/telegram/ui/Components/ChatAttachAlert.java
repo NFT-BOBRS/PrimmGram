@@ -2677,7 +2677,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         bottomFadeDrawable.setAlpha(0);
 
         BlurredBackgroundDrawable tabsViewBackground = iBlur3FactoryLiquidGlass.create(buttonsRecyclerViewWrapper, BlurredBackgroundProviderImpl.mainTabs(resourcesProvider));
-        tabsViewBackground.setRadius(dp(56 / 2f));
+        tabsViewBackground.asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(20, 28)));
         tabsViewBackground.setPadding(dp(7));
         buttonsRecyclerViewWrapper.setBackground(tabsViewBackground);
         buttonsRecyclerView.setPadding(dp(11), dp(11), dp(11), dp(11));
@@ -3008,7 +3008,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         emojiViewChildBg.setIntensity(0.4f);
 
         captionContainerBg = iBlur3FactoryLiquidGlass.create(captionContainer, BlurredBackgroundProviderImpl.inputFieldDialogActivity(resourcesProvider));
-        captionContainerBg.setRadius(dp(22));
+        captionContainerBg.asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(16, 22)));
         captionContainerBg.setPadding(dp(7));
         captionContainer.setPadding(dp(7), dp(5), dp(7), dp(5));
 

@@ -4080,7 +4080,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             if (DesignEngine.isMaterial()) {
                 // PrimmGram: Material list items, pressed state inset with rounded corners
                 viewPage.listView.setSelectorRadius(dp(DesignEngine.shapes().scaled(16)));
-                viewPage.listView.setSelectorInsets(dp(8), dp(2));
+                viewPage.listView.setSelectorInsets(dp(6), dp(1));
                 viewPage.listView.setSelectorDrawableColor(Theme.getColor(Theme.key_listSelector));
             }
             viewPage.layoutManager = new LinearLayoutManager(context) {
@@ -4702,7 +4702,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         contentView.addView(searchTabsAndFiltersLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, SEARCH_TABS_HEIGHT, Gravity.TOP, 4, 0, 4, 0));
 
         BlurredBackgroundDrawable searchTabsViewBackground = iBlur3FactoryLiquidGlass.create(searchTabsAndFiltersLayout, BlurredBackgroundProviderImpl.topPanel(resourceProvider));
-        searchTabsViewBackground.setRadius(dp(18));
+        searchTabsViewBackground.asMaterialSurface().setRadius(dp(DesignEngine.corner(12, 18)));
         searchTabsViewBackground.setPadding(dp(6.666f));
         searchTabsAndFiltersLayout.setPadding(0, dp(7), 0, dp(7));
         searchTabsAndFiltersLayout.setBlurredBackground(searchTabsViewBackground);
@@ -5139,7 +5139,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         if (filterTabsView != null) {
             BlurredBackgroundDrawable filterTabsViewBackground = iBlur3FactoryLiquidGlass.create(filterTabsView, BlurredBackgroundProviderImpl.topPanelTabs(resourceProvider));
-            filterTabsViewBackground.setRadius(dp(18));
+            filterTabsViewBackground.asMaterialSurface().setRadius(dp(DesignEngine.corner(12, 18)));
             filterTabsViewBackground.setPadding(dp(6.666f));
             filterTabsView.setPadding(0, dp(7), 0, dp(7));
             filterTabsView.setBlurredBackground(filterTabsViewBackground);

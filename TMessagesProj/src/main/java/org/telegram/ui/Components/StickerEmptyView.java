@@ -109,7 +109,7 @@ public class StickerEmptyView extends FrameLayout implements NotificationCenter.
         title.setTypeface(AndroidUtilities.bold());
         title.setTag(Theme.key_windowBackgroundWhiteBlackText);
         ThemeBind.textColor(title, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, com.primmgram.design.DesignEngine.isMaterial() ? 24 : 20);
         title.setGravity(Gravity.CENTER);
 
         subtitle = new LinkSpanDrawable.LinksTextView(context);
@@ -144,6 +144,7 @@ public class StickerEmptyView extends FrameLayout implements NotificationCenter.
         ThemeBind.textColor(buttonTextView, Theme.key_featuredStickers_buttonText, resourcesProvider);
         buttonTextView.setPadding(AndroidUtilities.dp(45), AndroidUtilities.dp(12), AndroidUtilities.dp(45), AndroidUtilities.dp(12));
         buttonTextView.setGravity(Gravity.CENTER);
+        if (com.primmgram.design.DesignEngine.isMaterial()) buttonTextView.setMinHeight(dp(48));
         buttonTextView.setTypeface(AndroidUtilities.bold());
         buttonTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
 
@@ -158,7 +159,7 @@ public class StickerEmptyView extends FrameLayout implements NotificationCenter.
             AndroidUtilities.runOnUIThread(action, 100);
         });
         ThemeBind.selectorBackground(buttonLayout,
-                Theme.createSimpleSelectorRoundRectDrawable(dp(8),
+                Theme.createSimpleSelectorRoundRectDrawable(dp(com.primmgram.design.DesignEngine.corner(24, 8)),
                         Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider),
                         ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider), 30)),
                 ThemeBind.of(Theme.key_featuredStickers_addButton),

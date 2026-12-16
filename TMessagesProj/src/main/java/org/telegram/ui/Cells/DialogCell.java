@@ -170,8 +170,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private boolean drawCommunityAvatar;
     private boolean isShareToStoryCell;
     public ShareDialogCell.RepostStoryDrawable repostStoryDrawable;
-    public int avatarStart = 11;
-    public int messagePaddingStart = 72;
+    public int avatarStart = com.primmgram.design.DesignEngine.isMaterial() ? 14 : 11;
+    public int messagePaddingStart = com.primmgram.design.DesignEngine.isMaterial() ? 75 : 72;
     public int heightDefault = 70;
     public int heightThreeLines = 76;
     public int addHeightForTags = 3;
@@ -182,6 +182,31 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private boolean twoLinesForName;
     private boolean nameIsEllipsized;
     private Paint topicCounterPaint;
+    private Paint primmRowPaint;
+
+    /** The fill moves with the conversation during a swipe. The avatar, story ring,
+     * badges, emoji and accessibility bounds keep their original coordinate system. */
+    private boolean drawPrimmRow(Canvas canvas) {
+        if (!com.primmgram.design.DesignEngine.isMaterial() || !isDialogCell || isTopic || currentDialogFolderId != 0
+                || getMeasuredWidth() < dp(160) || rightFragmentOpenedProgress >= 1) {
+            return false;
+        }
+        if (primmRowPaint == null) primmRowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        boolean selected = isSelected || (checkBox != null && checkBox.isChecked());
+        boolean pinned = getIsPinned() || drawPinBackground;
+        boolean unread = isUnread();
+        int ink = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
+        int primary = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider);
+        float intensity = selected ? .23f : pinned ? .15f : unread ? .085f : .045f;
+        float lift = 1f - rightFragmentOpenedProgress;
+        primmRowPaint.setColor(ColorUtils.setAlphaComponent(selected || pinned || unread ? primary : ink,
+                Math.round(255 * intensity * lift)));
+        float inset = dp(6);
+        float radius = Math.min(dp(com.primmgram.design.DesignEngine.corner(selected ? 12 : pinned ? 20 : 16, 0)), getHeight() / 2f);
+        float bottom = AndroidUtilities.lerp(getMeasuredHeight(), getCollapsedHeight(), rightFragmentOpenedProgress);
+        canvas.drawRoundRect(inset, dp(1), getWidth() - inset, bottom - dp(1), radius, radius, primmRowPaint);
+        return true;
+    }
     private Paint counterPaintOutline;
     public float chekBoxPaddingTop = 42;
     private boolean needEmoji;
@@ -1315,8 +1340,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
             Theme.dialogs_namePaint[1].setTextSize(dp(16));
             Theme.dialogs_nameEncryptedPaint[1].setTextSize(dp(16));
-            Theme.dialogs_messagePaint[1].setTextSize(dp(15));
-            Theme.dialogs_messagePrintingPaint[1].setTextSize(dp(15));
+            Theme.dialogs_messagePaint[1].setTextSize(dp(com.primmgram.design.DesignEngine.isMaterial() ? 14 : 15));
+            Theme.dialogs_messagePrintingPaint[1].setTextSize(dp(com.primmgram.design.DesignEngine.isMaterial() ? 14 : 15));
 
             Theme.dialogs_messagePaint[1].setColor(Theme.dialogs_messagePaint[1].linkColor = Theme.getColor(Theme.key_chats_message_threeLines, resourcesProvider));
             paintIndex = 1;
@@ -4093,8 +4118,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             gtx += translationX;
         }
 
+        final boolean primmRow = drawPrimmRow(canvas);
         float cornersRadius = dp(8) * cornerProgress;
-        if (isSelected) {
+        if (isSelected && !primmRow) {
             rect.set(0, 0, getMeasuredWidth(), AndroidUtilities.lerp(getMeasuredHeight(), getCollapsedHeight(), rightFragmentOpenedProgress));
             rect.offset(0, -translateY + collapseOffset);
             canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_tabletSeletedPaint);
@@ -4892,7 +4918,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             canvas.restore();
         }
 
-        if (useSeparator) {
+        if (useSeparator && !primmRow) {
             int left;
             if (fullSeparator || currentDialogFolderId != 0 && archiveHidden && !fullSeparator2 || fullSeparator2 && !archiveHidden) {
                 left = 0;

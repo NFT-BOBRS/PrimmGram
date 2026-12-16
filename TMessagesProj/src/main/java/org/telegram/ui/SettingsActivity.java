@@ -448,7 +448,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         contentView.addView(cameraButton, contentView.indexOfChild(avatarGooey) + 1, LayoutHelper.createFrame(34, 34, Gravity.LEFT | Gravity.TOP));
 
         titleView = new TextView(context);
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, DesignEngine.isMaterial() ? 24 : 22);
         titleView.setTypeface(AndroidUtilities.bold());
         titleView.setGravity(Gravity.CENTER);
         titleView.setSingleLine();
@@ -1302,6 +1302,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             titleView = new TextView(context);
             titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+            if (DesignEngine.isMaterial()) titleView.setTypeface(AndroidUtilities.bold());
             textLayout.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 0));
 
             subtitleView = new TextView(context);
@@ -1309,7 +1310,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             textLayout.addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 4, 0, 0));
 
             valueView = new TextView(context);
-            valueView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+            valueView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, DesignEngine.isMaterial() ? 14 : 16);
             if (LocaleController.isRTL) {
                 addView(valueView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 20, 0, 0, 0));
                 addView(textLayout, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1, Gravity.CENTER_VERTICAL | Gravity.FILL_HORIZONTAL, 20, 0, mini ? 12 : 18, 0));
@@ -1408,7 +1409,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 paint.setShader(gradient);
             }
 
-            /** PrimmGram: a tonal circle (tone 90 light, 30 dark) of the item's hue; the icon in tone 10 / 90. */
+            /** PrimmGram: a tonal rounded square (tone 90 light, 30 dark) of the item's hue; the icon in tone 10 / 90. */
             void setMaterial(boolean dark) {
                 final TonalPalette palette = TonalPalette.fromColor(topColor, 40);
                 material = true;
@@ -1432,7 +1433,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     final Rect b = getBounds();
                     paint.setShader(null);
                     paint.setColor(materialContainerColor);
-                    canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), Math.min(b.width(), b.height()) / 2f, paint);
+                    float corner = Math.min(b.width(), b.height()) * .34f;
+                canvas.drawRoundRect(b.left, b.top, b.right, b.bottom, corner, corner, paint);
                     paint.setShader(gradient);
                     return;
                 }

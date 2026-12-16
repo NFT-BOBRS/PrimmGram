@@ -68,6 +68,7 @@ public class OutlineTextContainerView extends FrameLayout implements Theme.Color
     private final RectF rect = new RectF();
     private String mText = "";
     private final Paint outlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fieldFill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
     private final SpringAnimation selectionSpring = new SpringAnimation(this, SELECTION_PROGRESS_PROPERTY);
@@ -230,15 +231,25 @@ public class OutlineTextContainerView extends FrameLayout implements Theme.Color
         float scaleX = useCenter ? 0.75f + 0.25f * (1f - titleProgress) : 0.75f;
         float textWidth = textPaint.measureText(mText) * scaleX;
 
+        if (com.primmgram.design.DesignEngine.isMaterial()) {
+            // Tint follows focus and validation. Leave the floating label and its notch intact.
+            fieldFill.setColor(ColorUtils.setAlphaComponent(outlinePaint.getColor(),
+                    14 + Math.round(10 * Math.min(1f, Math.max(0f, selectionProgress)))));
+            rect.set(getPaddingLeft() + stroke, getPaddingTop() + stroke,
+                    getWidth() - stroke - getPaddingRight(), getHeight() - stroke - getPaddingBottom());
+            float corner = AndroidUtilities.dp(10);
+            canvas.drawRoundRect(rect, corner, corner, fieldFill);
+        }
         canvas.save();
         rect.set(getPaddingLeft() + AndroidUtilities.dp(PADDING_LEFT - PADDING_TEXT), getPaddingTop(), getWidth() - AndroidUtilities.dp(PADDING_LEFT + PADDING_TEXT) - getPaddingRight(), getPaddingTop() + stroke * 2);
         canvas.clipRect(rect, Region.Op.DIFFERENCE);
         rect.set(getPaddingLeft() + stroke, getPaddingTop() + stroke, getWidth() - stroke - getPaddingRight(), getHeight() - stroke - getPaddingBottom());
-        canvas.drawRoundRect(rect, AndroidUtilities.dp(8), AndroidUtilities.dp(8), outlinePaint);
+        float outlineRadius = AndroidUtilities.dp(com.primmgram.design.DesignEngine.isMaterial() ? 10 : 8);
+        canvas.drawRoundRect(rect, outlineRadius, outlineRadius, outlinePaint);
         canvas.restore();
 
         float left = getPaddingLeft() + AndroidUtilities.dp(PADDING_LEFT - PADDING_TEXT), lineY = getPaddingTop() + stroke,
-                right = getWidth() - stroke - getPaddingRight() - AndroidUtilities.dp(6);
+                right = getWidth() - stroke - getPaddingRight() - AndroidUtilities.dp(com.primmgram.design.DesignEngine.isMaterial() ? 12 : 6);
 
         float activeLeft = left + textWidth + AndroidUtilities.dp(PADDING_LEFT - PADDING_TEXT);
         float fromLeft = left + textWidth / 2f;

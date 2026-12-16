@@ -6071,7 +6071,16 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 super.dispatchDraw(canvas);
             }
         };
-        bottomLayout.setBackgroundColor(0x7f000000);
+        if (com.primmgram.design.DesignEngine.isMaterial()) {
+            // Fixed dark controls keep white captions readable regardless of the photo.
+            GradientDrawable controls = new GradientDrawable();
+            float r = dp(com.primmgram.design.DesignEngine.corner(24, 0));
+            controls.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+            controls.setColor(0xD01A181F);
+            bottomLayout.setBackground(controls);
+        } else {
+            bottomLayout.setBackgroundColor(0x7f000000);
+        }
         containerView.addView(bottomLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT));
 
         navigationBar = new View(activityContext);

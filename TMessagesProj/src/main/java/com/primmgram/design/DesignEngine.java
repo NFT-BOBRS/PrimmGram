@@ -47,6 +47,11 @@ public final class DesignEngine {
         return system() == DesignSystem.MATERIAL3_EXPRESSIVE;
     }
 
+    /** Radius in dp for controls shared with Telegram, including the user's shape scale. */
+    public static float corner(float materialDp, float originalDp) {
+        return isMaterial() ? shapes().scaled(materialDp) : originalDp;
+    }
+
     /** Whether Material colours replace the theme's colours. */
     public static boolean isColorSchemeActive() {
         return isMaterial() && DesignSettings.colorSource() != DesignSettings.ColorSource.THEME;

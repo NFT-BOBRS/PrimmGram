@@ -820,6 +820,13 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             return;
         }
 
+        if (materialFill != null && com.primmgram.design.DesignEngine.isMaterial()
+                && Color.alpha(backgroundColor) != 0) {
+            materialFill.setColor(backgroundColor);
+            materialFill.setAlpha(getAlpha());
+            boundProps.draw(canvas, materialFill);
+            return;
+        }
         Impl impl = resolveImpl();
         GlassSource drawn = source;
         if (impl == renderNodeImpl && !canvas.isHardwareAccelerated()) {
@@ -838,6 +845,17 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             return fallback != null ? unwrap(fallback) : source;
         }
         return source;
+    }
+
+    // PrimmGram: opt in per control. Keep the provider's actual colour (including chat
+    // themes), bounds, alpha and clipping, but draw solid tonal material without a lens.
+    private Paint materialFill;
+
+    public BlurredBackgroundDrawable asMaterialSurface() {
+        if (com.primmgram.design.DesignEngine.isMaterial() && materialFill == null) {
+            materialFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        }
+        return this;
     }
 
     private Impl impl;

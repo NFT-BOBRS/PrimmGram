@@ -85,7 +85,7 @@ public class PollButtonDrawable extends Drawable implements DownloadController.F
         votersCountDrawable.setCallback(parent);
         lastVotersDrawable = new AvatarsListDrawable(currentAccount, parent, dp(18), dp(8.33f), dpf2(1));
         imageReceiver = new ImageReceiver(parent);
-        imageReceiver.setRoundRadius(dp(5));
+        imageReceiver.setRoundRadius(dp(com.primmgram.design.DesignEngine.corner(12, 5)));
         darkenPaint.setColor(0x40000000);
         radialProgress = new RadialProgress2(parent);
         radialProgress.setCircleRadius(dp(18));
@@ -346,9 +346,9 @@ public class PollButtonDrawable extends Drawable implements DownloadController.F
                 if (isWebPage && !isWebPageWithPreview) {
                     webPageBgPaint.setColor(ColorUtils.setAlphaComponent(Theme.getColor(
                             messageObject.isOutOwner() ? Theme.key_chat_messageTextOut : Theme.key_chat_messageTextIn), 16));
-                    canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(5), dp(5), webPageBgPaint);
+                    canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(com.primmgram.design.DesignEngine.corner(12, 5)), dp(com.primmgram.design.DesignEngine.corner(12, 5)), webPageBgPaint);
                 } else {
-                    canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(5), dp(5), darkenPaint);
+                    canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(com.primmgram.design.DesignEngine.corner(12, 5)), dp(com.primmgram.design.DesignEngine.corner(12, 5)), darkenPaint);
                 }
             }
             if (isWebPage) {

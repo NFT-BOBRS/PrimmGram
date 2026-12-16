@@ -150,7 +150,15 @@ public class VoIPToggleButton extends FrameLayout {
         float cy = dp(diameter) / 2f;
         float radius = dp(diameter) / 2f;
         if (drawBackground) {
-            canvas.drawCircle(cx, cy, radius, circlePaint);
+            if (com.primmgram.design.DesignEngine.isMaterial()) {
+                // Use the same state and progress as the icon and the colour transition.
+                float corner = radius * (0.60f + .40f * checkedProgress)
+                        * Math.max(.5f, Math.min(1f, 2f * pressedScale - 1f));
+                canvas.drawRoundRect(cx - radius, cy - radius, cx + radius, cy + radius,
+                        corner, corner, circlePaint);
+            } else {
+                canvas.drawCircle(cx, cy, radius, circlePaint);
+            }
         }
         if (rippleDrawable == null) {
             rippleDrawable = Theme.createSimpleSelectorCircleDrawable(dp(diameter), 0, Color.BLACK);

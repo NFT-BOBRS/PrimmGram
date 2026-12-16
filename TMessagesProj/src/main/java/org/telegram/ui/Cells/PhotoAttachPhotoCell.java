@@ -255,6 +255,7 @@ public class PhotoAttachPhotoCell extends FrameLayout {
             }
         };
         imageView.setBlurAllowed(true);
+        if (com.primmgram.design.DesignEngine.isMaterial()) imageView.setRoundRadius(dp(com.primmgram.design.DesignEngine.corner(12, 0)));
         container.addView(imageView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         videoInfoContainer = new FrameLayout(context) {

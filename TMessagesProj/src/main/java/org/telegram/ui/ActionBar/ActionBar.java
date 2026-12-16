@@ -232,10 +232,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         glassFactory = factory;
         glassColorProvider = colorProvider;
 
-        glassDrawable = factory.create(this)
+        glassDrawable = factory.create(this).asMaterialSurface()
                 .setColorProvider(colorProvider)
                 .setPadding(dp(6));
-        if (isForum) {
+        if (com.primmgram.design.DesignEngine.isMaterial()) {
+            glassDrawable.setRadius(dp(com.primmgram.design.DesignEngine.corner(16, 23)));
+        } else if (isForum) {
             glassDrawable.setRadius(dp(18.33f), dp(23), dp(23), dp(18.33f));
         } else {
             glassDrawable.setRadius(dp(23));
@@ -244,12 +246,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
 
         glassDrawableBack = factory.create(this)
                 .setColorProvider(colorProvider)
-                .setRadius(dp(23))
+                .asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(16, 23)))
                 .setPadding(dp(6));
 
         glassDrawableMenu = factory.create(this)
                 .setColorProvider(colorProvider)
-                .setRadius(dp(23))
+                .asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(16, 23)))
                 .setPadding(dp(6));
 
         if (menu != null) {
@@ -300,7 +302,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         if (factory == null) {
             return null;
         }
-        return factory.create(owner).setColorProvider(glassColorProvider).setRadius(dp(23)).setPadding(dp(6));
+        return factory.create(owner).setColorProvider(glassColorProvider).asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(16, 23))).setPadding(dp(6));
     }
 
     @Override
@@ -1372,7 +1374,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         alphaUpdate.addUpdateListener(anm -> {
             searchFieldVisibleAlpha = (float) anm.getAnimatedValue();
 
-            if (glassDrawable != null && glassModeIsForum) {
+            if (glassDrawable != null && glassModeIsForum && !com.primmgram.design.DesignEngine.isMaterial()) {
                 final float r1 = dp(23);
                 final float r2 = lerp(dp(18.33f), dp(23), searchFieldVisibleAlpha);
                 glassDrawable.setRadius(r2, r1, r1, r2);
@@ -1619,11 +1621,11 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 availableWidth = Math.max(availableWidth, 0);
 
                 if (((fromBottom && i == 0) || (!fromBottom && i == 1)) && overlayTitleAnimation && titleAnimationRunning) {
-                    titleTextView[i].setTextSize(glassMode ? 17 : !AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : 20);
+                    titleTextView[i].setTextSize(glassMode ? (com.primmgram.design.DesignEngine.isMaterial() ? 20 : 17) : !AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : 20);
                 } else {
                     if (titleTextView[0] != null && titleTextView[0].getVisibility() != GONE && subtitleTextView != null && subtitleTextView.getVisibility() != GONE) {
                         if (titleTextView[i] != null) {
-                            titleTextView[i].setTextSize(glassMode ? 17 : AndroidUtilities.isTablet() ? 20 : 18);
+                            titleTextView[i].setTextSize(glassMode ? (com.primmgram.design.DesignEngine.isMaterial() ? 18 : 17) : AndroidUtilities.isTablet() ? 20 : 18);
                         }
                         subtitleTextView.setTextSize(AndroidUtilities.isTablet() ? 16 : 14);
                         if (additionalSubtitleTextView != null) {
@@ -1631,7 +1633,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                         }
                     } else {
                         if (titleTextView[i] != null && titleTextView[i].getVisibility() != GONE) {
-                            titleTextView[i].setTextSize(glassMode ? 17 : !AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : 20);
+                            titleTextView[i].setTextSize(glassMode ? (com.primmgram.design.DesignEngine.isMaterial() ? 20 : 17) : !AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : 20);
                         }
                         if (subtitleTextView != null && subtitleTextView.getVisibility() != GONE) {
                             subtitleTextView.setTextSize(!AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 14 : 16);
@@ -2512,7 +2514,9 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 final int left, right;
                 if (chatAvatarContainer != null) {
                     final int width = lerp(Math.min(widthDefault, (int) animatorAvatarContainerWidth.getFactor() + p * 2), widthDefault, Math.max(searchFactor, actionModeFactor));
-                    left = (rightDefault + leftDefault - width) / 2;
+                    // Align the peer with the leading control, retaining the measured menu and search space.
+                left = com.primmgram.design.DesignEngine.isMaterial() && !org.telegram.messenger.LocaleController.isRTL
+                        ? leftDefault : (rightDefault + leftDefault - width) / 2;
                     right = left + width;
 
                     final float translationX = left
