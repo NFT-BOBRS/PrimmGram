@@ -128,7 +128,7 @@ public final class ChatLabels {
         b.setNegativeButton(getString(R.string.Cancel), null);
         b.setPositiveButton(getString(R.string.PrimmStage), (d, i) -> {
             String draft = NamePalette.withStyle(bio,pick[0],pick[1]);
-            if (draft.codePointCount(0,draft.length()) <= limit) stage.run(draft);
+            if (draft.length() <= limit) stage.run(draft);
         });
         AlertDialog dialog = b.create();
         Runnable refresh = () -> {
@@ -153,7 +153,7 @@ public final class ChatLabels {
                 item.setBackground(bg);
             }
             String draft = NamePalette.withStyle(bio,pick[0],pick[1]);
-            int used = draft.codePointCount(0,draft.length());
+            int used = draft.length();
             about.setText(draft);
             counter.setText(getString(used > limit ? R.string.PrimmTooLong : R.string.PrimmPreview) + "  " + used + "/" + limit);
             counter.setTextColor(used > limit ? NamePalette.color(0,5,dark) : gray);

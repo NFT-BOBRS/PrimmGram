@@ -485,6 +485,7 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
                     return;
                 }
                 primmStyleStaged = true;
+                updateBioInfo();
                 checkDone(true);
             });
             return;
