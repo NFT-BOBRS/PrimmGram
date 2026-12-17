@@ -97,4 +97,23 @@
     <string name="PrimmSnowMedium">Medium</string>
     <string name="PrimmSnowHeavy">Heavy</string>
     <string name="PrimmSnowHint">Snow follows you between screens and pauses in power saving mode.</string>
+    <string name="PrimmLabels">Name and badge</string>
+    <string name="PrimmColorsNames">Coloured names</string>
+    <string name="PrimmLabelsShow">Show chat badges</string>
+    <string name="PrimmLabelsHint">Choose a colour and a personal label in the chat menu → Name and badge. Groups, channels and Saved Messages have automatic labels. Only you see these changes.</string>
+    <string name="PrimmBadgeGroup">Group</string>
+    <string name="PrimmBadgeChannel">Channel</string>
+    <string name="PrimmBadgeSaved">Saved</string>
+    <string name="PrimmBadgeHint">Your label (up to 12 characters)</string>
+    <string name="PrimmBadgeFav">Mark as favourite</string>
+    <string name="PrimmBadgeLocal">Only on this device. Visibility is controlled in Mod settings.</string>
+    <string name="PrimmBadgeReset">Reset</string>
+    <string name="PrimmBadgeSave">Save</string>
+    <string name="PrimmBadgeAuto">Auto</string>
+    <string name="PrimmInkViolet">Violet</string>
+    <string name="PrimmInkBlue">Blue</string>
+    <string name="PrimmInkMint">Teal</string>
+    <string name="PrimmInkGold">Amber</string>
+    <string name="PrimmInkRose">Rose</string>
+    <string name="PrimmInkBerry">Plum</string>
 </resources>

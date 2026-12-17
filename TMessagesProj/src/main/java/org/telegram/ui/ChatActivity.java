@@ -1717,7 +1717,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int view_as_topics = 59;
 
     private final static int search = 40;
-    private static final int PRIMM_STREAK = 2091;
+    private static final int PRIMM_STREAK = 2091, PRIMM_LABEL = 2092;
 
     private final static int topic_close = 60;
     private final static int open_forum = 61;
@@ -2956,6 +2956,7 @@ public class ChatActivity extends BaseFragment implements
             observersGroup.add(NotificationCenter.didReceiveNewMessages);
             observersGroup.add(NotificationCenter.primmStreakChanged);
             observersGroup.addGlobal(NotificationCenter.primmStreakSettingsChanged);
+            observersGroup.addGlobal(NotificationCenter.primmAppearanceChanged);
         }
         if (chatMode == 0) {
             observersGroup.add(NotificationCenter.didLoadSponsoredMessages);
@@ -4091,6 +4092,8 @@ public class ChatActivity extends BaseFragment implements
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/help", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
                 } else if (id == bot_settings) {
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/settings", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
+                } else if (id == PRIMM_LABEL) {
+                    com.primmgram.ui.ChatLabels.edit(ChatActivity.this, currentAccount, dialog_id);
                 } else if (id == PRIMM_STREAK) {
                     showPrimmStreak();
                 } else if (id == search) {
@@ -4500,6 +4503,9 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
 
+            if (canLabelDialog()) {
+                headerItem.lazilyAddSubItem(PRIMM_LABEL, R.drawable.msg_palette, getString(R.string.PrimmLabels));
+            }
             if (isPrimmStreakPeer()) {
                 primmStreakItem = headerItem.lazilyAddSubItem(PRIMM_STREAK, R.drawable.msg_fave, getString(R.string.PrimmStreakMenu));
                 primmStreakItem.setVisibility(canUsePrimmStreak() ? View.VISIBLE : View.GONE);
@@ -20733,10 +20739,20 @@ public class ChatActivity extends BaseFragment implements
                 && Streaks.eligible(currentAccount, dialog_id, currentUser);
     }
 
-    private String primmPeerTitle(String title) {
-        if (!canUsePrimmStreak()) return title;
-        int count = Streaks.count(currentAccount, dialog_id);
-        return count > 0 ? title + "  🔥" + count : title;
+    private boolean canLabelDialog() {
+        return chatMode == MODE_DEFAULT && currentEncryptedChat == null && !isThreadChat()
+                && (currentChat != null || currentUser != null && !UserObject.isReplyUser(currentUser)
+                && !UserObject.isAnonymous(currentUser));
+    }
+
+    private CharSequence primmPeerTitle(String title) {
+        if (!canLabelDialog()) return title;
+        int count = canUsePrimmStreak() ? Streaks.count(currentAccount, dialog_id) : 0;
+        int kind = currentChat != null ? (ChatObject.isChannelAndNotMegaGroup(currentChat)
+                ? com.primmgram.ui.ChatLabels.CHANNEL : com.primmgram.ui.ChatLabels.GROUP)
+                : currentUser.self ? com.primmgram.ui.ChatLabels.SAVED : com.primmgram.ui.ChatLabels.PERSON;
+        CharSequence result = com.primmgram.ui.ChatLabels.decorate(currentAccount, dialog_id, title, kind);
+        return count > 0 ? TextUtils.concat(result, "  🔥" + count) : result;
     }
 
     private void showPrimmStreak() {
@@ -20894,10 +20910,10 @@ public class ChatActivity extends BaseFragment implements
         } else if (chatMode == MODE_PINNED) {
             avatarContainer.setTitle(LocaleController.formatPluralString("PinnedMessagesCount", getPinnedMessagesCount()));
         } else if (currentChat != null) {
-            avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(currentChat.title)), currentChat.scam, currentChat.fake, currentChat.verified, false, currentChat.emoji_status, animated);
+            avatarContainer.setTitle(primmPeerTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(currentChat.title))), currentChat.scam, currentChat.fake, currentChat.verified, false, currentChat.emoji_status, animated);
         } else if (currentUser != null) {
             if (currentUser.self) {
-                avatarContainer.setTitle(LocaleController.getString(R.string.SavedMessages));
+                avatarContainer.setTitle(primmPeerTitle(LocaleController.getString(R.string.SavedMessages)));
             } else if (!MessagesController.isSupportUser(currentUser) && getContactsController().contactsDict.get(currentUser.id) == null && (getContactsController().contactsDict.size() != 0 || !getContactsController().isLoadingContacts())) {
                 // a spam-marked chat shows the SPAM badge instead of the premium star and emoji status
                 final boolean spam = isSpamMarkedDialog();
@@ -21911,6 +21927,10 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void didReceivedNotification(int id, int account, final Object... args) {
+        if (id == NotificationCenter.primmAppearanceChanged) {
+            if (canLabelDialog()) updateTitle(false);
+            return;
+        }
         if (id == NotificationCenter.primmStreakSettingsChanged || id == NotificationCenter.primmStreakChanged) {
             if (id == NotificationCenter.primmStreakChanged && (Long) args[0] != dialog_id) return;
             if (primmStreakItem != null) {

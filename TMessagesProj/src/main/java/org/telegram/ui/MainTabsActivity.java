@@ -380,7 +380,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView = new MainTabsLayout(context, resourceProvider);
         tabsView.setClipChildren(false);
         tabsView.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4));
-        tabsView.setMaxWidth(dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2));
+        tabsView.setMaxWidth(dp((com.primmgram.design.DesignEngine.isMaterial() ? 356 : 328) + DialogsActivity.MAIN_TABS_MARGIN * 2));
 
         tabs = new GlassTabView[INDEX_PROFILE + 1];
         // PrimmGram: the four main tabs use PrimmGram's own bundled labels (Чаты, Контакты, Настройки, Профиль in Russian),
@@ -450,7 +450,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         iBlur3FactoryGlass.setLiquidGlassEffectAllowed(true);
 
         tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
-        tabsViewBackground.asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(20, DialogsActivity.MAIN_TABS_HEIGHT / 2f)));
+        tabsViewBackground.asMaterialSurface().withPrismRim().setRadius(dp(com.primmgram.design.DesignEngine.corner(28, DialogsActivity.MAIN_TABS_HEIGHT / 2f)));
         tabsViewBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
         tabsView.setBackground(tabsViewBackground);
 

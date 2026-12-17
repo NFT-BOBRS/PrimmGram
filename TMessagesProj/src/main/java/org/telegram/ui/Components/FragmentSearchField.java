@@ -217,7 +217,7 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
     }
 
     public void setupBlurredBackground(BlurredBackgroundDrawable drawable) {
-        drawable.asMaterialSurface().setRadius(dp(DesignEngine.corner(16, 20)));
+        drawable.asMaterialSurface().setRadius(dp(DesignEngine.corner(22, 20)));
         drawable.setPadding(dp(4));
         blurredBackgroundDrawable = drawable;
     }
@@ -285,9 +285,9 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
         // PrimmGram: Material search bar, a pill in the surface-container-high colour with variant icons
         final boolean materialColors = DesignEngine.isColorSchemeActive() && resourcesProvider == null && !isSectionBackground && !isWhiteBackground;
         bg = isSectionBackground ?
-            Theme.createRoundRectDrawableShadowed(dp(DesignEngine.corner(16, 20)), getThemedColor(Theme.key_windowBackgroundWhite)) :
-            Theme.createRoundRectDrawable(dp(DesignEngine.corner(16, 20)), materialColors ? DesignEngine.color(ColorRole.SURFACE_CONTAINER_HIGH) : isWhiteBackground ? getThemedColor(Theme.key_windowBackgroundWhite) : getThemedColor(Theme.key_windowBackgroundWhiteBlackText, isDark ? 0.07f : 0.05f));
-        final int iconColor = materialColors ? DesignEngine.color(ColorRole.ON_SURFACE_VARIANT) : getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.6f);
+            Theme.createRoundRectDrawableShadowed(dp(DesignEngine.corner(22, 20)), getThemedColor(Theme.key_windowBackgroundWhite)) :
+            Theme.createRoundRectDrawable(dp(DesignEngine.corner(22, 20)), materialColors ? DesignEngine.color(ColorRole.SURFACE_CONTAINER) : isWhiteBackground ? getThemedColor(Theme.key_windowBackgroundWhite) : getThemedColor(Theme.key_windowBackgroundWhiteBlackText, isDark ? 0.07f : 0.05f));
+        final int iconColor = materialColors ? DesignEngine.color(ColorRole.PRIMARY) : getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.6f);
         searchIcon.setColorFilter(iconColor, materialColors ? PorterDuff.Mode.SRC_IN : PorterDuff.Mode.MULTIPLY);
         closeIcon.setColorFilter(iconColor, materialColors ? PorterDuff.Mode.SRC_IN : PorterDuff.Mode.MULTIPLY);
         closeIcon.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), 1, dp(17)));

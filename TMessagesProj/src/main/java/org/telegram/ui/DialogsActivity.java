@@ -965,6 +965,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          * surface colour (no blur pass at all); once content is under it, it springs to the tonal
          * surface container and lets the frosted blur of that content show through.
          */
+        private final Paint prismLight = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private int prismWidth, prismColor;
+
         private void drawMaterialHeader(Canvas canvas, float y, Rect rectTmp, Paint scrimPaint) {
             final long now = android.os.SystemClock.elapsedRealtime();
             final RecyclerListView list = viewPages != null && viewPages[0] != null ? viewPages[0].listView : null;
@@ -987,6 +990,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             scrimPaint.setAlpha(blur ? (int) (255 + (blurAlpha - 255) * lift) : Color.alpha(oldColor));
             canvas.drawRect(rectTmp, scrimPaint);
             scrimPaint.setColor(oldColor);
+            int accent = getThemedColor(Theme.key_windowBackgroundWhiteBlueText);
+            int width = Math.max(1, getWidth());
+            if (prismWidth != width || prismColor != accent) {
+                prismWidth = width;
+                prismColor = accent;
+                prismLight.setShader(new android.graphics.LinearGradient(0, 0, width, 0,
+                        ColorUtils.setAlphaComponent(accent, 4), ColorUtils.setAlphaComponent(accent, 34),
+                        android.graphics.Shader.TileMode.CLAMP));
+            }
+            prismLight.setAlpha((int) (Color.alpha(oldColor) * (1f - lift * .72f)));
+            canvas.drawRect(rectTmp, prismLight);
             if (primmHeaderLift.isRunning()) {
                 invalidate();
             }
@@ -3525,7 +3539,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             } else {
                 statusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(null, dp(26));
                 statusDrawable.center = true;
-                actionBar.setTitle(com.primmgram.PrimmGramStrings.chatsTitle(), statusDrawable);
+                actionBar.setTitle(com.primmgram.ui.Prism.title(), statusDrawable);
                 updateStatus(UserConfig.getInstance(currentAccount).getCurrentUser(), false);
             }
             if (folderId == 0) {
@@ -4110,7 +4124,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             viewPage.listView.setInstantClick(true);
             if (DesignEngine.isMaterial()) {
                 // PrimmGram: Material list items, pressed state inset with rounded corners
-                viewPage.listView.setSelectorRadius(dp(DesignEngine.shapes().scaled(16)));
+                viewPage.listView.setSelectorRadius(dp(DesignEngine.shapes().scaled(21)));
                 viewPage.listView.setSelectorInsets(dp(6), dp(1));
                 viewPage.listView.setSelectorDrawableColor(Theme.getColor(Theme.key_listSelector));
             }
@@ -10791,7 +10805,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         if (id == NotificationCenter.primmChatTitleChanged) {
             if (statusDrawable != null && actionBar != null) {
-                actionBar.setTitle(com.primmgram.PrimmGramStrings.chatsTitle(), statusDrawable);
+                actionBar.setTitle(com.primmgram.ui.Prism.title(), statusDrawable);
             }
             if (dialogStoriesCell != null) dialogStoriesCell.updatePrimmTitle();
             return;

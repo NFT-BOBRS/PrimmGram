@@ -11,7 +11,7 @@ public final class MaterialLayout {
     private MaterialLayout() {}
 
     public enum Row {
-        PLAIN(9, 16), UNREAD(18, 16), PINNED(26, 20), SELECTED(31, 12);
+        PLAIN(7, 19), UNREAD(18, 22), PINNED(26, 24), SELECTED(31, 16);
 
         /** Overlay opacity in the range 0..255. */
         public final int alpha;

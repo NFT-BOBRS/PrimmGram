@@ -27,11 +27,12 @@ import java.util.ArrayList;
 
 /** PrimmGram controls shared by accounts on this device. */
 public class ModSettingsActivity extends UniversalFragment {
-    private static final int MATERIAL = 1, APPEARANCE = 2, TITLE = 3, SCROLL = 4;
+    private static final int MATERIAL = 1, TITLE = 3, SCROLL = 4;
     private static final int STREAKS = 5, COUNTERS = 6, NEWS = 7, SNOW = 8, FONT = 20;
     private AppIconsSelectorCell icons;
+    private Prism.PaletteCard paletteCard;
     private boolean fontsExpanded;
-    private static final int FONT_PICKER = 9;
+    private static final int FONT_PICKER = 9, COLORS = 41, BADGES = 42;
     private static final int[] FONT_NAMES = {R.string.PrimmFontDefault, R.string.PrimmFontSerif,
             R.string.PrimmFontNarrow, R.string.PrimmFontMono};
     private static final String[] FAMILIES = {"sans-serif", "serif", "sans-serif-condensed", "monospace"};
@@ -54,11 +55,16 @@ public class ModSettingsActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        if (DesignEngine.isMaterial()) {
+            if (paletteCard == null || paletteCard.getContext() != getContext()) {
+                paletteCard = new Prism.PaletteCard(getContext(), getString(R.string.PrimmModPalette));
+                paletteCard.setOnClickListener(v -> presentFragment(new DesignSettingsActivity()));
+            }
+            paletteCard.invalidate();
+            items.add(UItem.asCustom(paletteCard, 120));
+        }
         items.add(UItem.asHeader(getString(R.string.PrimmDesignTitle)));
         items.add(UItem.asSwitchNoIcon(MATERIAL, getString(R.string.PrimmMaterial)).setChecked(DesignEngine.isMaterial()));
-        if (DesignEngine.isMaterial()) {
-            items.add(UItem.asButton(APPEARANCE, R.drawable.msg_palette, getString(R.string.PrimmModPalette)));
-        }
         int font = Math.max(0, Math.min(FONT_NAMES.length - 1, PrimmGramSettings.chatFont()));
         items.add(UItem.asButton(FONT_PICKER, getString(R.string.PrimmFont), sample(font)));
         if (fontsExpanded) {
@@ -105,6 +111,11 @@ public class ModSettingsActivity extends UniversalFragment {
             items.add(UItem.asShadow(getString(R.string.PrimmTrailInfo)));
         }
 
+        items.add(UItem.asHeader(getString(R.string.PrimmLabels)));
+        items.add(UItem.asSwitchNoIcon(COLORS, getString(R.string.PrimmColorsNames)).setChecked(PrimmGramSettings.coloredNames()));
+        items.add(UItem.asSwitchNoIcon(BADGES, getString(R.string.PrimmLabelsShow)).setChecked(PrimmGramSettings.chatBadges()));
+        items.add(UItem.asShadow(getString(R.string.PrimmLabelsHint)));
+
         items.add(UItem.asHeader(getString(R.string.PrimmModPrivate)));
         items.add(UItem.asSwitchNoIcon(STREAKS, getString(R.string.PrimmModStreaks)).setChecked(PrimmGramSettings.areStreaksEnabled()));
         if (PrimmGramSettings.areStreaksEnabled()) {
@@ -126,9 +137,6 @@ public class ModSettingsActivity extends UniversalFragment {
             case MATERIAL:
                 DesignEngine.setMaterialEnabled(!DesignEngine.isMaterial());
                 break;
-            case APPEARANCE:
-                if (DesignEngine.isMaterial()) presentFragment(new DesignSettingsActivity());
-                return;
             case TITLE:
                 PrimmGramSettings.setBrandTitleEnabled(!PrimmGramSettings.isBrandTitleEnabled());
                 break;
@@ -148,6 +156,12 @@ public class ModSettingsActivity extends UniversalFragment {
                 break;
             case SCROLL:
                 PrimmGramSettings.setSmoothScrollEnabled(!PrimmGramSettings.isSmoothScrollEnabled());
+                break;
+            case COLORS:
+                PrimmGramSettings.setColoredNames(!PrimmGramSettings.coloredNames());
+                break;
+            case BADGES:
+                PrimmGramSettings.setChatBadges(!PrimmGramSettings.chatBadges());
                 break;
             case STREAKS:
                 PrimmGramSettings.setStreaksEnabled(!PrimmGramSettings.areStreaksEnabled(), Streaks.now(currentAccount));

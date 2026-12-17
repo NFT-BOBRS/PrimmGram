@@ -744,7 +744,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         this.subtitleTextLargerCopyView.set(subtitleTextLargerCopyView);
         ThemeBind.textColor(subtitleTextLargerCopyView, Theme.key_actionBarDefaultSubtitle, resourcesProvider);
         subtitleTextLargerCopyView.setTag(Theme.key_actionBarDefaultSubtitle);
-        subtitleTextLargerCopyView.setTextSizePx(dp(com.primmgram.design.DesignEngine.isMaterial() ? 12 : glassMode ? 13.5f : 14));
+        subtitleTextLargerCopyView.setTextSizePx(dp(com.primmgram.design.DesignEngine.isMaterial() ? 13 : glassMode ? 13.5f : 14));
         subtitleTextLargerCopyView.setGravity(Gravity.LEFT);
         if (subtitleTextView != null) {
             subtitleTextLargerCopyView.setText(subtitleTextView.getText());
@@ -772,7 +772,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
             titleTextView.setTextSizePx(dp(com.primmgram.design.DesignEngine.isMaterial() ? 18 : 17.5f));
         }
         if (subtitleTextView != null) {
-            subtitleTextView.setTextSizePx(dp(com.primmgram.design.DesignEngine.isMaterial() ? 12 : 13.5f));
+            subtitleTextView.setTextSizePx(dp(com.primmgram.design.DesignEngine.isMaterial() ? 13 : 13.5f));
         }
         glassMode = true;
     }

@@ -91,10 +91,10 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         blurredBackgroundDrawable.setPadding(dp(7));
         // Keep the IME, dictation and voice animation on their original paths.
         if (com.primmgram.design.DesignEngine.isMaterial()) {
-            float outer = dp(com.primmgram.design.DesignEngine.corner(20, INPUT_BUBBLE_RADIUS));
-            float join = dp(com.primmgram.design.DesignEngine.corner(8, INPUT_BUBBLE_RADIUS));
+            float outer = dp(com.primmgram.design.DesignEngine.corner(24, INPUT_BUBBLE_RADIUS));
+            float join = dp(com.primmgram.design.DesignEngine.corner(12, INPUT_BUBBLE_RADIUS));
             boolean rtl = org.telegram.messenger.LocaleController.isRTL;
-            blurredBackgroundDrawable.asMaterialSurface().setRadius(outer, outer, rtl ? outer : join, rtl ? join : outer);
+            blurredBackgroundDrawable.asMaterialSurface().withPrismRim().setRadius(rtl ? join : outer, rtl ? outer : join, rtl ? outer : join, rtl ? join : outer);
         } else {
             blurredBackgroundDrawable.setRadius(dp(INPUT_BUBBLE_RADIUS));
         }

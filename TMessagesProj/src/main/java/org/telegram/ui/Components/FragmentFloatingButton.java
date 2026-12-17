@@ -90,7 +90,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
                         outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), materialRadius());
                     }
                 });
-                setTranslationZ(dpf2(3f));
+                setTranslationZ(dpf2(5f));
             } else {
                 setOutlineProvider(ViewOutlineProviderImpl.BOUNDS_OVAL);
                 setTranslationZ(dpf2(0.5f));
@@ -265,7 +265,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
             }
         } else {
             final boolean materialColors = DesignEngine.isColorSchemeActive() && resourcesProvider == null;
-            final int iconColor = materialColors ? DesignEngine.color(ColorRole.ON_PRIMARY_CONTAINER) : Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider);
+            final int iconColor = materialColors ? DesignEngine.color(ColorRole.ON_PRIMARY) : Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider);
             if (iconColor != themedIconColor || !themedIconColorSet) {
                 themedIconColor = iconColor;
                 themedIconColorSet = true;
@@ -273,7 +273,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
             }
             if (actionLabel != null) actionLabel.setTextColor(iconColor);
             progressView.setProgressColor(iconColor);
-            final int color = materialColors ? DesignEngine.color(ColorRole.PRIMARY_CONTAINER) : Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
+            final int color = materialColors ? DesignEngine.color(ColorRole.PRIMARY) : Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
             // Material: the pressed state layer is the icon colour at 10%
             final int pressedColor = materialColors ? ColorUtils.blendARGB(color, iconColor, 0.10f) : Theme.getColor(Theme.key_featuredStickers_addButtonPressed, resourcesProvider);
             if (recolorBackground) {
@@ -294,9 +294,9 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
         }
     }
 
-    /** Material FAB corner: 16dp (the FAB's medium-large shape), scaled by the corner setting. */
+    /** Material FAB corner: 20dp, scaled by the corner setting. */
     private static int materialRadius() {
-        return dp(DesignEngine.shapes().scaled(16));
+        return dp(DesignEngine.shapes().scaled(20));
     }
 
     /** The icon colour the button uses (for icons drawn by other views on top of it). */

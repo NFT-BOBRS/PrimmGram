@@ -337,7 +337,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         updatePrimmTitle();
         telegramLogoView.setTextColor(getTextLogoColor());
         telegramLogoView.setTypeface(AndroidUtilities.bold());
-        telegramLogoView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 18);
+        telegramLogoView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, com.primmgram.design.DesignEngine.isMaterial() ? 19 : 18);
         telegramLogoView.setSingleLine(true);
         telegramLogoView.setIncludeFontPadding(false);
         telegramLogoView.setGravity(Gravity.CENTER_VERTICAL);
@@ -1353,7 +1353,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
     }
 
     public void updatePrimmTitle() {
-        telegramLogoView.setText(com.primmgram.PrimmGramStrings.chatsTitle());
+        telegramLogoView.setText(com.primmgram.ui.Prism.title());
     }
 
     public void onResume() {

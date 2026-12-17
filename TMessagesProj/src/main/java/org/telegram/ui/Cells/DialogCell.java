@@ -187,6 +187,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
     /** The fill moves with the conversation during a swipe. The avatar, story ring,
      * badges, emoji and accessibility bounds keep their original coordinate system. */
+    private android.graphics.LinearGradient primmWash;
+    private int washWidth, washColor;
+    private boolean washRtl;
+
     private boolean drawPrimmRow(Canvas canvas) {
         if (!com.primmgram.design.DesignEngine.isMaterial() || !isDialogCell || isTopic || currentDialogFolderId != 0
                 || getMeasuredWidth() < dp(160) || rightFragmentOpenedProgress >= 1) {
@@ -201,16 +205,44 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         // Leave enough contrast for the tertiary title of a secret chat on light surfaces.
         MaterialLayout.Row state = MaterialLayout.row(selected, pinned, unread);
         float lift = 1f - rightFragmentOpenedProgress;
-        primmRowPaint.setColor(ColorUtils.setAlphaComponent(state == MaterialLayout.Row.PLAIN ? ink : primary,
-                Math.round(state.alpha * lift)));
+        boolean accented = state != MaterialLayout.Row.PLAIN;
+        boolean rtl = LocaleController.isRTL;
+        int tint = accented ? primary : ink;
+        if (accented) {
+            if (primmWash == null || washWidth != getWidth() || washColor != tint || washRtl != rtl) {
+                washWidth = getWidth();
+                washColor = tint;
+                washRtl = rtl;
+                primmWash = new android.graphics.LinearGradient(rtl ? washWidth : 0, 0, rtl ? 0 : washWidth, 0,
+                        ColorUtils.setAlphaComponent(tint, 255), ColorUtils.setAlphaComponent(tint, 96),
+                        android.graphics.Shader.TileMode.CLAMP);
+            }
+            primmRowPaint.setShader(primmWash);
+        }
+        primmRowPaint.setColor(ColorUtils.setAlphaComponent(tint, Math.round(state.alpha * lift)));
         float inset = dp(6);
         float radius = Math.min(dp(com.primmgram.design.DesignEngine.corner(state.cornerDp, 0)), getHeight() / 2f);
         float bottom = AndroidUtilities.lerp(getMeasuredHeight(), getCollapsedHeight(), rightFragmentOpenedProgress);
-        canvas.drawRoundRect(inset, dp(1), getWidth() - inset, bottom - dp(1), radius, radius, primmRowPaint);
+        float padding = AndroidUtilities.dpf2(2.25f);
+        canvas.drawRoundRect(inset, padding, getWidth() - inset, bottom - padding, radius, radius, primmRowPaint);
+        primmRowPaint.setShader(null);
+        if (!selected && accented) {
+            primmRowPaint.setStyle(Paint.Style.STROKE);
+            primmRowPaint.setStrokeWidth(AndroidUtilities.dpf2(.8f));
+            primmRowPaint.setColor(ColorUtils.setAlphaComponent(primary, Math.round((pinned ? 48 : 28) * lift)));
+            canvas.drawRoundRect(inset, padding, getWidth() - inset, bottom - padding, radius, radius, primmRowPaint);
+            primmRowPaint.setStyle(Paint.Style.FILL);
+        }
+        if (unread && !selected && !isCounterMuted() && bottom >= dp(48)) {
+            float x = rtl ? getWidth() - inset : inset;
+            float middle = bottom * .5f;
+            primmRowPaint.setColor(ColorUtils.setAlphaComponent(primary, Math.round(224 * lift)));
+            canvas.drawRoundRect(x-dp(1.5f), middle-dp(10), x+dp(1.5f), middle+dp(10), dp(2), dp(2), primmRowPaint);
+        }
         if (selected) {
             float stroke = AndroidUtilities.dpf2(1.5f);
             float edge = inset + stroke / 2;
-            float gap = dp(1) + stroke / 2;
+            float gap = padding + stroke / 2;
             float innerRadius = Math.max(0, radius - stroke / 2);
             primmRowPaint.setStyle(Paint.Style.STROKE);
             primmRowPaint.setStrokeWidth(stroke);
@@ -1334,6 +1366,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private static final float BADGE_DRAWABLE_SIZE = 16;
     private static final float BADGE_DRAWABLE_OFFSET = (BADGE_SIZE - BADGE_DRAWABLE_SIZE) / 2f;
 
+    private int primmLabelsRevision = -1;
     private int primmStreakCount;
     private android.graphics.Typeface primmTypeface;
 
@@ -1345,7 +1378,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             int nextStreak = !isTopic && currentDialogFolderId == 0 && getMeasuredWidth() >= dp(230)
                     ? com.primmgram.streak.Streaks.count(currentAccount, currentDialogId) : 0;
             android.graphics.Typeface face = Theme.dialogs_messagePaint[0].getTypeface();
-            boolean needUpdate = updateHelper.update() || primmStreakCount != nextStreak || primmTypeface != face;
+            int labelsRevision = com.primmgram.ui.ChatLabels.revision();
+            boolean needUpdate = updateHelper.update() || primmStreakCount != nextStreak || primmTypeface != face
+                    || primmLabelsRevision != labelsRevision;
+            primmLabelsRevision = labelsRevision;
             primmTypeface = face;
             primmStreakCount = nextStreak;
             if (!needUpdate && currentDialogFolderId == 0 && currentDialogCommunityId == 0 && encryptedChat == null) {
@@ -2502,6 +2538,17 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 nameString = ((String) nameString).replace('\n', ' ');
             }
             CharSequence nameStringFinal = nameString;
+            if (isDialogCell && !isTopic && currentDialogFolderId == 0 && currentDialogCommunityId == 0
+                    && !isSavedDialog && encryptedChat == null && customDialog == null && titleOverride == null
+                    && (user != null || chat != null)) {
+                int kind = chat != null ? (ChatObject.isChannelAndNotMegaGroup(chat)
+                        ? com.primmgram.ui.ChatLabels.CHANNEL : com.primmgram.ui.ChatLabels.GROUP)
+                        : user.self ? com.primmgram.ui.ChatLabels.SAVED : com.primmgram.ui.ChatLabels.PERSON;
+                nameStringFinal = com.primmgram.ui.ChatLabels.decorate(currentAccount, currentDialogId, nameStringFinal, kind);
+                if (!twoLinesForName && !nameLayoutEllipsizeByGradient) {
+                    nameStringFinal = com.primmgram.ui.ChatLabels.fit(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth);
+                }
+            }
             if (nameLayoutEllipsizeByGradient) {
                 nameLayoutFits = nameStringFinal.length() == TextUtils.ellipsize(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, TextUtils.TruncateAt.END).length();
                 ellipsizeWidth += dp(48);
@@ -2509,7 +2556,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             } else if (isForChannelSubscriberCell) {
                 channelShouldUseLineWidth = nameStringFinal.length() == TextUtils.ellipsize(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, TextUtils.TruncateAt.END).length();
             }
-            nameIsEllipsized = Theme.dialogs_namePaint[paintIndex].measureText(nameStringFinal.toString()) > ellipsizeWidth;
+            nameIsEllipsized = android.text.Layout.getDesiredWidth(nameStringFinal, Theme.dialogs_namePaint[paintIndex]) > ellipsizeWidth;
             if (!twoLinesForName) {
                 nameStringFinal = TextUtils.ellipsize(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, TextUtils.TruncateAt.END);
             }
@@ -4307,7 +4354,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
                 final int tpColor = timeLayout.getPaint().getColor();
                 // the shared paint has the global theme's date colour; a cell with its own colours takes them
-                final int timeColor = timeTextPaint == Theme.dialogs_timePaint && resourcesProvider != null ? Theme.getColor(Theme.key_chats_date, resourcesProvider) : timeTextPaint.getColor();
+                final int timeColor = primmRow && isUnread() && !isCounterMuted() && timeTextPaint == Theme.dialogs_timePaint
+                        ? Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider)
+                        : timeTextPaint == Theme.dialogs_timePaint && resourcesProvider != null ? Theme.getColor(Theme.key_chats_date, resourcesProvider) : timeTextPaint.getColor();
                 final boolean updateTextColor = tpColor != timeColor;
                 if (updateTextColor) {
                     timeLayout.getPaint().setColor(timeColor);

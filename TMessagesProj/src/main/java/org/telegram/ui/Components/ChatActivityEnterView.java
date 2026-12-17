@@ -19835,7 +19835,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      * PrimmGram's FABs; Telegram draws circles (the given radius).
      */
     static float materialActionRadius(float telegramRadius) {
-        return DesignEngine.isMaterial() ? dpf2(DesignEngine.shapes().scaled(14)) : telegramRadius;
+        return DesignEngine.isMaterial() ? dpf2(DesignEngine.shapes().scaled(18)) : telegramRadius;
     }
 
     public static class SendButton extends View implements ItemOptions.ScrimView {
