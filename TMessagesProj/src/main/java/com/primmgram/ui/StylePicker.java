@@ -1,0 +1,171 @@
+/* PrimmGram, GPL v2 or later. */
+package com.primmgram.ui;
+
+import static org.telegram.messenger.AndroidUtilities.dp;
+import static org.telegram.messenger.LocaleController.getString;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.TextView;
+
+import androidx.core.graphics.ColorUtils;
+
+import com.primmgram.design.DesignEngine;
+import com.primmgram.design.DesignSystem;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.Theme;
+
+/** Three local previews. Selecting one never touches account or chat preferences. */
+public final class StylePicker extends LinearLayout {
+    public static String currentName() {
+        return nameOf(DesignEngine.system());
+    }
+
+    private static String nameOf(DesignSystem style) {
+        switch (style) {
+            case LIQUID_GLASS: return getString(R.string.PrimmGlass);
+            case CLASSIC: return getString(R.string.PrimmClassic);
+            default: return getString(R.string.PrimmMaterial);
+        }
+    }
+
+    StylePicker(Context context, Runnable onChange) {
+        super(context);
+        setOrientation(HORIZONTAL);
+        setPadding(dp(9), dp(4), dp(9), dp(10));
+        for (DesignSystem style : new DesignSystem[]{DesignSystem.MATERIAL3_EXPRESSIVE,
+                DesignSystem.LIQUID_GLASS, DesignSystem.CLASSIC}) {
+            Tile tile = new Tile(context, style);
+            tile.setOnClickListener(v -> {
+                if (DesignEngine.system() == style) return;
+                DesignEngine.setDesignSystem(style);
+                refresh();
+                onChange.run();
+            });
+            LayoutParams params = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1);
+            params.setMargins(dp(3), 0, dp(3), 0);
+            addView(tile, params);
+        }
+        refresh();
+    }
+
+    void refresh() {
+        for (int i = 0; i < getChildCount(); i++) {
+            Tile tile = (Tile) getChildAt(i);
+            tile.setSelected(tile.style == DesignEngine.system());
+            tile.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+            tile.invalidate();
+        }
+    }
+
+    private static final class Tile extends TextView {
+        final DesignSystem style;
+        private final Paint brush = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF rect = new RectF();
+
+        Tile(Context context, DesignSystem style) {
+            super(context);
+            this.style = style;
+            String label = nameOf(style);
+            setText(style == DesignSystem.MATERIAL3_EXPRESSIVE ? label.replace("3 ", "3\n") : label);
+            setContentDescription(label);
+            setGravity(Gravity.CENTER);
+            setPadding(dp(2), dp(61), dp(2), dp(6));
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
+            setTypeface(AndroidUtilities.bold());
+            setFocusable(true);
+            setBackground(null);
+            setIncludeFontPadding(false);
+        }
+
+        @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+            super.onSizeChanged(w, h, oldw, oldh);
+            float longest = 1;
+            for (String word : getText().toString().split("[ \n]")) {
+                longest = Math.max(longest, getPaint().measureText(word) / getTextSize());
+            }
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(1, Math.min(dp(12), (w - dp(6)) / longest)));
+        }
+
+        @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(info);
+            info.setClassName(RadioButton.class.getName());
+            info.setCheckable(true);
+            info.setChecked(isSelected());
+        }
+
+        private void shape(Canvas c, float left, float top, float right, float bottom, float r, int color) {
+            rect.set(left, top, right, bottom);
+            brush.setColor(color);
+            c.drawRoundRect(rect, r, r, brush);
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            int bg = Theme.getColor(Theme.key_windowBackgroundWhite);
+            int accent = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
+            int ink = getCurrentTextColor();
+            int surface = ColorUtils.blendARGB(bg, isSelected() ? accent : ink,
+                    isPressed() ? .21f : isSelected() ? .13f : .055f);
+            float w = getWidth(), h = getHeight();
+            shape(c, dp(1), dp(1), w-dp(1), h-dp(1), dp(18), surface);
+            if (isSelected() || isFocused()) {
+                brush.setStyle(Paint.Style.STROKE);
+                brush.setStrokeWidth(AndroidUtilities.dpf2(isFocused() ? 2 : 1.5f));
+                brush.setColor(isFocused() ? ink : accent);
+                c.drawRoundRect(rect, dp(18), dp(18), brush);
+                brush.setStyle(Paint.Style.FILL);
+            }
+            int save = c.save();
+            c.translate(w / 2, dp(33));
+            float scale = Math.min(w / 82f, dp(44) / 44f);
+            c.scale(scale, scale);
+            int soft = ColorUtils.blendARGB(surface, accent, .32f);
+            if (style == DesignSystem.LIQUID_GLASS) {
+                brush.setColor(accent);
+                c.drawCircle(-12, -3, 16, brush);
+                brush.setColor(soft);
+                c.drawCircle(13, 7, 12, brush);
+                shape(c, -30, -8, 30, 12, 10, 0x78ffffff);
+                brush.setStyle(Paint.Style.STROKE);
+                brush.setStrokeWidth(1.2f);
+                brush.setColor(0xeeffffff);
+                c.drawRoundRect(rect, 10, 10, brush);
+                brush.setStyle(Paint.Style.FILL);
+            } else if (style == DesignSystem.MATERIAL3_EXPRESSIVE) {
+                shape(c, -29, -17, 5, 17, 13, accent);
+                shape(c, 8, -17, 29, -2, 6, soft);
+                shape(c, 8, 1, 29, 17, 8, accent);
+                shape(c, -19, -1, -5, 1, 1, bg);
+                shape(c, -13, -7, -11, 7, 1, bg);
+            } else {
+                for (int i = -1; i <= 1; i++) {
+                    float y = i * 13;
+                    brush.setColor(accent);
+                    c.drawCircle(-21, y, 5, brush);
+                    shape(c, -11, y-3, i == 1 ? 15 : 26, y+2, 2, soft);
+                }
+            }
+            c.restoreToCount(save);
+            if (isSelected()) {
+                float x = org.telegram.messenger.LocaleController.isRTL ? dp(13) : w - dp(13);
+                float y = dp(13);
+                brush.setColor(accent);
+                c.drawCircle(x, y, dp(7), brush);
+                brush.setColor(bg);
+                brush.setStrokeWidth(AndroidUtilities.dpf2(1.6f));
+                c.drawLine(x - dp(3), y, x - dp(1), y + dp(2), brush);
+                c.drawLine(x - dp(1), y + dp(2), x + dp(3), y - dp(2), brush);
+            }
+            super.onDraw(c);
+        }
+    }
+}

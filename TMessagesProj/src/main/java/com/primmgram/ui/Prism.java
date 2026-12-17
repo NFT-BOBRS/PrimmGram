@@ -108,15 +108,20 @@ public final class Prism extends ReplacementSpan {
         private final TextPaint title = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         private final TextPaint action = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         private final Prism prism = new Prism();
-        private final String label;
+        private final String heading;
+        private String label;
+        private final Path clip = new Path();
+        private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
         private CharSequence fitted;
         private int cachedWidth, cachedBase, cachedTint;
         private LinearGradient sky;
 
-        public PaletteCard(Context context, String label) {
+        public PaletteCard(Context context, String heading, String actionText) {
             super(context);
-            this.label = label;
-            setContentDescription(label);
+            this.heading = heading;
+            line.setStyle(Paint.Style.STROKE);
+            line.setStrokeWidth(AndroidUtilities.dpf2(1.2f));
+            setAction(actionText);
             setFocusable(true);
             title.setTextSize(dp(24));
             title.setTypeface(AndroidUtilities.bold());
@@ -126,11 +131,30 @@ public final class Prism extends ReplacementSpan {
 
         @Override public CharSequence getAccessibilityClassName() { return android.widget.Button.class.getName(); }
 
+        public void setAction(String text) {
+            if (TextUtils.equals(text, label)) return;
+            label = text;
+            setContentDescription(heading + ", " + label);
+            if (getWidth() > 0) fit(getWidth());
+            invalidate();
+        }
+
+        @Override protected void drawableStateChanged() {
+            super.drawableStateChanged();
+            invalidate();
+        }
+
         @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-            float room = Math.max(1, w - dp(w < dp(310) ? 64 : 150));
+            clip.reset();
+            clip.addRoundRect(dp(12), dp(6), w - dp(12), h - dp(6), dp(26), dp(26), Path.Direction.CW);
+            fit(w);
+        }
+
+        private void fit(int w) {
+            float room = Math.max(1, w - dp(w < dp(310) ? 64 : 142));
             title.setTextSize(dp(24));
-            title.setTextSize(Math.min(dp(24), dp(24) * room / title.measureText("PrimmGram")));
-            fitted = TextUtils.ellipsize(label, action, Math.max(1f, room - dp(30)), TextUtils.TruncateAt.END);
+            title.setTextSize(Math.min(dp(24), dp(24) * room / title.measureText(heading)));
+            fitted = TextUtils.ellipsize(label, action, Math.max(1f, room - dp(40)), TextUtils.TruncateAt.END);
         }
 
         @Override protected void onDraw(Canvas c) {
@@ -149,15 +173,21 @@ public final class Prism extends ReplacementSpan {
             }
             int save = c.save();
             if (rtl) c.scale(-1, 1, w * .5f, h * .5f);
+            c.clipPath(clip);
+            paint.setColor(0xffffffff);
             paint.setShader(sky);
             c.drawRoundRect(dp(12), dp(6), w-dp(12), h-dp(6), dp(26), dp(26), paint);
             paint.setShader(null);
             if (w >= dp(310)) {
                 float x = w - dp(73), y = h * .5f;
                 paint.setColor(ColorUtils.setAlphaComponent(tint, 30));
-                c.drawCircle(x, y, dp(50), paint);
+                c.drawCircle(x, y, dp(47), paint);
+                line.setColor(ColorUtils.setAlphaComponent(tint, 48));
+                for (int i = 0; i < 3; i++) {
+                    c.drawCircle(x, y, dp(48 + i * 10), line);
+                }
                 int spin = c.save();
-                c.rotate(12, x, y);
+                c.rotate(isPressed() ? 4 : 12, x, y);
                 prism.mark(c, x-dp(36), y-dp(36), dp(72), tint,
                         ColorUtils.blendARGB(tint, ink, .45f), ColorUtils.blendARGB(tint, bg, .48f));
                 c.restoreToCount(spin);
@@ -165,20 +195,28 @@ public final class Prism extends ReplacementSpan {
                 c.drawCircle(x+dp(32), y-dp(29), dp(4), paint);
                 c.drawCircle(x-dp(39), y-dp(17), dp(2), paint);
             }
+            line.setColor(ColorUtils.setAlphaComponent(tint, isFocused() ? 255 : DesignEngine.isGlass() ? 105 : 42));
+            c.drawPath(clip, line);
             c.restoreToCount(save);
             float edge = rtl ? w - dp(32) : dp(32);
             title.setColor(ink);
             title.setTextAlign(rtl ? Paint.Align.RIGHT : Paint.Align.LEFT);
-            c.drawText("PrimmGram", edge, dp(52), title);
+            c.drawText(heading, edge, dp(48), title);
             if (fitted == null) return;
             String text = fitted.toString();
-            float width = action.measureText(text) + dp(28);
+            float width = action.measureText(text) + dp(40);
             float x = rtl ? edge - width : edge;
             paint.setColor(isPressed() || isFocused() ? ColorUtils.blendARGB(bg, tint, .18f) : bg);
-            c.drawRoundRect(x, dp(65), x + width, dp(99), dp(17), dp(17), paint);
+            c.drawRoundRect(x, dp(61), x + width, dp(95), dp(17), dp(17), paint);
             action.setColor(tint);
             action.setTextAlign(Paint.Align.CENTER);
-            c.drawText(text, x + width * .5f, dp(82) - (action.ascent()+action.descent())*.5f, action);
+            float cy = dp(78);
+            c.drawText(text, x + width * .5f + (rtl ? dp(6) : -dp(6)), cy - (action.ascent()+action.descent())*.5f, action);
+            float tip = rtl ? x + dp(13) : x + width - dp(13);
+            float tail = rtl ? tip + dp(4) : tip - dp(4);
+            line.setColor(tint);
+            c.drawLine(tail, cy - dp(4), tip, cy, line);
+            c.drawLine(tip, cy, tail, cy + dp(4), line);
         }
     }
 }

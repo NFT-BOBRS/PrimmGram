@@ -14,7 +14,6 @@ import android.widget.FrameLayout;
 
 import com.primmgram.design.DesignEngine;
 import com.primmgram.design.DesignSettings;
-import com.primmgram.design.DesignSystem;
 
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
@@ -33,7 +32,8 @@ import java.util.ArrayList;
  */
 public class DesignSettingsActivity extends UniversalFragment implements NotificationCenter.NotificationCenterDelegate {
 
-    private static final int ID_MATERIAL = 30, ID_GLASS = 31, ID_CLASSIC = 32, ID_GLASS_LEVEL = 33;
+    private static final int ID_STYLE = 30, ID_GLASS_LEVEL = 33;
+    private StylePicker stylePicker;
     private static final int ID_LIGHT = 1, ID_DARK = 2, ID_SYSTEM = 3, ID_SCHEDULED = 4;
     private static final int ID_DYNAMIC = 10, ID_PRIMMGRAM = 11, ID_CUSTOM = 12, ID_THEME = 13, ID_SWATCHES = 14;
     private static final int ID_CHAT_THEMES = 20;
@@ -74,9 +74,13 @@ public class DesignSettingsActivity extends UniversalFragment implements Notific
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader(getString(R.string.PrimmDesignSystem)));
-        items.add(UItem.asRadio(ID_MATERIAL, getString(R.string.PrimmMaterial)).setChecked(DesignEngine.system() == DesignSystem.MATERIAL3_EXPRESSIVE));
-        items.add(UItem.asRadio(ID_GLASS, getString(R.string.PrimmGlass)).setChecked(DesignEngine.isGlass()));
-        items.add(UItem.asRadio(ID_CLASSIC, getString(R.string.PrimmClassic)).setChecked(DesignEngine.system() == DesignSystem.CLASSIC));
+        if (stylePicker == null || stylePicker.getContext() != getContext()) {
+            stylePicker = new StylePicker(getContext(), () -> {
+                if (listView != null) listView.adapter.update(true);
+            });
+        }
+        stylePicker.refresh();
+        items.add(UItem.asCustom(stylePicker, 124).setId(ID_STYLE));
         if (DesignEngine.isGlass()) {
             items.add(UItem.asHeader(getString(R.string.PrimmGlassTransparency)));
             items.add(UItem.asSlideView(new String[]{getString(R.string.PrimmGlassLow),
@@ -135,15 +139,6 @@ public class DesignSettingsActivity extends UniversalFragment implements Notific
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
-            case ID_CLASSIC:
-                DesignEngine.setDesignSystem(DesignSystem.CLASSIC);
-                break;
-            case ID_MATERIAL:
-                DesignEngine.setDesignSystem(DesignSystem.MATERIAL3_EXPRESSIVE);
-                break;
-            case ID_GLASS:
-                DesignEngine.setDesignSystem(DesignSystem.LIQUID_GLASS);
-                break;
             case ID_LIGHT:
                 ThemeMode.set(ThemeMode.LIGHT);
                 break;

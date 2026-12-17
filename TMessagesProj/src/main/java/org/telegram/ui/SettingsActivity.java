@@ -735,6 +735,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
     }
 
+    private com.primmgram.ui.Prism.PaletteCard modCard;
     private ArrayList<Integer> accountNumbers = new ArrayList<>();
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         if (searchItem.isSearchFieldVisible2()) {
@@ -817,20 +818,32 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        items.add(SettingCell.Factory.of(30, 0xFF9B6BFF, 0xFF7C3AED, R.drawable.primm_settings_design, getString(R.string.PrimmModTitle), getString(R.string.PrimmModSummary)));
+        if (modCard == null || modCard.getContext() != getContext()) {
+            modCard = new com.primmgram.ui.Prism.PaletteCard(getContext(), getString(R.string.PrimmModTitle),
+                    com.primmgram.ui.StylePicker.currentName());
+            modCard.setOnClickListener(v -> presentSettingFragment(new com.primmgram.ui.ModSettingsActivity()));
+        }
+        modCard.setAction(com.primmgram.ui.StylePicker.currentName());
+        items.add(UItem.asCustomShadow(modCard, 116).setId(30));
+
+        items.add(UItem.asHeader(getString(R.string.PrimmAccountGroup)));
+        items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));
+        items.add(SettingCell.Factory.of(3, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.SettingsPrivacySecurity), getString(R.string.SettingsPrivacySecurityInfo)));
+        items.add(SettingCell.Factory.of(8, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.settings_devices, getString(R.string.SettingsDevices), getString(R.string.SettingsDevicesInfo)));
         items.add(UItem.asShadow(null));
 
-        items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));
+        items.add(UItem.asHeader(getString(R.string.PrimmChatGroup)));
         items.add(SettingCell.Factory.of(2, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_chat, getString(R.string.SettingsChat), getString(R.string.SettingsChatInfo)));
-        items.add(SettingCell.Factory.of(3, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.SettingsPrivacySecurity), getString(R.string.SettingsPrivacySecurityInfo)));
-        items.add(SettingCell.Factory.of(5, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_sounds, getString(R.string.SettingsNotifications), getString(R.string.SettingsNotificationsInfo)));
-        items.add(SettingCell.Factory.of(6, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.settings_data, getString(R.string.SettingsData), getString(R.string.SettingsDataInfo)));
         items.add(SettingCell.Factory.of(7, IconBackgroundColors.BLUE_ALT.top, IconBackgroundColors.BLUE_ALT.bottom, R.drawable.settings_folders, getString(R.string.SettingsFolders), getString(R.string.SettingsFoldersInfo)));
-        items.add(SettingCell.Factory.of(8, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.settings_devices, getString(R.string.SettingsDevices), getString(R.string.SettingsDevicesInfo)));
+        items.add(SettingCell.Factory.of(5, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_sounds, getString(R.string.SettingsNotifications), getString(R.string.SettingsNotificationsInfo)));
+        items.add(UItem.asShadow(null));
+
+        items.add(UItem.asHeader(getString(R.string.PrimmAppGroup)));
+        items.add(SettingCell.Factory.of(6, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.settings_data, getString(R.string.SettingsData), getString(R.string.SettingsDataInfo)));
         items.add(SettingCell.Factory.of(9, IconBackgroundColors.ORANGE_DEEP.top, IconBackgroundColors.ORANGE_DEEP.bottom, R.drawable.settings_power, getString(R.string.SettingsPowerSaving), getString(R.string.SettingsPowerSavingInfo)));
         items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), LocaleController.getCurrentLanguageName()));
-
         items.add(UItem.asShadow(null));
+
         if (!walletAbove && getMessagesController().config.walletAvailable.get()) {
             final GramWallet wallet = GramWallet.getInstance(currentAccount);
             items.add(SettingCell.Factory.of(25, 0, 0, Theme.isCurrentThemeDark() ? R.drawable.settings_wallet_dark : R.drawable.settings_wallet, TextCell.applyNewSpanTimed(getString(R.string.WalletAttachMoney), 1790679020), null, wallet.getBalance() > 0 ? GramWallet.formatGrams(wallet.getBalance()) : null));
@@ -1294,6 +1307,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         private final TextView subtitleView;
         private final TextView valueView;
         private final boolean mini;
+        private final Paint arrow = new Paint(Paint.ANTI_ALIAS_FLAG);
         private boolean hasBackground = true;
 
         public SettingCell(Context context, Theme.ResourcesProvider resourcesProvider) {
@@ -1306,6 +1320,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             this.resourcesProvider = resourcesProvider;
             this.mini = mini;
             setOrientation(HORIZONTAL);
+            arrow.setStrokeCap(Paint.Cap.ROUND);
+            arrow.setStrokeWidth(AndroidUtilities.dpf2(1.7f));
 
             iconLayout = new FrameLayout(context);
             iconLayout.setBackground(iconBackground = new Background());
@@ -1324,17 +1340,22 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             subtitleView = new TextView(context);
             subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
-            textLayout.addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 4, 0, 0));
+            if (materialIcon()) {
+                subtitleView.setMaxLines(2);
+                subtitleView.setEllipsize(TextUtils.TruncateAt.END);
+                titleView.setLetterSpacing(-.012f);
+            }
+            textLayout.addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, materialIcon() ? 2 : 4, 0, 0));
 
             valueView = new TextView(context);
             valueView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, DesignEngine.isMaterial() ? 14 : 16);
             if (LocaleController.isRTL) {
                 addView(valueView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 20, 0, 0, 0));
-                addView(textLayout, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1, Gravity.CENTER_VERTICAL | Gravity.FILL_HORIZONTAL, 20, 0, mini ? 12 : 18, 0));
+                addView(textLayout, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1, Gravity.CENTER_VERTICAL | Gravity.FILL_HORIZONTAL, materialIcon() ? 34 : 20, 0, mini ? 12 : materialIcon() ? 13 : 18, 0));
                 addView(iconLayout, LayoutHelper.createLinear(materialIcon() ? 40 : 28, materialIcon() ? 40 : 28, Gravity.CENTER_VERTICAL | Gravity.RIGHT, 0, 0, mini ? 9 : materialIcon() ? 14 : 18, 0));
             } else {
                 addView(iconLayout, LayoutHelper.createLinear(materialIcon() ? 40 : 28, materialIcon() ? 40 : 28, Gravity.CENTER_VERTICAL | Gravity.LEFT, mini ? 9 : materialIcon() ? 14 : 18, 0, 0, 0));
-                addView(textLayout, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1, Gravity.CENTER_VERTICAL | Gravity.FILL_HORIZONTAL,  mini ? 12 : 18, 0, 20, 0));
+                addView(textLayout, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1, Gravity.CENTER_VERTICAL | Gravity.FILL_HORIZONTAL, mini ? 12 : materialIcon() ? 13 : 18, 0, materialIcon() ? 34 : 20, 0));
                 addView(valueView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 0, 0, 20, 0));
             }
             updateColors();
@@ -1345,6 +1366,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
             subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider));
             valueView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider));
+            arrow.setColor(Theme.multAlpha(subtitleView.getCurrentTextColor(), .63f));
             final boolean dark = resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark();
             iconBackground.setDrawBorder(hasBackground && dark && !materialIcon());
             if (materialIcon() && hasBackground) {
@@ -1396,10 +1418,27 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
 
         @Override
+        protected void dispatchDraw(Canvas canvas) {
+            super.dispatchDraw(canvas);
+            if (!materialIcon() || valueView.getVisibility() == VISIBLE) return;
+            float x = LocaleController.isRTL ? dp(19) : getWidth() - dp(19);
+            float y = getHeight() / 2f;
+            float step = LocaleController.isRTL ? -dp(4) : dp(4);
+            canvas.drawLine(x - step / 2, y - dp(4), x + step / 2, y, arrow);
+            canvas.drawLine(x + step / 2, y, x - step / 2, y + dp(4), arrow);
+        }
+
+        @Override
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            if (materialIcon()) {
+                super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                int height = Math.max(dp(twoLines ? 68 : 56), getMeasuredHeight() + dp(16));
+                setMeasuredDimension(getMeasuredWidth(), height);
+                return;
+            }
             super.onMeasure(
                 MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(dp(mini ? 44 : materialIcon() ? (twoLines ? 72 : 56) : twoLines ? 60 : 50), MeasureSpec.EXACTLY)
+                MeasureSpec.makeMeasureSpec(dp(mini ? 44 : twoLines ? 60 : 50), MeasureSpec.EXACTLY)
             );
         }
 
@@ -1417,7 +1456,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             private int topColor;
             private boolean material;
-            private int materialContainerColor;
+            private LinearGradient tonal;
             int materialIconColor;
 
             public void setColor(int topColor, int bottomColor) {
@@ -1430,8 +1469,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             void setMaterial(boolean dark) {
                 final TonalPalette palette = TonalPalette.fromColor(topColor, 40);
                 material = true;
-                materialContainerColor = palette.tone(dark ? 30 : 90);
-                materialIconColor = palette.tone(dark ? 90 : 10);
+                tonal = new LinearGradient(0, 0, dp(40), dp(40), palette.tone(dark ? 38 : 94),
+                        palette.tone(dark ? 23 : 81), Shader.TileMode.CLAMP);
+                materialIconColor = palette.tone(dark ? 96 : 20);
                 invalidateSelf();
             }
 
@@ -1448,10 +1488,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             public void draw(@NonNull Canvas canvas) {
                 if (material) {
                     final Rect b = getBounds();
-                    paint.setShader(null);
-                    paint.setColor(materialContainerColor);
+                    paint.setShader(tonal);
                     float corner = Math.min(b.width(), b.height()) * .34f;
-                canvas.drawRoundRect(b.left, b.top, b.right, b.bottom, corner, corner, paint);
+                    canvas.drawRoundRect(b.left, b.top, b.right, b.bottom, corner, corner, paint);
+                    if (DesignEngine.isGlass()) {
+                        strokePaint.setStrokeWidth(AndroidUtilities.dpf2(1));
+                        canvas.drawRoundRect(b.left, b.top, b.right, b.bottom, corner, corner, strokePaint);
+                    }
                     paint.setShader(gradient);
                     return;
                 }

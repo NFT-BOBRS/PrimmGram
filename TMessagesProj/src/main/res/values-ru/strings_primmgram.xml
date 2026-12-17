@@ -175,6 +175,9 @@
     <string name="PrimmStreakConfirm">Удалить стрик на этом устройстве? Для нового стрика нужно снова обменяться приглашением и ответом.</string>
     <string name="PrimmStreakLocal">Счётчик хранится на этом устройстве. Код в сообщении связывает приглашение с этим чатом.</string>
     <!-- PrimmGram settings -->
+    <string name="PrimmAccountGroup">Аккаунт и безопасность</string>
+    <string name="PrimmChatGroup">Чаты и уведомления</string>
+    <string name="PrimmAppGroup">Приложение</string>
     <string name="PrimmModTitle">Настройки мода</string>
     <string name="PrimmModSummary">Цвета, шрифты, эффекты и стрики</string>
     <string name="PrimmMaterial">Material 3 Expressive</string>

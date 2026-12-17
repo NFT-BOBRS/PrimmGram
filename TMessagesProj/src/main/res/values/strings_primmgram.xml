@@ -62,6 +62,9 @@
     <string name="PrimmStreakConfirm">Reset this streak on this device? A new streak will require a fresh invitation and reply.</string>
     <string name="PrimmStreakLocal">The counter is stored on this device. The code in the message links the invitation to this chat.</string>
     <!-- PrimmGram settings -->
+    <string name="PrimmAccountGroup">Account and security</string>
+    <string name="PrimmChatGroup">Chats and notifications</string>
+    <string name="PrimmAppGroup">Application</string>
     <string name="PrimmModTitle">Mod settings</string>
     <string name="PrimmModSummary">Colours, fonts, effects and streaks</string>
     <string name="PrimmMaterial">Material 3 Expressive</string>

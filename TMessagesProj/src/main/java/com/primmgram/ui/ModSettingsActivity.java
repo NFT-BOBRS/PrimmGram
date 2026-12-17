@@ -56,23 +56,24 @@ public class ModSettingsActivity extends UniversalFragment {
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         if (paletteCard == null || paletteCard.getContext() != getContext()) {
-            paletteCard = new Prism.PaletteCard(getContext(), getString(R.string.PrimmModPalette));
+            paletteCard = new Prism.PaletteCard(getContext(), "PrimmGram", getString(R.string.PrimmModPalette));
             paletteCard.setOnClickListener(v -> presentFragment(new DesignSettingsActivity()));
         }
         paletteCard.invalidate();
-        items.add(UItem.asCustom(paletteCard, 120));
+        items.add(UItem.asCustomShadow(paletteCard, 116));
         items.add(UItem.asHeader(getString(R.string.PrimmDesignTitle)));
-        int style = DesignEngine.isGlass() ? R.string.PrimmGlass
-                : DesignEngine.isMaterial() ? R.string.PrimmMaterial : R.string.PrimmClassic;
-        items.add(UItem.asButton(STYLE, getString(R.string.PrimmDesignSystem), getString(style)));
+        items.add(UItem.asButton(STYLE, R.drawable.primm_settings_design, getString(R.string.PrimmDesignSystem), StylePicker.currentName()));
         int font = Math.max(0, Math.min(FONT_NAMES.length - 1, PrimmGramSettings.chatFont()));
-        items.add(UItem.asButton(FONT_PICKER, getString(R.string.PrimmFont), sample(font)));
+        items.add(UItem.asButton(FONT_PICKER, R.drawable.msg_text_outlined, getString(R.string.PrimmFont), sample(font)));
         if (fontsExpanded) {
             for (int i = 0; i < FONT_NAMES.length; i++) {
                 items.add(UItem.asRadio(FONT + i, sample(i)).setChecked(font == i));
             }
         }
         items.add(UItem.asShadow(getString(fontsExpanded ? R.string.PrimmFontInfo : R.string.PrimmModScope)));
+
+        items.add(UItem.asButton(MY_STYLE, R.drawable.msg_edit, getString(R.string.PrimmLabels)));
+        items.add(UItem.asShadow(getString(R.string.PrimmLabelsHint)));
 
         items.add(UItem.asHeader(getString(R.string.PrimmEffects)));
         items.add(UItem.asSwitchNoIcon(SNOW, getString(R.string.PrimmSnow)).setChecked(PrimmGramSettings.snowEnabled()));
@@ -110,9 +111,6 @@ public class ModSettingsActivity extends UniversalFragment {
                     }));
             items.add(UItem.asShadow(getString(R.string.PrimmTrailInfo)));
         }
-
-        items.add(UItem.asButton(MY_STYLE, getString(R.string.PrimmLabels), "›"));
-        items.add(UItem.asShadow(getString(R.string.PrimmLabelsHint)));
 
         items.add(UItem.asHeader(getString(R.string.PrimmModPrivate)));
         items.add(UItem.asSwitchNoIcon(STREAKS, getString(R.string.PrimmModStreaks)).setChecked(PrimmGramSettings.areStreaksEnabled()));
