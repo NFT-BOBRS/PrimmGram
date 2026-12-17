@@ -655,11 +655,12 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
             imageReceiver.setImageCoords(leftpadding + padPlus, padding + padPlus, imageWidth, imageHeight);
             blurImageReceiver.setImageCoords(leftpadding + padPlus, padding + padPlus, imageWidth, imageHeight);
         }
+        final int tileCorner = dp(com.primmgram.design.DesignEngine.corner(currentParentColumnsCount >= 6 ? 4 : 12, 1));
         imageReceiver.setRoundRadius(
-            lerp(isFirst && isTop ? dp(18) : dp(1), dp(8), checkBoxProgress),
-            lerp(isLast  && isTop ? dp(18) : dp(1), dp(8), checkBoxProgress),
-            lerp(dp(1), dp(8), checkBoxProgress),
-            lerp(dp(1), dp(8), checkBoxProgress)
+            lerp(isFirst && isTop ? dp(18) : tileCorner, dp(8), checkBoxProgress),
+            lerp(isLast  && isTop ? dp(18) : tileCorner, dp(8), checkBoxProgress),
+            lerp(tileCorner, dp(8), checkBoxProgress),
+            lerp(tileCorner, dp(8), checkBoxProgress)
         );
         if (check2) {
             canvas.save();

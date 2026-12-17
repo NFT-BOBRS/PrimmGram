@@ -178,8 +178,8 @@ final class TelegramThemeKeys {
         role(key_profile_tabSelectedText, PRIMARY);
         role(key_profile_tabSelectedLine, PRIMARY);
 
-        role(key_glass_tabSelected, ON_SECONDARY_CONTAINER);
-        role(key_glass_tabSelectedText, ON_SURFACE);
+        role(key_glass_tabSelected, ON_PRIMARY_CONTAINER);
+        role(key_glass_tabSelectedText, PRIMARY);
         role(key_glass_tabUnselected, ON_SURFACE_VARIANT);
 
         role(key_undo_background, INVERSE_SURFACE);

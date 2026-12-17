@@ -809,7 +809,12 @@ public class ScrollSlidingTabStrip extends HorizontalScrollView {
                 selectorPaint.setColor(ColorUtils.setAlphaComponent(getThemedColor(Theme.key_chat_emojiPanelIcon), 0x2e));
                 selectorPaint.setAlpha((int) (selectorPaint.getAlpha() * selectedAlpha));
             }
-            canvas.drawRoundRect(tabBounds, tabBounds.height() / 2, tabBounds.height() / 2, selectorPaint);
+            float tabRadius = tabBounds.height() / 2;
+            if (com.primmgram.design.DesignEngine.isMaterial()) {
+                tabRadius = Math.min(tabRadius, AndroidUtilities.dpf2(com.primmgram.design.DesignEngine.corner(10, 15)));
+                if (isGlassDesign) selectorPaint.setColor(getGlassIconColor(0.13f));
+            }
+            canvas.drawRoundRect(tabBounds, tabRadius, tabRadius, selectorPaint);
         }
 
         super.dispatchDraw(canvas);

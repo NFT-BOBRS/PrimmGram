@@ -360,6 +360,7 @@ public class MessageObject {
     private float generatedWithDensity;
     private boolean generatedWithCompactMode;
     private float generatedWithFontSize;
+    private android.graphics.Typeface generatedWithTypeface;
     public boolean wasJustSent;
     public boolean isBotPendingDraft;
 
@@ -7086,7 +7087,7 @@ public class MessageObject {
             // A rich message fills its max width, so any change of it must regenerate the layout
             // (e.g. a Fold's inner tablet chat pane is only ~18dp wider than its cover screen).
             final int tolerance = type == TYPE_ARTICLE ? 0 : dp(52);
-            if (Math.abs(generatedWithMinSize - newMinSize) > tolerance || generatedWithDensity != AndroidUtilities.density || generatedWithFontSize != newFontSize || generatedWithCompactMode != isCompactMode()) {
+            if (Math.abs(generatedWithMinSize - newMinSize) > tolerance || generatedWithDensity != AndroidUtilities.density || generatedWithFontSize != newFontSize || (Theme.chat_msgTextPaint != null && generatedWithTypeface != Theme.chat_msgTextPaint.getTypeface()) || generatedWithCompactMode != isCompactMode()) {
                 layoutCreated = false;
             }
         }
@@ -8774,6 +8775,7 @@ public class MessageObject {
             generatedWithMinSize = getParentWidth();
         }
         generatedWithDensity = AndroidUtilities.density;
+        generatedWithTypeface = Theme.chat_msgTextPaint != null ? Theme.chat_msgTextPaint.getTypeface() : null;
         generatedWithFontSize = Theme.chat_msgTextPaint != null ? Theme.chat_msgTextPaint.getTextSize() : 0;
         generatedWithCompactMode = isCompactMode();
         // compact mode: incoming messages span the whole chat with 16dp on each side

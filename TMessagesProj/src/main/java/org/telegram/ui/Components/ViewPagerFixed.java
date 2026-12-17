@@ -318,12 +318,13 @@ public class ViewPagerFixed extends FrameLayout {
         });
         manualScrolling.setDuration(getManualScrollDuration());
         manualScrolling.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
+        com.primmgram.ui.MotionPolicy.during(this, manualScrolling);
         manualScrolling.start();
         return true;
     }
 
     protected long getManualScrollDuration() {
-        return 540;
+        return com.primmgram.design.DesignEngine.isMaterial() ? 360 : 540;
     }
 
     public static final int SELECTOR_TYPE_BUBBLE_STYLE = -2;
@@ -845,7 +846,8 @@ public class ViewPagerFixed extends FrameLayout {
                         notificationsLocker.unlock();
                     }
                 });
-                tabsAnimation.start();
+                com.primmgram.ui.MotionPolicy.during(ViewPagerFixed.this, tabsAnimation);
+            tabsAnimation.start();
                 tabsAnimationInProgress = true;
                 startedTracking = false;
 
@@ -1088,6 +1090,7 @@ public class ViewPagerFixed extends FrameLayout {
             });
             tabsView.setEnabled(false);
             tabsAnimationInProgress = true;
+            com.primmgram.ui.MotionPolicy.during(ViewPagerFixed.this, tabsAnimation);
             tabsAnimation.start();
 
         } else {
@@ -1273,6 +1276,7 @@ public class ViewPagerFixed extends FrameLayout {
                     notificationsLocker.unlock();
                 }
             });
+            com.primmgram.ui.MotionPolicy.during(ViewPagerFixed.this, tabsAnimation);
             tabsAnimation.start();
             tabsAnimationInProgress = true;
             startedTracking = false;

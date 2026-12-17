@@ -380,7 +380,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView = new MainTabsLayout(context, resourceProvider);
         tabsView.setClipChildren(false);
         tabsView.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4));
-        tabsView.setMaxWidth(dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2));
+        tabsView.setMaxWidth(dp((com.primmgram.design.DesignEngine.isMaterial() ? 356 : 328) + DialogsActivity.MAIN_TABS_MARGIN * 2));
 
         tabs = new GlassTabView[INDEX_PROFILE + 1];
         // PrimmGram: the four main tabs use PrimmGram's own bundled labels (Чаты, Контакты, Настройки, Профиль in Russian),
@@ -394,12 +394,18 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
         tabs[INDEX_NEWS].setOnLongClickListener(this::openNewsSettings);
         tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
+        tabs[INDEX_SETTINGS].setOnLongClickListener(v -> {
+            if (viewPager.isManualScrolling() || viewPager.isTouch()) return false;
+            presentFragment(new com.primmgram.ui.ModSettingsActivity());
+            return true;
+        });
         tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
         tabs[INDEX_PROFILE].setOnLongClickListener(this::openAccountSelector);
 
         tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_NEWS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_CONTACTS]);
+        tabsView.addTabToIgnoreClick(tabs[INDEX_SETTINGS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
 
@@ -444,7 +450,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         iBlur3FactoryGlass.setLiquidGlassEffectAllowed(true);
 
         tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
-        tabsViewBackground.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
+        tabsViewBackground.asMaterialSurface().withPrismRim().setRadius(dp(com.primmgram.design.DesignEngine.corner(28, DialogsActivity.MAIN_TABS_HEIGHT / 2f)));
         tabsViewBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
         tabsView.setBackground(tabsViewBackground);
 
@@ -538,12 +544,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     /** PrimmGram: switches the opt-in News tab; the tabs and pages follow through {@link #checkOptionalTabs}. */
     private void setNewsTabEnabled(boolean enabled) {
         com.primmgram.PrimmGramSettings.setNewsTabEnabled(enabled);
-        // the setting is shared by all accounts: every account's tabs re-check it
-        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-            if (UserConfig.getInstance(a).isClientActivated()) {
-                NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.callTabsVisibleToggled);
-            }
-        }
     }
 
     /** [NEWS-SETTINGS] News settings, through the feed when it is open (it follows a change). */

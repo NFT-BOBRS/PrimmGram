@@ -4332,6 +4332,9 @@ public class MessagesController extends BaseController implements NotificationCe
             Integer msgId = (Integer) args[0];
             Integer newMsgId = (Integer) args[1];
             Long did = (Long) args[3];
+            if (newMsgId > 0 && args[2] instanceof TLRPC.Message) {
+                com.primmgram.streak.Streaks.confirmed(currentAccount, did, (TLRPC.Message) args[2]);
+            }
             ArrayList<MessageObject> dialogMessages = dialogMessage.get(did);
             for (int i = 0; dialogMessages != null && i < dialogMessages.size(); ++i) {
                 MessageObject obj = dialogMessages.get(i);
@@ -10341,6 +10344,9 @@ public class MessagesController extends BaseController implements NotificationCe
             putUsers(messagesRes.users, isCache);
             putChats(messagesRes.chats, isCache);
 
+            if (mode == ChatActivity.MODE_DEFAULT && threadMessageId == 0) {
+                com.primmgram.streak.Streaks.observe(currentAccount, dialogId, objects);
+            }
             if (messagesRes.animatedEmoji != null && needProcess) {
                 AnimatedEmojiDrawable.getDocumentFetcher(currentAccount).processDocuments(messagesRes.animatedEmoji);
             }
@@ -20214,6 +20220,9 @@ public class MessagesController extends BaseController implements NotificationCe
                 // Refresh its action before normal new-message deduplication skips the existing ID.
                 getNotificationCenter().postNotificationName(NotificationCenter.replaceMessagesObjects, dialogId, gramMessages);
             }
+        }
+        if (mode == ChatActivity.MODE_DEFAULT) {
+            com.primmgram.streak.Streaks.observe(currentAccount, dialogId, messages);
         }
         getNotificationCenter().postNotificationName(NotificationCenter.didReceiveNewMessages, dialogId, messages, scheduled, mode);
 

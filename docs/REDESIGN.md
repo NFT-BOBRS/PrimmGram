@@ -17,7 +17,39 @@ PrimmGram's identity apply in every design system, because they are resources: t
 "PrimmGram identity" below) and the launch splash. The upstream behaviour of every screen is
 unchanged: the same actions, the same flows, the same data.
 
-## Verification
+## Material navigation and conversation pass
+
+This pass changes the native views. Existing adapters, controllers and touch handlers still
+own the interactions. The checklist below describes the earlier baseline. These entries
+supersede its corresponding rows.
+
+| Area | Changes | Boundaries |
+|---|---|---|
+| Lists | Dialogs use inset tonal rows with distinct unread, pinned and selected states. Selected rows gain an outline. Plain people and file lists share a row treatment. | Archive pull, topic thumbnails, swipe actions and story rings retain their existing drawing. |
+| Settings | Grouped lists using the standard bitmap decoration gain 2dp gaps and small inner corners between regular rows. Default settings and switch rows are 56dp. Permission switches keep their glyphs and use the Material track. | Lists drawing their own corners and moving sections use their original masks. |
+| Navigation | Solid navigation and attachment surfaces, attachment indicators, adaptive compose and contact buttons, a scrolling story title and folder indicators. | Long labels, narrow windows and larger text can collapse the action to an icon. The localized name remains available to accessibility services. |
+| Chats | Leading title group in LTR, stronger name hierarchy, asymmetric composer, recording and send surfaces, reply previews, reaction chips and picker, inline bot buttons, poll images, emoji and sticker controls. | Audio recording, per-chat colour providers, message measurement and keyboard animation still use Telegram code. |
+| Other surfaces | Profile actions, call toggles, gallery thumbnails, media toolbar, audio player, text fields, menus, undo and empty states. | The full-screen call composition, media gestures, most illustrations and uncommon icons remain unchanged. |
+
+### Verification for this pass
+
+The JVM suite includes MaterialLayoutTest for priority, extended action sizing and 768
+text/background combinations across eight seed colours, three surfaces and both modes.
+These checks cover built-in palettes. They do not verify custom themes, a real Android
+render or interaction with assistive technology.
+
+Before merging, check on Android:
+
+- Open, select, swipe, pin and archive a conversation. Repeat with folders, topics, three-line
+  previews and visible stories. Check the split-screen selection indicator.
+- Test compose and new contact with a long translation, large font and a narrow window.
+  Tap immediately outside the collapsed button. That tap should reach the list.
+- Test reply, forward, selection, bot actions, reactions and voting. Record, lock and cancel
+  voice messages. Send files and photos, including a spoiler, and open the media viewer.
+- Check private and group profiles, switches with lock icons, permissions, calls and TalkBack.
+- Switch between dark, light, wallpaper, custom and per-chat themes. Check RTL and reduced motion.
+
+## Earlier verification
 
 | What | How | Result |
 |---|---|---|
@@ -167,10 +199,9 @@ Telegram 13.4.6, kept as it is (it works, so it was not replaced for the sake of
 | Loading states | Partial | M3E loading indicator for spinners of 24dp or more |
 | Empty, error and permission states | Colours only | |
 
-## Not done yet (remaining work)
+## Earlier backlog (see the updated table above)
 
 - Large and medium collapsing top app bars on the main screens and in settings.
-- Segmented M3E list items (2dp gaps, small inner corners) inside settings sections.
 - Shared-element transitions between the chat list and a chat.
 - Bottom-sheet drag handles, chosen sheet by sheet.
 - Chat header, attachment menu, media viewer, call screen: structural restyling. Empty states
@@ -178,7 +209,6 @@ Telegram 13.4.6, kept as it is (it works, so it was not replaced for the sake of
 - The rest of Telegram's icons (several hundred less common ones), and the remaining Lottie icons.
 - Scroll-responsive headers on screens other than the chat list; edge fading.
 - Shared-element transitions; new animations for opening chats and media.
-- Extended FAB (with label) on the chat list.
 - On-device testing, before/after screenshots, and checking performance on a low-end phone. No
   frame rate has been measured: the new drawing code allocates nothing per frame and only redraws
   while something moves, but that is a property of the code, not a measurement.

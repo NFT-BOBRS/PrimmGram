@@ -76,7 +76,8 @@ public class EmptyTextProgressView extends FrameLayout {
         textViewLayout.addView(lottieImageView, LayoutHelper.createLinear(150, 150, Gravity.CENTER, 0, 0, 0, 20));
 
         textView = new TextView(context);
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, com.primmgram.design.DesignEngine.isMaterial() ? 22 : 20);
+        if (com.primmgram.design.DesignEngine.isMaterial()) textView.setTypeface(AndroidUtilities.bold());
         ThemeBind.textColor(textView, Theme.key_emptyListPlaceholder, resourcesProvider);
         textView.setGravity(Gravity.CENTER_HORIZONTAL);
         textView.setText(LocaleController.getString(R.string.NoResult));

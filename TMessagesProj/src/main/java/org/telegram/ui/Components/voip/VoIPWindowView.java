@@ -34,6 +34,7 @@ public class VoIPWindowView extends FrameLayout {
     public VoIPWindowView(Activity activity, boolean enterAnimation) {
         super(activity);
         this.activity = activity;
+        com.primmgram.ui.WindowSnow.install(this);
         setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
 
         AndroidUtilities.lockOrientation(activity, ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);

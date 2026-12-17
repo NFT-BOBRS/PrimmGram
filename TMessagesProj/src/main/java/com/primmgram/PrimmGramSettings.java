@@ -10,6 +10,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.UserConfig;
 
 /**
  * PrimmGram's own preferences. They are device-local: kept in a separate preference file,
@@ -20,6 +22,57 @@ public final class PrimmGramSettings {
     private static final String PREFS_NAME = "primmgram";
 
     private static final String KEY_SHOW_NEWS_TAB = "show_news_tab";
+
+    private static final String KEY_SMOOTH_SCROLL = "scroll_blur";
+    private static final String KEY_TITLE = "brand_title";
+    private static final String KEY_STREAKS = "streaks";
+    private static final String KEY_STREAKS_FROM = "streaks_from";
+    private static final String KEY_COUNTERS = "streak_counters";
+
+    public static int trailStrength() {
+        return prefs().getInt("motion_trail", 2);
+    }
+
+    public static void setTrailStrength(int strength) {
+        prefs().edit().putInt("motion_trail", Math.max(0, Math.min(3, strength))).apply();
+    }
+
+    public static boolean snowEnabled() {
+        return prefs().getBoolean("chat_list_snow", false);
+    }
+
+    public static void setSnowEnabled(boolean enabled) {
+        prefs().edit().putBoolean("chat_list_snow", enabled).apply();
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmSnowChanged);
+    }
+
+    public static int snowDensity() {
+        return Math.max(0, Math.min(2, prefs().getInt("snow_density", 1)));
+    }
+
+    public static void setSnowDensity(int density) {
+        prefs().edit().putInt("snow_density", Math.max(0, Math.min(2, density))).apply();
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmSnowChanged);
+    }
+
+    public static int chatFont() {
+        return prefs().getInt("chat_font", 0);
+    }
+
+    public static void setChatFont(int font) {
+        prefs().edit().putInt("chat_font", font).apply();
+    }
+
+    public static android.graphics.Typeface typeface(int font, boolean bold) {
+        String family;
+        switch (font) {
+            case 1: family = "serif"; break;
+            case 2: family = "sans-serif-condensed"; break;
+            case 3: family = "monospace"; break;
+            default: return bold ? org.telegram.messenger.AndroidUtilities.bold() : null;
+        }
+        return android.graphics.Typeface.create(family, bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+    }
 
     private PrimmGramSettings() {
     }
@@ -40,5 +93,53 @@ public final class PrimmGramSettings {
 
     public static void setNewsTabEnabled(boolean enabled) {
         prefs().edit().putBoolean(KEY_SHOW_NEWS_TAB, enabled).apply();
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (UserConfig.getInstance(a).isClientActivated()) {
+                NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.callTabsVisibleToggled);
+            }
+        }
+    }
+
+    public static boolean isSmoothScrollEnabled() {
+        return prefs().getBoolean(KEY_SMOOTH_SCROLL, true);
+    }
+
+    public static void setSmoothScrollEnabled(boolean enabled) {
+        prefs().edit().putBoolean(KEY_SMOOTH_SCROLL, enabled).apply();
+    }
+
+    public static boolean isBrandTitleEnabled() {
+        return prefs().getBoolean(KEY_TITLE, true);
+    }
+
+    public static void setBrandTitleEnabled(boolean enabled) {
+        prefs().edit().putBoolean(KEY_TITLE, enabled).apply();
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmChatTitleChanged);
+    }
+
+    public static boolean areStreaksEnabled() {
+        return prefs().getBoolean(KEY_STREAKS, true);
+    }
+
+    public static int streaksFrom() {
+        return prefs().getInt(KEY_STREAKS_FROM, 0);
+    }
+
+    public static void setStreaksEnabled(boolean enabled, int serverTime) {
+        if (enabled == areStreaksEnabled()) return;
+        SharedPreferences.Editor edit = prefs().edit().putBoolean(KEY_STREAKS, enabled);
+        // Do not backfill messages sent during the pause when old history is loaded again.
+        if (enabled) edit.putInt(KEY_STREAKS_FROM, serverTime);
+        edit.apply();
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmStreakSettingsChanged);
+    }
+
+    public static boolean showStreakCounters() {
+        return areStreaksEnabled() && prefs().getBoolean(KEY_COUNTERS, true);
+    }
+
+    public static void setShowStreakCounters(boolean enabled) {
+        prefs().edit().putBoolean(KEY_COUNTERS, enabled).apply();
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmStreakSettingsChanged);
     }
 }

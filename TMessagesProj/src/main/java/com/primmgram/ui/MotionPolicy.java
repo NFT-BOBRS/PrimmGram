@@ -21,6 +21,28 @@ public final class MotionPolicy {
     private MotionPolicy() {
     }
 
+    /** A temporary hint only. Android still chooses the actual display mode. */
+    public static void moving(android.view.View view, boolean active) {
+        if (Build.VERSION.SDK_INT < 35 || view == null) return;
+        view.setRequestedFrameRate(active && ambientMotionEnabled()
+                ? android.view.View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
+                : android.view.View.REQUESTED_FRAME_RATE_CATEGORY_NO_PREFERENCE);
+    }
+
+    public static void during(android.view.View view, android.animation.Animator animator) {
+        if (Build.VERSION.SDK_INT < 35 || view == null || animator == null || !ambientMotionEnabled()) return;
+        animator.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationStart(android.animation.Animator animation) {
+                moving(view, true);
+            }
+
+            @Override public void onAnimationEnd(android.animation.Animator animation) {
+                moving(view, false);
+                animation.removeListener(this);
+            }
+        });
+    }
+
     /** False when the user turned animations off (Developer options or Accessibility "Remove animations"). */
     public static boolean animationsEnabled() {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled();

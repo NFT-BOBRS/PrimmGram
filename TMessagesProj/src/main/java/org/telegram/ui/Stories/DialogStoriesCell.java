@@ -159,7 +159,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
     LinearLayoutManager layoutManager;
     AnimatedTextView titleView;
     ActionBarAnimatedSubtitleOverlayContainer subtitleOverlayContainer;
-    ImageView telegramLogoView;
+    TextView telegramLogoView;
     ImageView emojiStatusView;
     AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable statusDrawable;
     boolean drawCircleForce;
@@ -328,19 +328,22 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         titleView.setTextColor(getTextLogoColor());
         titleView.setTypeface(AndroidUtilities.bold());
         titleView.setPadding(0, dp(8), 0, dp(8));
-        titleView.setTextSize(dp(!AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : 20));
+        titleView.setTextSize(dp(!AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : com.primmgram.design.DesignEngine.isMaterial() ? 24 : 20));
         titleView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         titleView.setFocusableInTouchMode(true);
         addView(titleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
-        telegramLogoView = new ImageView(context);
-        telegramLogoView.setContentDescription(getString(R.string.AppName));
-        telegramLogoView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        telegramLogoView.setImageResource(R.drawable.telegram_logo_2);
-        telegramLogoView.setColorFilter(getTextLogoColor(), PorterDuff.Mode.MULTIPLY);
+        telegramLogoView = new TextView(context);
+        updatePrimmTitle();
+        telegramLogoView.setTextColor(getTextLogoColor());
+        telegramLogoView.setTypeface(AndroidUtilities.bold());
+        telegramLogoView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, com.primmgram.design.DesignEngine.isMaterial() ? 19 : 18);
+        telegramLogoView.setSingleLine(true);
+        telegramLogoView.setIncludeFontPadding(false);
+        telegramLogoView.setGravity(Gravity.CENTER_VERTICAL);
         telegramLogoView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         telegramLogoView.setFocusableInTouchMode(true);
-        addView(telegramLogoView, LayoutHelper.createFrame(90, 22));
+        addView(telegramLogoView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 22));
 
         statusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(null, dp(26));
         statusDrawable.center = true;
@@ -935,8 +938,12 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
 
             float offset = (titleView.getMeasuredHeight() - titleView.getTextHeight()) / 2f;
             titleView.setPivotX(0);
-            titleView.setScaleX(lerp(1f, 0.95f, subtitleOverlayContainer.getTotalVisibility()));
-            titleView.setScaleY(lerp(1f, 0.95f, subtitleOverlayContainer.getTotalVisibility()));
+            float titleScale = lerp(1f, 0.95f, subtitleOverlayContainer.getTotalVisibility());
+            if (com.primmgram.design.DesignEngine.isMaterial()) {
+                titleScale *= lerp(1f, .86f, Math.max(0f, Math.min(1f, collapsedProgress)));
+            }
+            titleView.setScaleX(titleScale);
+            titleView.setScaleY(titleScale);
             titleView.setTranslationY(bottomY - barOffset + dp(14) - offset + dp(FAKE_TOP_PADDING) - dp(6) * subtitleOverlayContainer.getTotalVisibility());
             int cellWidth = dp(72);
             lastViewRight += -cellWidth + getAvatarRight(cellWidth, collapsedProgress) + dp(12);
@@ -1012,7 +1019,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        titleView.setTextSize(dp(!AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : 20));
+        titleView.setTextSize(dp(!AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : com.primmgram.design.DesignEngine.isMaterial() ? 24 : 20));
         currentCellWidth = dp(ITEM_WIDTH);
         AndroidUtilities.rectTmp.set(0, 0, getMeasuredWidth(), getMeasuredHeight());
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(dp(85 + FAKE_TOP_PADDING), MeasureSpec.EXACTLY));
@@ -1158,7 +1165,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         if (subtitleOverlayContainer != null) {
             subtitleOverlayContainer.updateColors();
         }
-        telegramLogoView.setColorFilter(getTextLogoColor(), PorterDuff.Mode.MULTIPLY);
+        telegramLogoView.setTextColor(getTextLogoColor());
         AndroidUtilities.forEachViews(recyclerListView, view -> {
             StoryCell cell = (StoryCell) view;
             cell.invalidate();
@@ -1343,6 +1350,10 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         ArrayList<Long> peerIds = new ArrayList<>();
         peerIds.add(UserConfig.getInstance(currentAccount).clientUserId);
         fragment.getOrCreateStoryViewer().open(getContext(), null, peerIds, 0, null, null, StoriesListPlaceProvider.of(listViewMini), false);
+    }
+
+    public void updatePrimmTitle() {
+        telegramLogoView.setText(com.primmgram.ui.Prism.title());
     }
 
     public void onResume() {
@@ -1918,8 +1929,13 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
             } else {
                 backgroundPaint.setColor(Theme.multAlpha(getThemedColor(Theme.key_actionBarDefaultArchived), alpha));
             }
-            canvas.drawCircle(cx2, cy2, dp(11), backgroundPaint);
-            canvas.drawCircle(cx2, cy2, dp(9), addCirclePaint);
+            if (com.primmgram.design.DesignEngine.isMaterial()) {
+                canvas.drawRoundRect(cx2 - dp(11), cy2 - dp(11), cx2 + dp(11), cy2 + dp(11), dp(8), dp(8), backgroundPaint);
+                canvas.drawRoundRect(cx2 - dp(9), cy2 - dp(9), cx2 + dp(9), cy2 + dp(9), dp(6), dp(6), addCirclePaint);
+            } else {
+                canvas.drawCircle(cx2, cy2, dp(11), backgroundPaint);
+                canvas.drawCircle(cx2, cy2, dp(9), addCirclePaint);
+            }
 
             int newDrawableColor = type == TYPE_DIALOGS ? getThemedColor(Theme.key_actionBarDefault) : getThemedColor(Theme.key_actionBarDefaultArchived);
             if (newDrawableColor != addNewStoryLastColor) {

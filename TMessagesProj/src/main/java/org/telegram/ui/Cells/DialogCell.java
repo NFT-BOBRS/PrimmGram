@@ -75,6 +75,7 @@ import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.LocaleController;
+import com.primmgram.design.MaterialLayout;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
@@ -170,8 +171,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private boolean drawCommunityAvatar;
     private boolean isShareToStoryCell;
     public ShareDialogCell.RepostStoryDrawable repostStoryDrawable;
-    public int avatarStart = 11;
-    public int messagePaddingStart = 72;
+    public int avatarStart = com.primmgram.design.DesignEngine.isMaterial() ? 14 : 11;
+    public int messagePaddingStart = com.primmgram.design.DesignEngine.isMaterial() ? 75 : 72;
     public int heightDefault = 70;
     public int heightThreeLines = 76;
     public int addHeightForTags = 3;
@@ -182,6 +183,75 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private boolean twoLinesForName;
     private boolean nameIsEllipsized;
     private Paint topicCounterPaint;
+    private Paint primmRowPaint;
+
+    /** The fill moves with the conversation during a swipe. The avatar, story ring,
+     * badges, emoji and accessibility bounds keep their original coordinate system. */
+    private android.graphics.LinearGradient primmWash;
+    private int washWidth, washColor;
+    private boolean washRtl;
+
+    private boolean drawPrimmRow(Canvas canvas) {
+        if (!com.primmgram.design.DesignEngine.isMaterial() || !isDialogCell || isTopic || currentDialogFolderId != 0
+                || getMeasuredWidth() < dp(160) || rightFragmentOpenedProgress >= 1) {
+            return false;
+        }
+        if (primmRowPaint == null) primmRowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        boolean selected = isSelected || (checkBox != null && checkBox.isChecked());
+        boolean pinned = getIsPinned() || drawPinBackground;
+        boolean unread = isUnread();
+        int ink = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
+        int primary = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider);
+        // Leave enough contrast for the tertiary title of a secret chat on light surfaces.
+        MaterialLayout.Row state = MaterialLayout.row(selected, pinned, unread);
+        float lift = 1f - rightFragmentOpenedProgress;
+        boolean accented = state != MaterialLayout.Row.PLAIN;
+        boolean rtl = LocaleController.isRTL;
+        int tint = accented ? primary : ink;
+        if (accented) {
+            if (primmWash == null || washWidth != getWidth() || washColor != tint || washRtl != rtl) {
+                washWidth = getWidth();
+                washColor = tint;
+                washRtl = rtl;
+                primmWash = new android.graphics.LinearGradient(rtl ? washWidth : 0, 0, rtl ? 0 : washWidth, 0,
+                        ColorUtils.setAlphaComponent(tint, 255), ColorUtils.setAlphaComponent(tint, 96),
+                        android.graphics.Shader.TileMode.CLAMP);
+            }
+            primmRowPaint.setShader(primmWash);
+        }
+        primmRowPaint.setColor(ColorUtils.setAlphaComponent(tint, Math.round(state.alpha * lift)));
+        float inset = dp(6);
+        float radius = Math.min(dp(com.primmgram.design.DesignEngine.corner(state.cornerDp, 0)), getHeight() / 2f);
+        float bottom = AndroidUtilities.lerp(getMeasuredHeight(), getCollapsedHeight(), rightFragmentOpenedProgress);
+        float padding = AndroidUtilities.dpf2(2.25f);
+        canvas.drawRoundRect(inset, padding, getWidth() - inset, bottom - padding, radius, radius, primmRowPaint);
+        primmRowPaint.setShader(null);
+        if (!selected && accented) {
+            primmRowPaint.setStyle(Paint.Style.STROKE);
+            primmRowPaint.setStrokeWidth(AndroidUtilities.dpf2(.8f));
+            primmRowPaint.setColor(ColorUtils.setAlphaComponent(primary, Math.round((pinned ? 48 : 28) * lift)));
+            canvas.drawRoundRect(inset, padding, getWidth() - inset, bottom - padding, radius, radius, primmRowPaint);
+            primmRowPaint.setStyle(Paint.Style.FILL);
+        }
+        if (unread && !selected && !isCounterMuted() && bottom >= dp(48)) {
+            float x = rtl ? getWidth() - inset : inset;
+            float middle = bottom * .5f;
+            primmRowPaint.setColor(ColorUtils.setAlphaComponent(primary, Math.round(224 * lift)));
+            canvas.drawRoundRect(x-dp(1.5f), middle-dp(10), x+dp(1.5f), middle+dp(10), dp(2), dp(2), primmRowPaint);
+        }
+        if (selected) {
+            float stroke = AndroidUtilities.dpf2(1.5f);
+            float edge = inset + stroke / 2;
+            float gap = padding + stroke / 2;
+            float innerRadius = Math.max(0, radius - stroke / 2);
+            primmRowPaint.setStyle(Paint.Style.STROKE);
+            primmRowPaint.setStrokeWidth(stroke);
+            primmRowPaint.setColor(ColorUtils.setAlphaComponent(primary, Math.round(190 * lift)));
+            canvas.drawRoundRect(edge, gap, getWidth() - edge, bottom - gap, innerRadius, innerRadius, primmRowPaint);
+            primmRowPaint.setStyle(Paint.Style.FILL);
+        }
+        return true;
+    }
     private Paint counterPaintOutline;
     public float chekBoxPaddingTop = 42;
     private boolean needEmoji;
@@ -1296,12 +1366,24 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private static final float BADGE_DRAWABLE_SIZE = 16;
     private static final float BADGE_DRAWABLE_OFFSET = (BADGE_SIZE - BADGE_DRAWABLE_SIZE) / 2f;
 
+    private int primmProfileStyle = -1;
+    private int primmStreakCount;
+    private android.graphics.Typeface primmTypeface;
+
     public void buildLayout() {
         if (isTransitionSupport) {
             return;
         }
         if (isDialogCell) {
-            boolean needUpdate = updateHelper.update();
+            int nextStreak = !isTopic && currentDialogFolderId == 0 && getMeasuredWidth() >= dp(230)
+                    ? com.primmgram.streak.Streaks.count(currentAccount, currentDialogId) : 0;
+            android.graphics.Typeface face = Theme.dialogs_messagePaint[0].getTypeface();
+            int profileStyle = com.primmgram.ui.ChatLabels.style(currentAccount, currentDialogId);
+            boolean needUpdate = updateHelper.update() || primmStreakCount != nextStreak || primmTypeface != face
+                    || primmProfileStyle != profileStyle;
+            primmProfileStyle = profileStyle;
+            primmTypeface = face;
+            primmStreakCount = nextStreak;
             if (!needUpdate && currentDialogFolderId == 0 && currentDialogCommunityId == 0 && encryptedChat == null) {
                 return;
             }
@@ -1315,8 +1397,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
             Theme.dialogs_namePaint[1].setTextSize(dp(16));
             Theme.dialogs_nameEncryptedPaint[1].setTextSize(dp(16));
-            Theme.dialogs_messagePaint[1].setTextSize(dp(15));
-            Theme.dialogs_messagePrintingPaint[1].setTextSize(dp(15));
+            Theme.dialogs_messagePaint[1].setTextSize(dp(com.primmgram.design.DesignEngine.isMaterial() ? 14 : 15));
+            Theme.dialogs_messagePrintingPaint[1].setTextSize(dp(com.primmgram.design.DesignEngine.isMaterial() ? 14 : 15));
 
             Theme.dialogs_messagePaint[1].setColor(Theme.dialogs_messagePaint[1].linkColor = Theme.getColor(Theme.key_chats_message_threeLines, resourcesProvider));
             paintIndex = 1;
@@ -2324,6 +2406,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
         int timeWidth;
         if (drawTime) {
+            if (isDialogCell && primmStreakCount > 0) timeString = "🔥" + primmStreakCount + "  " + timeString;
             final TextPaint tp = getTimeTextPaint();
             timeWidth = (int) Math.ceil(tp.measureText(timeString));
             timeLayout = new StaticLayout(timeString, tp, timeWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
@@ -2455,6 +2538,14 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 nameString = ((String) nameString).replace('\n', ' ');
             }
             CharSequence nameStringFinal = nameString;
+            if (isDialogCell && !isTopic && currentDialogFolderId == 0 && currentDialogCommunityId == 0
+                    && !isSavedDialog && encryptedChat == null && customDialog == null && titleOverride == null
+                    && user != null && user.id == currentDialogId && primmProfileStyle != 0) {
+                nameStringFinal = com.primmgram.ui.ChatLabels.decorate(nameStringFinal, primmProfileStyle);
+                if (!twoLinesForName && !nameLayoutEllipsizeByGradient) {
+                    nameStringFinal = com.primmgram.ui.ChatLabels.fit(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, primmProfileStyle);
+                }
+            }
             if (nameLayoutEllipsizeByGradient) {
                 nameLayoutFits = nameStringFinal.length() == TextUtils.ellipsize(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, TextUtils.TruncateAt.END).length();
                 ellipsizeWidth += dp(48);
@@ -2462,7 +2553,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             } else if (isForChannelSubscriberCell) {
                 channelShouldUseLineWidth = nameStringFinal.length() == TextUtils.ellipsize(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, TextUtils.TruncateAt.END).length();
             }
-            nameIsEllipsized = Theme.dialogs_namePaint[paintIndex].measureText(nameStringFinal.toString()) > ellipsizeWidth;
+            nameIsEllipsized = android.text.Layout.getDesiredWidth(nameStringFinal, Theme.dialogs_namePaint[paintIndex]) > ellipsizeWidth;
             if (!twoLinesForName) {
                 nameStringFinal = TextUtils.ellipsize(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, TextUtils.TruncateAt.END);
             }
@@ -4093,8 +4184,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             gtx += translationX;
         }
 
+        final boolean primmRow = drawPrimmRow(canvas);
         float cornersRadius = dp(8) * cornerProgress;
-        if (isSelected) {
+        if (isSelected && !primmRow) {
             rect.set(0, 0, getMeasuredWidth(), AndroidUtilities.lerp(getMeasuredHeight(), getCollapsedHeight(), rightFragmentOpenedProgress));
             rect.offset(0, -translateY + collapseOffset);
             canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_tabletSeletedPaint);
@@ -4259,7 +4351,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
                 final int tpColor = timeLayout.getPaint().getColor();
                 // the shared paint has the global theme's date colour; a cell with its own colours takes them
-                final int timeColor = timeTextPaint == Theme.dialogs_timePaint && resourcesProvider != null ? Theme.getColor(Theme.key_chats_date, resourcesProvider) : timeTextPaint.getColor();
+                final int timeColor = primmRow && isUnread() && !isCounterMuted() && timeTextPaint == Theme.dialogs_timePaint
+                        ? Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider)
+                        : timeTextPaint == Theme.dialogs_timePaint && resourcesProvider != null ? Theme.getColor(Theme.key_chats_date, resourcesProvider) : timeTextPaint.getColor();
                 final boolean updateTextColor = tpColor != timeColor;
                 if (updateTextColor) {
                     timeLayout.getPaint().setColor(timeColor);
@@ -4892,7 +4986,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             canvas.restore();
         }
 
-        if (useSeparator) {
+        if (useSeparator && !primmRow) {
             int left;
             if (fullSeparator || currentDialogFolderId != 0 && archiveHidden && !fullSeparator2 || fullSeparator2 && !archiveHidden) {
                 left = 0;

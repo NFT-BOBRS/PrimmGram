@@ -1122,6 +1122,10 @@ public class ReactionsLayoutInBubble {
                 canvas.scale(bounceScale, bounceScale, x + w / 2f, y + height / 2f);
             }
             float rad = height / 2f;
+            if (!isTag && com.primmgram.design.DesignEngine.isMaterial()) {
+                // The selected chip tightens on the existing reaction bounce.
+                rad = Math.min(rad, dp(com.primmgram.design.DesignEngine.corner(isSelected ? 8 : 12, 12))) * bounceScale;
+            }
             if (getDrawServiceShaderBackground() > 0 && !drawBgOnlyIfChosen) {
                 Paint paint1 = Theme.getThemePaint(Theme.key_paint_chatActionBackground, resourcesProvider);
                 Paint paint2 = Theme.getThemePaint(Theme.key_paint_chatActionBackgroundDarken, resourcesProvider);

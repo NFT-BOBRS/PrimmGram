@@ -1778,6 +1778,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             containerView.setFocusable(false);
             containerView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
             AndroidUtilities.setPreferredMaxRefreshRate(windowManager, windowView, windowLayoutParams);
+            com.primmgram.ui.WindowSnow.install(windowView);
             windowManager.addView(windowView, windowLayoutParams);
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

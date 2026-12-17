@@ -1592,6 +1592,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         inflateContent(true);
+        if (getWindow() != null) com.primmgram.ui.WindowSnow.install(getWindow().getDecorView());
         NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
     }
 

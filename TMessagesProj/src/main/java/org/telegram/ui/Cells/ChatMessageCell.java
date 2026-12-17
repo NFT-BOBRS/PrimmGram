@@ -16157,6 +16157,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             try {
                 nameStringFinal = Emoji.replaceEmoji(nameStringFinal, Theme.chat_namePaint.getFontMetricsInt(), false);
             } catch (Exception ignore) {}
+            if (needAuthorName && currentUser != null && messageObject.customName == null
+                    && !viaGuestBot && !messageObject.isSponsored() && messageObject.getDialogId() < 0
+                    && messageObject.getSenderId() == currentUser.id) {
+                nameStringFinal = com.primmgram.ui.ChatLabels.decorate(nameStringFinal,
+                        com.primmgram.ui.ChatLabels.style(currentAccount, currentUser.id));
+            }
             if (currentNameStatus != null && !viaBot) {
                 nameWidth -= dp(4 + 12 + 4);
             }

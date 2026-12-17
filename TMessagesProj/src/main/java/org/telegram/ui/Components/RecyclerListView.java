@@ -69,6 +69,7 @@ import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.GenericProvider;
 import org.telegram.messenger.LocaleController;
+import com.primmgram.design.MaterialLayout;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
@@ -1537,6 +1538,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
             @Override
             public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
                 checkStopHeavyOperations(newState);
+                com.primmgram.ui.MotionPolicy.moving(recyclerView, newState != SCROLL_STATE_IDLE);
                 if (newState != SCROLL_STATE_IDLE && currentChildView != null) {
                     if (selectChildRunnable != null) {
                         AndroidUtilities.cancelRunOnUIThread(selectChildRunnable);
@@ -2746,9 +2748,39 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     }
 
     private boolean ignoreClipChild;
+    private Paint primmListPaint;
+
+    // Flat results and people lists share a tonal row. Sectioned lists have their own
+    // decoration. Never cover a custom background, a media grid or a swipe action.
+    private void drawPrimmListItem(Canvas canvas, View child) {
+        if (hasSections() || child.getVisibility() != VISIBLE || child.getAlpha() <= 0
+                || child.getWidth() < getWidth() * .75f || child.getHeight() < dp(40)
+                || !(child instanceof org.telegram.ui.Cells.UserCell
+                  || child instanceof org.telegram.ui.Cells.GroupCreateUserCell
+                  || child instanceof org.telegram.ui.Cells.ProfileSearchCell
+                  || child instanceof org.telegram.ui.Cells.ManageChatUserCell
+                  || child instanceof org.telegram.ui.Cells.AccountSelectCell
+                  || child instanceof org.telegram.ui.Cells.CheckBoxUserCell
+                  || child instanceof org.telegram.ui.Cells.SharedDocumentCell
+                  || child instanceof org.telegram.ui.Cells.SharedAudioCell
+                  || child instanceof org.telegram.ui.Cells.LanguageCell)
+                || !com.primmgram.design.DesignEngine.isMaterial()) return;
+        if (primmListPaint == null) primmListPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final int key = child.isSelected() || child.isActivated()
+                ? Theme.key_windowBackgroundWhiteBlueText : Theme.key_windowBackgroundWhiteBlackText;
+        int color = Theme.getColor(key, resourcesProvider);
+        int opacity = (child.isSelected() || child.isActivated()
+                ? MaterialLayout.Row.SELECTED : MaterialLayout.Row.PLAIN).alpha;
+        primmListPaint.setColor(ColorUtils.setAlphaComponent(color, Math.round(opacity * Math.min(1f, child.getAlpha()))));
+        final float r = dp(com.primmgram.design.DesignEngine.corner(16, 0));
+        float x = child.getX(), y = child.getY();
+        canvas.drawRoundRect(x + dp(6), y + dp(1), x + child.getWidth() - dp(6),
+                y + child.getHeight() - dp(1), r, r, primmListPaint);
+    }
 
     @Override
     public boolean drawChild(Canvas canvas, View child, long drawingTime) {
+        drawPrimmListItem(canvas, child);
         if (sectionsItemDecoration != null && !ignoreClipChild) {
             canvas.save();
             clipChild(canvas, child);
@@ -2840,6 +2872,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     @Override
     protected void onDetachedFromWindow() {
+        com.primmgram.ui.MotionPolicy.moving(this, false);
         super.onDetachedFromWindow();
         selectorPosition = NO_POSITION;
         selectorView = null;

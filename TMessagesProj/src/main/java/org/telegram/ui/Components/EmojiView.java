@@ -809,9 +809,10 @@ public class EmojiView extends FrameLayout implements
             addView(backgroundView, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, searchFieldHeight));
 
             box = new FrameLayout(context);
-            box.setBackground(Theme.createRoundRectDrawable(dp(18), glassDesign ? getGlassIconColor(0.06f) : getThemedColor(Theme.key_chat_emojiSearchBackground)));
+            final int searchCorner = dp(com.primmgram.design.DesignEngine.corner(12, 18));
+            box.setBackground(Theme.createRoundRectDrawable(searchCorner, glassDesign ? getGlassIconColor(0.06f) : getThemedColor(Theme.key_chat_emojiSearchBackground)));
             box.setClipToOutline(true);
-            box.setOutlineProvider(ViewOutlineProviderImpl.boundsWithPaddingRoundRect(0, dp(18)));
+            box.setOutlineProvider(ViewOutlineProviderImpl.boundsWithPaddingRoundRect(0, searchCorner));
             if (type == 2) {
                 addView(box, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36, Gravity.FILL, 10, 8, 10, 8));
             } else {
@@ -2903,28 +2904,28 @@ public class EmojiView extends FrameLayout implements
         if (backspaceButton != null) {
             backspaceButton.setBackground(factory.create(backspaceButton)
                 .setColorProvider(BlurredBackgroundProviderImpl.emojiViewButton(resourcesProvider))
-                .setRadius(dp(18))
+                .asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(12, 18)))
                 .setPadding(dp(6)));
         }
 
         if (searchButton != null) {
             searchButton.setBackground(factory.create(searchButton)
                 .setColorProvider(BlurredBackgroundProviderImpl.emojiViewButton(resourcesProvider))
-                .setRadius(dp(18))
+                .asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(12, 18)))
                 .setPadding(dp(6)));
         }
 
         if (typeTabs != null) {
             typeTabs.setBackground(factory.create(typeTabs)
                 .setColorProvider(BlurredBackgroundProviderImpl.emojiViewButton(resourcesProvider))
-                .setRadius(dp(18))
+                .asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(12, 18)))
                 .setPadding(dp(6)));
         }
 
         if (stickerSettingsButton != null) {
             stickerSettingsButton.setBackground(factory.create(stickerSettingsButton)
                 .setColorProvider(BlurredBackgroundProviderImpl.emojiViewButton(resourcesProvider))
-                .setRadius(dp(18))
+                .asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(12, 18)))
                 .setPadding(dp(6)));
         }
     }

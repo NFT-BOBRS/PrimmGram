@@ -927,7 +927,7 @@ public class FilterTabsView extends FrameLayout {
         deletePaint.setStrokeWidth(dp(1.5f));
 
         selectorDrawable = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, null);
-        float rad = AndroidUtilities.dpf2(14);
+        float rad = AndroidUtilities.dpf2(com.primmgram.design.DesignEngine.corner(16, 14));
         selectorDrawable.setCornerRadii(new float[]{rad, rad, rad, rad, rad, rad, rad, rad});
         selectorDrawable.setColor(Theme.getColor(tabLineColorKey, resourcesProvider));
 
@@ -1646,9 +1646,10 @@ public class FilterTabsView extends FrameLayout {
 
             final float add = additionalTabWidth / 2f;
 
-            final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
-            selectorDrawable.setBounds((int) (indicatorX - dp(TAB_INTERNAL_PADDING) - add), y, (int) (indicatorX + indicatorWidth + dp(TAB_INTERNAL_PADDING) + add), y + dp(28));
-            selectorDrawable.setAlpha(31);
+            final int half = com.primmgram.design.DesignEngine.isMaterial() ? Math.min(dp(16), listView.getMeasuredHeight() / 2) : dp(14);
+            final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - half;
+            selectorDrawable.setBounds((int) (indicatorX - dp(TAB_INTERNAL_PADDING) - add), y, (int) (indicatorX + indicatorWidth + dp(TAB_INTERNAL_PADDING) + add), y + 2 * half);
+            selectorDrawable.setAlpha(com.primmgram.design.DesignEngine.isMaterial() ? (int) (38 * listView.getAlpha()) : 31);
             selectorDrawable.draw(canvas);
             canvas.restore();
         }

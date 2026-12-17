@@ -575,6 +575,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         tab.textView.setPadding(dp(8), 0, dp(8), 0);
         tab.checkPlayAnimation(false);
         tab.imageView.setLayoutParams(LayoutHelper.createFrame(24, 24, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 4, 0, 0));
+        tab.setupMaterialIndicator(tab.imageView, 24);
         tab.colorDefault = Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider);
         tab.colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
         tab.colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);
@@ -592,6 +593,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         tab.checkPlayAnimation(false);
         tab.backupImageView = new BackupImageView(context);
         tab.addView(tab.backupImageView, LayoutHelper.createFrame(24, 24, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 4, 0, 0));
+        tab.setupMaterialIndicator(tab.backupImageView, 22);
         tab.colorDefault = Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider);
         tab.colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
         tab.colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);
@@ -606,7 +608,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     // PrimmGram: Material 3 navigation-bar active indicator
 
     /** Material's active indicator: a pill behind the icon (Material's is 56x32 in an 80dp bar; this bar's tabs are 48dp). */
-    public static final float INDICATOR_WIDTH = 52, INDICATOR_HEIGHT = 28, INDICATOR_CENTER_Y = 14;
+    public static final float INDICATOR_WIDTH = 56, INDICATOR_HEIGHT = 30, INDICATOR_CENTER_Y = 15;
 
     private boolean materialIndicator;
     private float indicatorProgress;
@@ -659,19 +661,20 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     private void drawMaterialIndicator(Canvas canvas, float cx, float progress, int color) {
         final float alpha = MathUtils.clamp(progress, 0, 1);
         // the indicator grows out from the icon's centre, as Material's does
-        final float width = dpf2(INDICATOR_WIDTH) * lerp(0.5f, 1f, progress);
+        final float width = Math.min(Math.max(0f, cx * 2 - dp(2)), dpf2(INDICATOR_WIDTH) * lerp(.56f, 1f, progress));
         final float height = dpf2(INDICATOR_HEIGHT);
         final float cy = dpf2(INDICATOR_CENTER_Y);
         tmpRectF.set(cx - width / 2f, cy - height / 2f, cx + width / 2f, cy + height / 2f);
         indicatorPaint.setColor(Theme.multAlpha(color, alpha));
-        canvas.drawRoundRect(tmpRectF, height / 2f, height / 2f, indicatorPaint);
+        float radius = height * lerp(.32f, .50f, alpha);
+        canvas.drawRoundRect(tmpRectF, radius, radius, indicatorPaint);
     }
 
     /** The indicator's colour: Material's secondary container, or a tint of the selected colour with the theme's own colours. */
     public static int indicatorColor(Theme.ResourcesProvider resourcesProvider) {
         if (DesignEngine.isColorSchemeActive()) {
             final boolean dark = resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark();
-            return DesignEngine.scheme(dark).get(ColorRole.SECONDARY_CONTAINER);
+            return DesignEngine.scheme(dark).get(ColorRole.PRIMARY_CONTAINER);
         }
         return Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), 0.14f);
     }

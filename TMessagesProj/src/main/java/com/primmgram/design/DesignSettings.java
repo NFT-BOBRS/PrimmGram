@@ -65,6 +65,13 @@ public final class DesignSettings {
         return DesignSystem.fromId(p == null ? null : p.getString("system", DesignSystem.MATERIAL3_EXPRESSIVE.id));
     }
 
+    static void setDesignSystem(DesignSystem system) {
+        final SharedPreferences p = prefs();
+        if (p != null) {
+            p.edit().putString("system", system.id).apply();
+        }
+    }
+
     public static ColorSource colorSource() {
         final SharedPreferences p = prefs();
         ColorSource source = p == null ? null : ColorSource.fromId(p.getString("color_source", ""));

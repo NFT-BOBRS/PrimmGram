@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-15: Settings entry for Appearance (PrimmGram design engine);
+// Modified for PrimmGram (unofficial client), 2026-12-15: dedicated mod settings;
 // Material list items in Settings (tonal round icon containers, Material row heights).
 
 package org.telegram.ui;
@@ -448,7 +448,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         contentView.addView(cameraButton, contentView.indexOfChild(avatarGooey) + 1, LayoutHelper.createFrame(34, 34, Gravity.LEFT | Gravity.TOP));
 
         titleView = new TextView(context);
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, DesignEngine.isMaterial() ? 24 : 22);
         titleView.setTypeface(AndroidUtilities.bold());
         titleView.setGravity(Gravity.CENTER);
         titleView.setSingleLine();
@@ -533,7 +533,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         avatarDrawable.setInfo(user);
         avatarView.setForUserOrChat(user, avatarDrawable);
-        titleView.setText(UserObject.getUserName(user));
+        titleView.setText(com.primmgram.ui.ChatLabels.decorate(UserObject.getUserName(user), com.primmgram.ui.ChatLabels.style(currentAccount, user == null ? 0 : user.id)));
         final StringBuilder sb = new StringBuilder();
         if (user != null) {
             sb.append(PhoneFormat.getInstance().format("+" + user.phone));
@@ -590,6 +590,22 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             );
         } else {
             visible = false;
+        }
+        if (DesignEngine.isMaterial() && !searchItem.isSearchFieldVisible2()
+                && listView.getChildCount() > 0 && com.primmgram.ui.MotionPolicy.animationsEnabled()) {
+            // Bind the title to the last 32dp of the profile header so reversing a drag
+            // also reverses the transition without restarting an animator.
+            if (actionBarVisibleAnimator != null) {
+                actionBarVisibleAnimator.cancel();
+                actionBarVisibleAnimator = null;
+            }
+            View first = listView.getChildAt(0);
+            float distance = first.getY() + first.getHeight() - simpleActionBar.getHeight();
+            float progress = listView.getChildAdapterPosition(first) > 0 ? 1f
+                    : Math.max(0f, Math.min(1f, 1f - distance / dp(32)));
+            actionBarVisible = progress >= 1f;
+            setActionBarVisibilityFactor(progress * progress * (3f - 2f * progress));
+            return;
         }
         if (actionBarVisible == visible && !force) return;
 
@@ -801,10 +817,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
+        items.add(SettingCell.Factory.of(30, 0xFF9B6BFF, 0xFF7C3AED, R.drawable.primm_settings_design, getString(R.string.PrimmModTitle), getString(R.string.PrimmModSummary)));
+        items.add(UItem.asShadow(null));
+
         items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));
         items.add(SettingCell.Factory.of(2, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_chat, getString(R.string.SettingsChat), getString(R.string.SettingsChatInfo)));
-        // PrimmGram: Appearance (design engine)
-        items.add(SettingCell.Factory.of(30, 0xFF9B6BFF, 0xFF7C3AED, R.drawable.primm_settings_design, getString(R.string.PrimmDesignTitle), getString(R.string.PrimmDesignInfo)));
         items.add(SettingCell.Factory.of(3, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.SettingsPrivacySecurity), getString(R.string.SettingsPrivacySecurityInfo)));
         items.add(SettingCell.Factory.of(5, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_sounds, getString(R.string.SettingsNotifications), getString(R.string.SettingsNotificationsInfo)));
         items.add(SettingCell.Factory.of(6, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.settings_data, getString(R.string.SettingsData), getString(R.string.SettingsDataInfo)));
@@ -923,7 +940,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 presentSettingFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
                 break;
             case 30:
-                presentSettingFragment(new com.primmgram.ui.DesignSettingsActivity());
+                presentSettingFragment(new com.primmgram.ui.ModSettingsActivity());
                 break;
             case 3:
                 presentSettingFragment(new PrivacySettingsActivity());
@@ -1302,6 +1319,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             titleView = new TextView(context);
             titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+            if (DesignEngine.isMaterial()) titleView.setTypeface(AndroidUtilities.bold());
             textLayout.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 0));
 
             subtitleView = new TextView(context);
@@ -1309,7 +1327,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             textLayout.addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 4, 0, 0));
 
             valueView = new TextView(context);
-            valueView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+            valueView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, DesignEngine.isMaterial() ? 14 : 16);
             if (LocaleController.isRTL) {
                 addView(valueView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 20, 0, 0, 0));
                 addView(textLayout, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1, Gravity.CENTER_VERTICAL | Gravity.FILL_HORIZONTAL, 20, 0, mini ? 12 : 18, 0));
@@ -1408,7 +1426,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 paint.setShader(gradient);
             }
 
-            /** PrimmGram: a tonal circle (tone 90 light, 30 dark) of the item's hue; the icon in tone 10 / 90. */
+            /** PrimmGram: a tonal rounded square (tone 90 light, 30 dark) of the item's hue; the icon in tone 10 / 90. */
             void setMaterial(boolean dark) {
                 final TonalPalette palette = TonalPalette.fromColor(topColor, 40);
                 material = true;
@@ -1432,7 +1450,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     final Rect b = getBounds();
                     paint.setShader(null);
                     paint.setColor(materialContainerColor);
-                    canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), Math.min(b.width(), b.height()) / 2f, paint);
+                    float corner = Math.min(b.width(), b.height()) * .34f;
+                canvas.drawRoundRect(b.left, b.top, b.right, b.bottom, corner, corner, paint);
                     paint.setShader(gradient);
                     return;
                 }

@@ -57,8 +57,15 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
     private LinearLayoutManager linearLayoutManager;
     private int currentAccount;
 
+    private final boolean primmOnly;
+
     public AppIconsSelectorCell(Context context, BaseFragment fragment, int currentAccount) {
+        this(context, fragment, currentAccount, false);
+    }
+
+    public AppIconsSelectorCell(Context context, BaseFragment fragment, int currentAccount, boolean primmOnly) {
         super(context);
+        this.primmOnly = primmOnly;
         this.currentAccount = currentAccount;
         setPadding(0, AndroidUtilities.dp(12), 0, AndroidUtilities.dp(12));
 
@@ -152,7 +159,11 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
     @SuppressLint("NotifyDataSetChanged")
     private void updateIconsVisibility() {
         availableIcons.clear();
-        availableIcons.addAll(Arrays.asList(LauncherIconController.LauncherIcon.values()));
+        for (LauncherIconController.LauncherIcon icon : LauncherIconController.LauncherIcon.values()) {
+            if (icon == LauncherIconController.LauncherIcon.DEFAULT || icon.key.startsWith("Primm") == primmOnly) {
+                availableIcons.add(icon);
+            }
+        }
         if (MessagesController.getInstance(currentAccount).premiumFeaturesBlocked()) {
             for (int i = 0; i < availableIcons.size(); i++) {
                 if (availableIcons.get(i).premium) {

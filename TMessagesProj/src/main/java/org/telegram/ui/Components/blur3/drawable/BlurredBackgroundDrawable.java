@@ -820,6 +820,25 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             return;
         }
 
+        if (materialFill != null && com.primmgram.design.DesignEngine.isMaterial()
+                && Color.alpha(backgroundColor) != 0) {
+            materialFill.setColor(backgroundColor);
+            materialFill.setAlpha(getAlpha());
+            boundProps.draw(canvas, materialFill);
+            if (prismRim != null) {
+                Rect box = boundProps.boundsWithPadding;
+                int tint = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
+                if (rimTone != tint || !rimBounds.equals(box)) {
+                    rimTone = tint;
+                    rimBounds.set(box);
+                    prismRim.setShader(new android.graphics.LinearGradient(box.left, box.top, box.right, box.bottom,
+                            ColorUtils.setAlphaComponent(tint, 76), ColorUtils.setAlphaComponent(tint, 19), Shader.TileMode.CLAMP));
+                }
+                prismRim.setAlpha(getAlpha());
+                boundProps.draw(canvas, prismRim);
+            }
+            return;
+        }
         Impl impl = resolveImpl();
         GlassSource drawn = source;
         if (impl == renderNodeImpl && !canvas.isHardwareAccelerated()) {
@@ -838,6 +857,31 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             return fallback != null ? unwrap(fallback) : source;
         }
         return source;
+    }
+
+    // PrimmGram: opt in per control. Keep the provider's actual colour (including chat
+    // themes), bounds, alpha and clipping, but draw solid tonal material without a lens.
+    private Paint materialFill;
+    private Paint prismRim;
+    private Rect rimBounds;
+    private int rimTone;
+
+    /** Only for the navigation dock and composer. Follows the same path as the fill. */
+    public BlurredBackgroundDrawable withPrismRim() {
+        if (materialFill != null && prismRim == null) {
+            rimBounds = new Rect();
+            prismRim = new Paint(Paint.ANTI_ALIAS_FLAG);
+            prismRim.setStyle(Paint.Style.STROKE);
+            prismRim.setStrokeWidth(org.telegram.messenger.AndroidUtilities.dpf2(1.05f));
+        }
+        return this;
+    }
+
+    public BlurredBackgroundDrawable asMaterialSurface() {
+        if (com.primmgram.design.DesignEngine.isMaterial() && materialFill == null) {
+            materialFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        }
+        return this;
     }
 
     private Impl impl;

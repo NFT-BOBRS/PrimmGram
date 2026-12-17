@@ -174,11 +174,11 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             return;
         }
         final BlurredBackgroundColorProvider buttonsColors = buttonsGlassColorProvider != null ? buttonsGlassColorProvider : glassColorProvider;
-        glassBack = factory.create(this).setColorProvider(buttonsColors).setRadius(dp(23)).setPadding(dp(6));
-        glassMenu = factory.create(this).setColorProvider(buttonsColors).setRadius(dp(23)).setPadding(dp(6));
-        glassDone = factory.create(this).setColorProvider(buttonsColors).setRadius(dp(23)).setPadding(dp(6));
-        glassSearchClose = factory.create(this).setColorProvider(buttonsColors).setRadius(dp(23)).setPadding(dp(6));
-        glassTitle = titleGlass ? factory.create(this).setColorProvider(buttonsColors).setRadius(dp(23)).setPadding(dp(6)) : null;
+        glassBack = factory.create(this).setColorProvider(buttonsColors).asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(16, 23))).setPadding(dp(6));
+        glassMenu = factory.create(this).setColorProvider(buttonsColors).asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(16, 23))).setPadding(dp(6));
+        glassDone = factory.create(this).setColorProvider(buttonsColors).asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(16, 23))).setPadding(dp(6));
+        glassSearchClose = factory.create(this).setColorProvider(buttonsColors).asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(16, 23))).setPadding(dp(6));
+        glassTitle = titleGlass ? factory.create(this).setColorProvider(buttonsColors).asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(16, 23))).setPadding(dp(6)) : null;
         glassMenuRadius = dp(23);
         invalidate();
     }
@@ -313,7 +313,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
         if (factory == null) {
             return null;
         }
-        return factory.create(owner).setColorProvider(glassColorProvider).setRadius(dp(23)).setPadding(dp(6));
+        return factory.create(owner).setColorProvider(glassColorProvider).asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(16, 23))).setPadding(dp(6));
     }
 
     /* Menu overlay */
@@ -561,7 +561,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             // a menu growing out of the pill takes over its glass
             final boolean pillInOverlay = isMenuPillInOverlay();
             if (alpha > 0 && menuPillRect.width() > 0) {
-                final float radius = menuPillRect.height() / 2f;
+                final float radius = Math.min(menuPillRect.height() / 2f, dp(com.primmgram.design.DesignEngine.corner(16, 1000)));
                 if (Math.abs(radius - glassMenuRadius) > 0.5f) {
                     glassMenuRadius = radius;
                     glassMenu.setRadius(radius);
@@ -2256,7 +2256,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             final SimpleTextView view = new SimpleTextView(getContext());
             view.setGravity(Gravity.CENTER);
             view.setTypeface(AndroidUtilities.bold());
-            view.setTextSize(17);
+            view.setTextSize(com.primmgram.design.DesignEngine.isMaterial() ? 19 : 17);
             view.setTextColor(titleColor);
             view.setEmojiColor(titleColor);
             view.setDrawablePadding(dp(4));
