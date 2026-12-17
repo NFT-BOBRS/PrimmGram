@@ -32,7 +32,7 @@ public class ModSettingsActivity extends UniversalFragment {
     private AppIconsSelectorCell icons;
     private Prism.PaletteCard paletteCard;
     private boolean fontsExpanded;
-    private static final int FONT_PICKER = 9, COLORS = 41, BADGES = 42;
+    private static final int FONT_PICKER = 9, MY_STYLE = 41;
     private static final int[] FONT_NAMES = {R.string.PrimmFontDefault, R.string.PrimmFontSerif,
             R.string.PrimmFontNarrow, R.string.PrimmFontMono};
     private static final String[] FAMILIES = {"sans-serif", "serif", "sans-serif-condensed", "monospace"};
@@ -111,9 +111,7 @@ public class ModSettingsActivity extends UniversalFragment {
             items.add(UItem.asShadow(getString(R.string.PrimmTrailInfo)));
         }
 
-        items.add(UItem.asHeader(getString(R.string.PrimmLabels)));
-        items.add(UItem.asSwitchNoIcon(COLORS, getString(R.string.PrimmColorsNames)).setChecked(PrimmGramSettings.coloredNames()));
-        items.add(UItem.asSwitchNoIcon(BADGES, getString(R.string.PrimmLabelsShow)).setChecked(PrimmGramSettings.chatBadges()));
+        items.add(UItem.asButton(MY_STYLE, getString(R.string.PrimmLabels), "›"));
         items.add(UItem.asShadow(getString(R.string.PrimmLabelsHint)));
 
         items.add(UItem.asHeader(getString(R.string.PrimmModPrivate)));
@@ -157,12 +155,9 @@ public class ModSettingsActivity extends UniversalFragment {
             case SCROLL:
                 PrimmGramSettings.setSmoothScrollEnabled(!PrimmGramSettings.isSmoothScrollEnabled());
                 break;
-            case COLORS:
-                PrimmGramSettings.setColoredNames(!PrimmGramSettings.coloredNames());
-                break;
-            case BADGES:
-                PrimmGramSettings.setChatBadges(!PrimmGramSettings.chatBadges());
-                break;
+            case MY_STYLE:
+                presentFragment(new org.telegram.ui.UserInfoActivity());
+                return;
             case STREAKS:
                 PrimmGramSettings.setStreaksEnabled(!PrimmGramSettings.areStreaksEnabled(), Streaks.now(currentAccount));
                 break;

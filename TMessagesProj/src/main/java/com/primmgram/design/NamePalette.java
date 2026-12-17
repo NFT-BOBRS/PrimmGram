@@ -19,18 +19,21 @@ public final class NamePalette {
         return (dark ? DARK : LIGHT)[slot];
     }
 
-    public static String clean(String text) {
-        if (text == null) return "";
-        StringBuilder value = new StringBuilder();
-        int accepted = 0;
-        for (int i = 0; i < text.length() && accepted < 12;) {
-            int cp = text.codePointAt(i);
-            i += Character.charCount(cp);
-            if (Character.isISOControl(cp) || Character.getType(cp) == Character.FORMAT ||
-                    Character.getType(cp) == Character.SURROGATE || cp == 0x2028 || cp == 0x2029) continue;
-            value.appendCodePoint(cp);
-            accepted++;
-        }
-        return value.toString().trim();
+    // Only the exact, terminal seven-character token is reserved.
+    public static int style(String bio) {
+        if (bio == null) return 0;
+        int p = bio.length() - 7;
+        if (p < 0 || (p > 0 && bio.charAt(p-1) != ' ') ||
+                !bio.startsWith("[PG:", p) || bio.charAt(p+6) != ']') return 0;
+        int c = bio.charAt(p+4) - '0', w = bio.charAt(p+5) - '0';
+        return c >= 0 && c <= 6 && w >= 0 && w <= 4 ? c*10+w : 0;
+    }
+
+    public static String withStyle(String bio, int color, int icon) {
+        if (color < 0 || color > 6 || icon < 0 || icon > 4) throw new IllegalArgumentException();
+        String base = bio == null ? "" : bio;
+        if (style(base) != 0) base = base.substring(0, Math.max(0, base.length()-8));
+        if (color == 0 && icon == 0) return base;
+        return base + (base.isEmpty() ? "" : " ") + "[PG:" + color + icon + "]";
     }
 }

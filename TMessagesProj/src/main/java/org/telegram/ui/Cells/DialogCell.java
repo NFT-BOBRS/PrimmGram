@@ -1366,7 +1366,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private static final float BADGE_DRAWABLE_SIZE = 16;
     private static final float BADGE_DRAWABLE_OFFSET = (BADGE_SIZE - BADGE_DRAWABLE_SIZE) / 2f;
 
-    private int primmLabelsRevision = -1;
+    private int primmProfileStyle = -1;
     private int primmStreakCount;
     private android.graphics.Typeface primmTypeface;
 
@@ -1378,10 +1378,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             int nextStreak = !isTopic && currentDialogFolderId == 0 && getMeasuredWidth() >= dp(230)
                     ? com.primmgram.streak.Streaks.count(currentAccount, currentDialogId) : 0;
             android.graphics.Typeface face = Theme.dialogs_messagePaint[0].getTypeface();
-            int labelsRevision = com.primmgram.ui.ChatLabels.revision();
+            int profileStyle = com.primmgram.ui.ChatLabels.style(currentAccount, currentDialogId);
             boolean needUpdate = updateHelper.update() || primmStreakCount != nextStreak || primmTypeface != face
-                    || primmLabelsRevision != labelsRevision;
-            primmLabelsRevision = labelsRevision;
+                    || primmProfileStyle != profileStyle;
+            primmProfileStyle = profileStyle;
             primmTypeface = face;
             primmStreakCount = nextStreak;
             if (!needUpdate && currentDialogFolderId == 0 && currentDialogCommunityId == 0 && encryptedChat == null) {
@@ -2540,13 +2540,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             CharSequence nameStringFinal = nameString;
             if (isDialogCell && !isTopic && currentDialogFolderId == 0 && currentDialogCommunityId == 0
                     && !isSavedDialog && encryptedChat == null && customDialog == null && titleOverride == null
-                    && (user != null || chat != null)) {
-                int kind = chat != null ? (ChatObject.isChannelAndNotMegaGroup(chat)
-                        ? com.primmgram.ui.ChatLabels.CHANNEL : com.primmgram.ui.ChatLabels.GROUP)
-                        : user.self ? com.primmgram.ui.ChatLabels.SAVED : com.primmgram.ui.ChatLabels.PERSON;
-                nameStringFinal = com.primmgram.ui.ChatLabels.decorate(currentAccount, currentDialogId, nameStringFinal, kind);
+                    && user != null && user.id == currentDialogId && primmProfileStyle != 0) {
+                nameStringFinal = com.primmgram.ui.ChatLabels.decorate(nameStringFinal, primmProfileStyle);
                 if (!twoLinesForName && !nameLayoutEllipsizeByGradient) {
-                    nameStringFinal = com.primmgram.ui.ChatLabels.fit(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth);
+                    nameStringFinal = com.primmgram.ui.ChatLabels.fit(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, primmProfileStyle);
                 }
             }
             if (nameLayoutEllipsizeByGradient) {

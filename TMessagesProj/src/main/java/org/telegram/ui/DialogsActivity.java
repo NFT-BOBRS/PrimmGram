@@ -2906,6 +2906,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             observersGroup
                 .add(NotificationCenter.dialogsNeedReload)
                 .add(NotificationCenter.primmStreakChanged)
+                .add(NotificationCenter.userInfoDidLoad)
                 .add(NotificationCenter.dialogFiltersUpdated)
                 .add(NotificationCenter.dialogFiltersUnreadOnlyChanged)
                 .add(NotificationCenter.dialogsReadKeptReleased)
@@ -10813,6 +10814,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (id == NotificationCenter.primmStreakSettingsChanged) {
             AndroidUtilities.cancelRunOnUIThread(primmListTick);
             if (!isPaused) primmListTick.run();
+            return;
+        }
+        if (id == NotificationCenter.userInfoDidLoad) {
+            if (args.length > 0 && args[0] instanceof Long) refreshPrimmRows((Long) args[0]);
             return;
         }
         if (id == NotificationCenter.primmStreakChanged) {

@@ -37,24 +37,6 @@ public final class PrimmGramSettings {
         prefs().edit().putInt("motion_trail", Math.max(0, Math.min(3, strength))).apply();
     }
 
-    public static boolean coloredNames() {
-        return prefs().getBoolean("colored_names", true);
-    }
-
-    public static boolean chatBadges() {
-        return prefs().getBoolean("chat_badges", true);
-    }
-
-    public static void setColoredNames(boolean enabled) {
-        prefs().edit().putBoolean("colored_names", enabled).apply();
-        com.primmgram.ui.ChatLabels.changed();
-    }
-
-    public static void setChatBadges(boolean enabled) {
-        prefs().edit().putBoolean("chat_badges", enabled).apply();
-        com.primmgram.ui.ChatLabels.changed();
-    }
-
     public static boolean snowEnabled() {
         return prefs().getBoolean("chat_list_snow", false);
     }

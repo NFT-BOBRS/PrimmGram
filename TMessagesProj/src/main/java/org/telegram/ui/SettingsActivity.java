@@ -533,7 +533,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         avatarDrawable.setInfo(user);
         avatarView.setForUserOrChat(user, avatarDrawable);
-        titleView.setText(UserObject.getUserName(user));
+        titleView.setText(com.primmgram.ui.ChatLabels.decorate(UserObject.getUserName(user), com.primmgram.ui.ChatLabels.style(currentAccount, user == null ? 0 : user.id)));
         final StringBuilder sb = new StringBuilder();
         if (user != null) {
             sb.append(PhoneFormat.getInstance().format("+" + user.phone));

@@ -44,10 +44,18 @@ public class NamePaletteTest {
             assertEquals(NamePalette.color(1,3,true), NamePalette.color(id,3,true));
         }
     }
-    @Test public void safeLabels() {
-        assertEquals("",NamePalette.clean(null));
-        assertEquals("Друг",NamePalette.clean(" Д\nр\u202Eуг "));
-        assertEquals("12345678901⭐",NamePalette.clean("12345678901⭐!"));
-        assertEquals("12345678901🔥",NamePalette.clean("12345678901🔥!"));
+    @Test public void allStylesRoundTrip() {
+        for (String base : new String[]{"", "Привет 🌞", "a   ", "[PG:ab]", "x[PG:14]"}) {
+            for (int c=0; c<=6; c++) for (int w=0; w<=4; w++) {
+                String updated = NamePalette.withStyle(base,c,w);
+                assertEquals(c*10+w,NamePalette.style(updated));
+                assertEquals(base,NamePalette.withStyle(updated,0,0));
+                assertEquals(NamePalette.withStyle(base,2,3),NamePalette.withStyle(updated,2,3));
+            }
+        }
+    }
+    @Test public void ignoresInvalidTokens() {
+        for (String s : new String[]{null,"[PG:00]","[PG:70]","[PG:05]","[PG:14] text","[PG:1]","[PG:１2]","x[PG:14]","[PG:21]\n"})
+            assertEquals(0,NamePalette.style(s));
     }
 }

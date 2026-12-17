@@ -6,206 +6,168 @@
 
 package com.primmgram.ui;
 
+
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
-import android.content.SharedPreferences;
-import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.text.InputFilter;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.text.style.CharacterStyle;
-import android.text.style.ReplacementSpan;
 import android.view.Gravity;
-import android.widget.CheckBox;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-
 import androidx.core.graphics.ColorUtils;
-import com.primmgram.PrimmGramSettings;
+
 import com.primmgram.design.NamePalette;
-import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
-import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.Utilities;
+import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 
-/** Local visual aliases only. Never change a Telegram user, title, message or verification marker. */
 public final class ChatLabels {
     private ChatLabels() {}
-    public static final int PERSON = 0, GROUP = 1, CHANNEL = 2, SAVED = 3;
-    private static int revision;
-    public static int revision() { return revision; }
+    private static final String[] ICONS = {"", "♥︎", "★", "⚡︎", "◆"};
 
-    public static void changed() {
-        revision++;
-        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmAppearanceChanged);
-    }
-
-    private static String key(int account, long peer) {
-        return "primm.label." + UserConfig.getInstance(account).getClientUserId() + "." + peer;
+    public static int style(int account, long peer) {
+        if (peer <= 0) return 0;
+        TLRPC.UserFull full = MessagesController.getInstance(account).getUserFull(peer);
+        return full == null ? 0 : NamePalette.style(full.about);
     }
 
     private static final class Ink extends CharacterStyle {
-        final long peer;
         final int choice;
-        Ink(long peer, int choice) { this.peer = peer; this.choice = choice; }
+        Ink(int choice) { this.choice = choice; }
         @Override public void updateDrawState(TextPaint paint) {
-            paint.setColor(ColorUtils.setAlphaComponent(NamePalette.color(peer, choice, Theme.isCurrentThemeDark()), paint.getAlpha()));
+            paint.setColor(ColorUtils.setAlphaComponent(NamePalette.color(0, choice, Theme.isCurrentThemeDark()), paint.getAlpha()));
         }
     }
 
-    private static final class Badge extends ReplacementSpan {
-        final long peer;
-        final int choice;
-        final String text;
-        final TextPaint label = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        Badge(long peer, int choice, String text) {
-            this.peer = peer;
-            this.choice = choice;
-            label.setTypeface(AndroidUtilities.bold());
-            label.setTextSize(dp(10.5f));
-            this.text = TextUtils.ellipsize(text, label, dp(76), TextUtils.TruncateAt.END).toString();
-        }
-        @Override public int getSize(Paint paint, CharSequence s, int start, int end, Paint.FontMetricsInt fm) {
-            if (fm != null) paint.getFontMetricsInt(fm);
-            return dp(16) + (int) Math.ceil(label.measureText(text));
-        }
-        @Override public void draw(Canvas canvas, CharSequence s, int start, int end, float x, int top,
-                                   int y, int bottom, Paint paint) {
-            int color = NamePalette.color(peer, choice, Theme.isCurrentThemeDark());
-            float middle = y + (paint.ascent() + paint.descent()) * .5f;
-            float left = x + dp(4), right = x + getSize(paint, s, start, end, null) - dp(2);
-            label.setColor(ColorUtils.setAlphaComponent(color, paint.getAlpha() * 31 / 255));
-            canvas.drawRoundRect(left, middle-dp(8), right, middle+dp(8), dp(6), dp(6), label);
-            label.setColor(ColorUtils.setAlphaComponent(color, paint.getAlpha()));
-            label.setTextAlign(Paint.Align.CENTER);
-            canvas.drawText(text, (left+right)*.5f, middle-(label.ascent()+label.descent())*.5f, label);
-        }
+    public static CharSequence decorate(CharSequence name, int style) {
+        if (style == 0 || TextUtils.isEmpty(name)) return name;
+        SpannableStringBuilder result = new SpannableStringBuilder(name);
+        if (style % 10 != 0) result.append(" ").append(ICONS[style % 10]);
+        if (style >= 10) result.setSpan(new Ink(style / 10), 0, result.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return result;
     }
 
-    public static CharSequence decorate(int account, long peer, CharSequence name, int kind) {
-        if (peer == 0 || TextUtils.isEmpty(name)) return name;
-        boolean colors = PrimmGramSettings.coloredNames(), tags = PrimmGramSettings.chatBadges();
-        if (!colors && !tags) return name;
-        SharedPreferences prefs = UserConfig.getInstance(account).getPreferences();
-        String k = key(account, peer);
-        int choice = prefs.getInt(k + ".ink", 0);
-        String tag = tags ? prefs.getString(k + ".tag", "") : "";
-        boolean star = tags && prefs.getBoolean(k + ".star", false);
-        if (tags && tag.isEmpty()) {
-            if (kind == GROUP) tag = getString(R.string.PrimmBadgeGroup);
-            if (kind == CHANNEL) tag = getString(R.string.PrimmBadgeChannel);
-            if (kind == SAVED) tag = getString(R.string.PrimmBadgeSaved);
-        }
-        if (star) tag = tag.isEmpty() ? "★" : "★ " + tag;
-        SpannableStringBuilder out = new SpannableStringBuilder(name);
-        if (colors) out.setSpan(new Ink(peer, choice), 0, out.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        if (!tag.isEmpty()) {
-            int index = out.length();
-            out.append('\ufffc');
-            out.setSpan(new Badge(peer, choice, tag), index, index + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        return out;
+    public static CharSequence fit(CharSequence name, TextPaint paint, int width, int style) {
+        if (style % 10 == 0 || TextUtils.isEmpty(name)) return name;
+        String suffix = " " + ICONS[style % 10];
+        float available = width - paint.measureText(suffix);
+        if (available < paint.getTextSize()*2) return name;
+        CharSequence base = name.subSequence(0,name.length()-suffix.length());
+        CharSequence cut = TextUtils.ellipsize(base, paint, available, TextUtils.TruncateAt.END);
+        if (cut.length() == base.length()) return name;
+        SpannableStringBuilder fitted = new SpannableStringBuilder(cut);
+        fitted.append(suffix);
+        if (style >= 10) fitted.setSpan(new Ink(style/10), cut.length(), fitted.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return fitted;
     }
 
-    /** Reserve space for the entire label on a narrow row, never part of a chip. */
-    public static CharSequence fit(CharSequence name, TextPaint paint, int available) {
-        if (!(name instanceof Spanned) || name.length() < 2 || name.charAt(name.length()-1) != '\ufffc') return name;
-        Spanned styled = (Spanned) name;
-        int end = name.length() - 1;
-        Badge[] chips = styled.getSpans(end, end+1, Badge.class);
-        if (chips.length != 1) return name;
-        int room = available - chips[0].getSize(paint, name, end, end+1, null) - dp(2);
-        CharSequence title = name.subSequence(0, end);
-        if (room < dp(72)) return title;
-        return TextUtils.concat(TextUtils.ellipsize(title, paint, room, TextUtils.TruncateAt.END),
-                name.subSequence(end, end+1));
+    private static TextView line(LinearLayout parent, int size, int color) {
+        TextView t = new TextView(parent.getContext());
+        t.setTextSize(size);
+        t.setTextColor(color);
+        t.setPadding(dp(3), dp(6), dp(3), dp(6));
+        parent.addView(t, -1, -2);
+        return t;
     }
 
-    public static void edit(BaseFragment owner, int account, long peer) {
+    // Only stages a draft in the account owner's profile editor. Never sends a request.
+    public static void edit(BaseFragment owner, String name, String bio, int limit, Utilities.Callback<String> stage) {
         Context ctx = owner.getParentActivity();
-        if (ctx == null || peer == 0) return;
-        SharedPreferences prefs = UserConfig.getInstance(account).getPreferences();
-        String k = key(account, peer);
-        int[] choice = {prefs.getInt(k + ".ink", 0)};
+        if (ctx == null) return;
+        int initial = NamePalette.style(bio);
+        int[] pick = {initial / 10, initial % 10};
         int ink = Theme.getColor(Theme.key_dialogTextBlack);
+        int gray = Theme.getColor(Theme.key_dialogTextGray);
+        boolean dark = Theme.isCurrentThemeDark();
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(20), dp(4), dp(20), dp(4));
-        LinearLayout strip = new LinearLayout(ctx);
-        int[] titles = {R.string.PrimmBadgeAuto, R.string.PrimmInkViolet, R.string.PrimmInkBlue, R.string.PrimmInkMint,
-                R.string.PrimmInkGold, R.string.PrimmInkRose, R.string.PrimmInkBerry};
-        TextView[] swatches = new TextView[titles.length];
-        Runnable refresh = () -> {
-            for (int i=0; i<swatches.length; i++) {
-                TextView item = swatches[i];
-                item.setSelected(choice[0] == i);
-                item.setText(i == 0 ? getString(titles[0]) : choice[0] == i ? "✓" : "");
-                item.setAlpha(i == 0 && choice[0] != 0 ? .52f : 1f);
-            }
+        box.setPadding(dp(18), 0, dp(18), dp(4));
+        TextView preview = line(box, 22, ink);
+        preview.setGravity(Gravity.CENTER);
+        preview.setTypeface(Typeface.DEFAULT_BOLD);
+        preview.setMaxLines(2);
+        preview.setEllipsize(TextUtils.TruncateAt.END);
+        int[][] labels = {
+            {R.string.PrimmDefault, R.string.PrimmInkViolet, R.string.PrimmInkBlue, R.string.PrimmInkMint,
+                R.string.PrimmInkGold, R.string.PrimmInkRose, R.string.PrimmInkBerry},
+            {R.string.PrimmNone, R.string.PrimmHeart, R.string.PrimmStar, R.string.PrimmBolt, R.string.PrimmGem}
         };
-        for (int i=0; i<swatches.length; i++) {
-            final int index = i;
-            TextView item = swatches[i] = new TextView(ctx);
-            item.setGravity(Gravity.CENTER);
-            item.setTypeface(Typeface.DEFAULT_BOLD);
-            item.setTextSize(i == 0 ? 11 : 18);
-            item.setSingleLine();
-            item.setContentDescription(getString(titles[i]));
-            item.setTextColor(Theme.isCurrentThemeDark() ? 0xff17151b : 0xffffffff);
-            GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(dp(14));
-            bg.setColor(NamePalette.color(peer, i, Theme.isCurrentThemeDark()));
-            item.setBackground(bg);
-            item.setOnClickListener(v -> { choice[0] = index; refresh.run(); });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(40), i == 0 ? 1.6f : 1f);
-            lp.setMargins(dp(2), dp(2), dp(2), dp(2));
-            strip.addView(item, lp);
+        TextView[][] buttons = {new TextView[7], new TextView[5]};
+        for (int r = 0; r < 2; r++) {
+            LinearLayout row = new LinearLayout(ctx);
+            box.addView(row, -1, -2);
+            for (int i=0; i<buttons[r].length; i++) {
+                TextView item = buttons[r][i] = new TextView(ctx);
+                item.setGravity(Gravity.CENTER);
+                item.setTextSize(r == 0 ? 16 : 22);
+                item.setTypeface(Typeface.DEFAULT_BOLD);
+                item.setContentDescription(getString(labels[r][i]));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(46), 1f);
+                lp.setMargins(dp(2),dp(4),dp(2),dp(4));
+                row.addView(item,lp);
+            }
         }
-        refresh.run();
-        box.addView(strip, -1, -2);
-        EditText tag = new EditText(ctx);
-        tag.setSingleLine(true);
-        tag.setFilters(new InputFilter[]{new InputFilter.LengthFilter(12)});
-        tag.setHint(getString(R.string.PrimmBadgeHint));
-        tag.setTextSize(16);
-        tag.setTextColor(ink);
-        tag.setHintTextColor(Theme.getColor(Theme.key_dialogTextGray));
-        tag.setText(prefs.getString(k + ".tag", ""));
-        box.addView(tag, -1, dp(56));
-        CheckBox star = new CheckBox(ctx);
-        star.setText(getString(R.string.PrimmBadgeFav));
-        star.setTextColor(ink);
-        star.setChecked(prefs.getBoolean(k + ".star", false));
-        box.addView(star, -1, dp(48));
-        TextView hint = new TextView(ctx);
-        hint.setTextSize(13);
-        hint.setTextColor(Theme.getColor(Theme.key_dialogTextGray));
-        hint.setText(getString(R.string.PrimmBadgeLocal));
-        box.addView(hint, -1, -2);
+        TextView counter = line(box, 13, gray);
+        TextView about = line(box, 16, ink);
+        TextView hint = line(box, 13, gray);
+        hint.setText(getString(R.string.PrimmNotice));
         AlertDialog.Builder b = new AlertDialog.Builder(ctx);
         b.setTitle(getString(R.string.PrimmLabels));
         b.setView(box);
-        b.setPositiveButton(getString(R.string.PrimmBadgeSave), (d, i) -> {
-            prefs.edit().putInt(k + ".ink", choice[0]).putBoolean(k + ".star", star.isChecked())
-                    .putString(k + ".tag", NamePalette.clean(tag.getText().toString())).apply();
-            changed();
-        });
         b.setNegativeButton(getString(R.string.Cancel), null);
-        b.setNeutralButton(getString(R.string.PrimmBadgeReset), (d, i) -> {
-            prefs.edit().remove(k + ".ink").remove(k + ".star").remove(k + ".tag").apply();
-            changed();
+        b.setPositiveButton(getString(R.string.PrimmStage), (d, i) -> {
+            String draft = NamePalette.withStyle(bio,pick[0],pick[1]);
+            if (draft.codePointCount(0,draft.length()) <= limit) stage.run(draft);
         });
-        owner.showDialog(b.create());
+        AlertDialog dialog = b.create();
+        Runnable refresh = () -> {
+            int accent = pick[0] == 0 ? ink : NamePalette.color(0,pick[0],dark);
+            preview.setText(decorate(name, pick[0]*10 + pick[1]));
+            for (int r=0; r<2; r++) for (int i=0; i<buttons[r].length; i++) {
+                boolean selected = pick[r] == i;
+                TextView item = buttons[r][i];
+                item.setSelected(selected);
+                GradientDrawable bg = new GradientDrawable();
+                bg.setCornerRadius(dp(selected ? 22 : 13));
+                if (r == 0 && i > 0) {
+                    bg.setColor(NamePalette.color(0,i,dark));
+                    item.setTextColor(dark ? 0xff15141a : 0xffffffff);
+                    item.setText(selected ? "✓" : "");
+                } else {
+                    bg.setColor(ColorUtils.setAlphaComponent(accent,selected ? 38 : 14));
+                    if (selected) bg.setStroke(dp(2),accent);
+                    item.setTextColor(r == 0 ? ink : accent);
+                    item.setText(r == 0 ? "A" : i == 0 ? "×" : ICONS[i]);
+                }
+                item.setBackground(bg);
+            }
+            String draft = NamePalette.withStyle(bio,pick[0],pick[1]);
+            int used = draft.codePointCount(0,draft.length());
+            about.setText(draft);
+            counter.setText(getString(used > limit ? R.string.PrimmTooLong : R.string.PrimmPreview) + "  " + used + "/" + limit);
+            counter.setTextColor(used > limit ? NamePalette.color(0,5,dark) : gray);
+            android.view.View apply = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE);
+            if (apply != null) {
+                apply.setEnabled(used <= limit);
+                apply.setAlpha(used <= limit ? 1f : .4f);
+            }
+        };
+        for (int r=0; r<2; r++) for (int i=0; i<buttons[r].length; i++) {
+            final int row = r, index = i;
+            buttons[r][i].setOnClickListener(v -> { pick[row] = index; refresh.run(); });
+        }
+        owner.showDialog(dialog);
+        refresh.run();
     }
 }

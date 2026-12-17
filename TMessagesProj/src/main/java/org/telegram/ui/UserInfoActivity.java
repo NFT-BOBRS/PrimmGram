@@ -104,7 +104,7 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
         getNotificationCenter().removeObserver(this, NotificationCenter.updateInterfaces);
         getNotificationCenter().removeObserver(this, NotificationCenter.updatedChatbot);
         super.onFragmentDestroy();
-        if (!wasSaved) {
+        if (!wasSaved && !primmStyleStaged) {
             processDone(false);
         }
     }
@@ -351,6 +351,7 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
         items.add(UItem.asShadow(-1, null));
         bioRow = items.size();
         items.add(UItem.asCustom(bioEdit));
+        items.add(UItem.asButton(STYLE_PICKER, getString(R.string.PrimmLabels), "›"));
         items.add(UItem.asShadow(bioInfo));
 
         final TLRPC.User user = getUserConfig().getCurrentUser();
@@ -470,6 +471,24 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == STYLE_PICKER) {
+            if (!valueSet || doneButton.isLoading()) return;
+            AndroidUtilities.hideKeyboard(bioEdit);
+            String original = bioEdit.getText().toString();
+            com.primmgram.ui.ChatLabels.edit(this, (firstNameEdit.getText().toString() + " " + lastNameEdit.getText()).trim(),
+                    original, getMessagesController().getAboutLimit(), draft -> {
+                if (draft.equals(original)) return;
+                bioEdit.setText(draft);
+                if (!draft.contentEquals(bioEdit.getText())) {
+                    bioEdit.setText(original);
+                    BulletinFactory.of(this).createErrorBulletin(getString(R.string.PrimmTooLong)).show();
+                    return;
+                }
+                primmStyleStaged = true;
+                checkDone(true);
+            });
+            return;
+        }
         if (item.id == BUTTON_ADD_ACCOUNT) {
             int freeAccounts = 0;
             Integer availableAccount = null;
@@ -611,6 +630,8 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
     private AdminedChannelsFetcher channels = new AdminedChannelsFetcher(currentAccount, true);
 
     private boolean valueSet;
+    private boolean primmStyleStaged;
+    private static final int STYLE_PICKER = 704;
     private void setValue() {
         if (valueSet) return;
 
@@ -706,8 +727,11 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
             req1.last_name = user.last_name = lastNameEdit.getText().toString();
 
             req1.flags |= 4;
-            req1.about = userFull.about = bioEdit.getText().toString();
-            userFull.flags = TextUtils.isEmpty(userFull.about) ? (userFull.flags & ~2) : (userFull.flags | 2);
+            req1.about = bioEdit.getText().toString();
+            if (!primmStyleStaged) {
+                userFull.about = req1.about;
+                userFull.flags = TextUtils.isEmpty(userFull.about) ? (userFull.flags & ~2) : (userFull.flags | 2);
+            }
 
             requests.add(req1);
         }
@@ -784,6 +808,12 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
                     doneButton.setLoading(false, true);
                     BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.UnknownError)).show();
                 } else {
+                    if (req instanceof TL_account.updateProfile) {
+                        userFull.about = ((TL_account.updateProfile) req).about;
+                        userFull.flags = TextUtils.isEmpty(userFull.about) ? (userFull.flags & ~2) : (userFull.flags | 2);
+                        getMessagesStorage().updateUserInfo(userFull, false);
+                        getNotificationCenter().postNotificationName(NotificationCenter.userInfoDidLoad, user.id, userFull);
+                    }
                     wasSaved = true;
                     requestsReceived[0]++;
                     if (requestsReceived[0] == requests.size()) {

@@ -12453,6 +12453,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 avatarImage.setAnimateFromImageReceiver(fromAvatarImage.getImageReceiver());
             }
             {
+                newString = com.primmgram.ui.ChatLabels.decorate(newString, userInfo != null && userInfo.id == user.id
+                        ? com.primmgram.design.NamePalette.style(userInfo.about)
+                        : com.primmgram.ui.ChatLabels.style(currentAccount, user.id));
                 nameTextView.setText(newString);
                 if (simpleActionBar != null) {
                     simpleActionBar.setTitle(newString);
