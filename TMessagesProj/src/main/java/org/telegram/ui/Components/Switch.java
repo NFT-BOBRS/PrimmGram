@@ -392,11 +392,15 @@ public class Switch extends View implements Theme.Colorable {
             return;
         }
 
-        int width = AndroidUtilities.dp(31);
+        // Permission switches need Telegram's animated locks, checks and override masks.
+        // Give them the same track as plain switches, with a thumb large enough for a glyph.
+        final boolean materialIcons = DesignEngine.isMaterial();
+        int width = AndroidUtilities.dp(materialIcons ? 34 : 31);
         int thumb = AndroidUtilities.dp(20);
         int x = (getMeasuredWidth() - width) / 2;
-        float y = (getMeasuredHeight() - AndroidUtilities.dpf2(14)) / 2;
-        int tx = x + AndroidUtilities.dp(7) + (int) (AndroidUtilities.dp(17) * progress);
+        float y = (getMeasuredHeight() - AndroidUtilities.dpf2(materialIcons ? 20 : 14)) / 2;
+        int tx = x + AndroidUtilities.dp(materialIcons ? 10 : 7)
+                + (int) (AndroidUtilities.dp(materialIcons ? 14 : 17) * progress);
         int ty = getMeasuredHeight() / 2;
 
 
@@ -460,9 +464,14 @@ public class Switch extends View implements Theme.Colorable {
             paint.setColor(color);
             paint2.setColor(color);
 
-            rectF.set(x, y, x + width, y + AndroidUtilities.dpf2(14));
-            canvasToDraw.drawRoundRect(rectF, AndroidUtilities.dpf2(7), AndroidUtilities.dpf2(7), paint);
-            canvasToDraw.drawCircle(tx, ty, AndroidUtilities.dpf2(10), paint);
+            if (materialIcons) {
+                drawMaterialTrack(canvasToDraw, x, y, width, AndroidUtilities.dpf2(20),
+                        Math.max(0f, Math.min(1f, colorProgress)), color1, color2);
+            } else {
+                rectF.set(x, y, x + width, y + AndroidUtilities.dpf2(14));
+                canvasToDraw.drawRoundRect(rectF, AndroidUtilities.dpf2(7), AndroidUtilities.dpf2(7), paint);
+                canvasToDraw.drawCircle(tx, ty, AndroidUtilities.dpf2(10), paint);
+            }
 
             if (a == 0 && rippleDrawable != null) {
                 rippleDrawable.setBounds(tx - AndroidUtilities.dp(18), ty - AndroidUtilities.dp(18), tx + AndroidUtilities.dp(18), ty + AndroidUtilities.dp(18));
@@ -580,8 +589,12 @@ public class Switch extends View implements Theme.Colorable {
         final float p = Math.max(0, Math.min(1, progress));
         final int off = processColor(Theme.getColor(trackColorKey, resourcesProvider));
         final int on = processColor(Theme.getColor(trackCheckedColorKey, resourcesProvider));
+        drawMaterialTrack(canvas, x, y, w, h, p, off, on);
+        drawMaterialThumb(canvas, x, y, w, h, p, off);
+    }
+
+    private void drawMaterialTrack(Canvas canvas, float x, float y, float w, float h, float p, int off, int on) {
         final int background = Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider);
-        final int thumbOn = processColor(Theme.getColor(thumbCheckedColorKey, resourcesProvider));
 
         // track: surface-container-highest-like fill with an outline when off, the checked colour when on
         final int offFill = ColorUtils.blendARGB(background, off, 0.16f);
@@ -598,6 +611,10 @@ public class Switch extends View implements Theme.Colorable {
             canvas.drawRoundRect(rectF, h / 2f - sw / 2f, h / 2f - sw / 2f, materialStroke);
         }
 
+    }
+
+    private void drawMaterialThumb(Canvas canvas, float x, float y, float w, float h, float p, int off) {
+        final int thumbOn = processColor(Theme.getColor(thumbCheckedColorKey, resourcesProvider));
         // thumb: 5dp radius off, 7.5dp on (Material's 16 and 24dp at this scale)
         final float radius = AndroidUtilities.dpf2(5f + 2.5f * p);
         final float cx = x + h / 2f + (w - h) * p;

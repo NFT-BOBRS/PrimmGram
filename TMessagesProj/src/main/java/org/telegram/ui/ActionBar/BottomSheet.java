@@ -1549,6 +1549,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             window = getWindow();
             window.setWindowAnimations(R.style.DialogNoAnimation);
             setContentView(container, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            com.primmgram.ui.WindowSnow.install(window.getDecorView());
         }
 
         if (useLightStatusBar && Build.VERSION.SDK_INT >= 23) {
@@ -2018,6 +2019,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             if (pauseAllHeavyOperations) {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.stopAllHeavyOperations, 512);
             }
+            com.primmgram.ui.MotionPolicy.during(container, currentSheetAnimation);
             currentSheetAnimation.start();
         }
     }
@@ -2136,7 +2138,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             }
         });
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.stopAllHeavyOperations, 512);
-        currentSheetAnimation.start();
+        com.primmgram.ui.MotionPolicy.during(container, currentSheetAnimation);
+            currentSheetAnimation.start();
 
         if (cellType == Builder.CELL_TYPE_CALL && selectedPos != null) {
             int color1 = getItemViews().get(selectedPos).getTextView().getCurrentTextColor();
@@ -2296,7 +2299,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                     }
                 });
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.stopAllHeavyOperations, 512);
-                currentSheetAnimation.start();
+                com.primmgram.ui.MotionPolicy.during(container, currentSheetAnimation);
+            currentSheetAnimation.start();
             }
         }
 

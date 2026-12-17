@@ -33,7 +33,7 @@ import java.util.ArrayList;
  */
 public class DesignSettingsActivity extends UniversalFragment implements NotificationCenter.NotificationCenterDelegate {
 
-    private static final int ID_MATERIAL = 30, ID_GLASS = 31;
+    private static final int ID_MATERIAL = 30, ID_GLASS = 31, ID_CLASSIC = 32, ID_GLASS_LEVEL = 33;
     private static final int ID_LIGHT = 1, ID_DARK = 2, ID_SYSTEM = 3, ID_SCHEDULED = 4;
     private static final int ID_DYNAMIC = 10, ID_PRIMMGRAM = 11, ID_CUSTOM = 12, ID_THEME = 13, ID_SWATCHES = 14;
     private static final int ID_CHAT_THEMES = 20;
@@ -74,8 +74,15 @@ public class DesignSettingsActivity extends UniversalFragment implements Notific
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader(getString(R.string.PrimmDesignSystem)));
-        items.add(UItem.asRadio(ID_MATERIAL, getString(R.string.PrimmMaterial)).setChecked(DesignEngine.isMaterial()));
+        items.add(UItem.asRadio(ID_MATERIAL, getString(R.string.PrimmMaterial)).setChecked(DesignEngine.system() == DesignSystem.MATERIAL3_EXPRESSIVE));
         items.add(UItem.asRadio(ID_GLASS, getString(R.string.PrimmGlass)).setChecked(DesignEngine.isGlass()));
+        items.add(UItem.asRadio(ID_CLASSIC, getString(R.string.PrimmClassic)).setChecked(DesignEngine.system() == DesignSystem.CLASSIC));
+        if (DesignEngine.isGlass()) {
+            items.add(UItem.asHeader(getString(R.string.PrimmGlassTransparency)));
+            items.add(UItem.asSlideView(new String[]{getString(R.string.PrimmGlassLow),
+                    getString(R.string.PrimmGlassMedium), getString(R.string.PrimmGlassHigh)},
+                    DesignEngine.glassLevel(), DesignEngine::setGlassLevel).setId(ID_GLASS_LEVEL));
+        }
         items.add(UItem.asShadow(DesignEngine.isGlass() ? getString(R.string.PrimmGlassInfo) : null));
 
         final int mode = ThemeMode.current();
@@ -91,17 +98,15 @@ public class DesignSettingsActivity extends UniversalFragment implements Notific
         }
         items.add(UItem.asShadow(null));
 
-        if (DesignEngine.isMaterial()) {
-            addMaterialColors(items);
+        if (DesignEngine.isMaterial()) addMaterialColors(items);
+        if (!DesignEngine.isGlass()) {
             items.add(UItem.asButton(ID_CHAT_THEMES, R.drawable.msg_palette, getString(R.string.PrimmChatThemes)));
         } else {
             // Let the user try the press and drag effect without leaving Appearance.
-            if (glassChatThemes == null) {
+            if (glassChatThemes == null || glassChatThemes.getContext() != getContext()) {
                 glassChatThemes = new FrameLayout(getContext());
                 ButtonWithCounterView button = new ButtonWithCounterView(getContext(), null);
                 button.setText(getString(R.string.PrimmChatThemes));
-                button.setColor(0xff2264cf);
-                button.setTextColor(0xffffffff);
                 button.setOnClickListener(v -> presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC)));
                 glassChatThemes.addView(button, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 52, Gravity.CENTER, 20, 0, 20, 0));
             }
@@ -130,6 +135,9 @@ public class DesignSettingsActivity extends UniversalFragment implements Notific
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case ID_CLASSIC:
+                DesignEngine.setDesignSystem(DesignSystem.CLASSIC);
+                break;
             case ID_MATERIAL:
                 DesignEngine.setDesignSystem(DesignSystem.MATERIAL3_EXPRESSIVE);
                 break;

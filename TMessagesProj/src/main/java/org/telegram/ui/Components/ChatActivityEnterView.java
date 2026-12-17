@@ -5764,9 +5764,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProvider provider = c != null && c.blurredBackgroundDrawable != null ? c.blurredBackgroundDrawable.getColorProvider() : null;
             if (provider != null) {
                 newVoiceTrashIsland = newVoiceGlassFactory.create(panel, provider);
-                newVoiceTrashIsland.setRadius(dp(22));
+                newVoiceTrashIsland.asMaterialSurface().setRadius(dp(DesignEngine.corner(14, 22)));
                 newVoiceCenterIsland = newVoiceGlassFactory.create(panel, provider);
-                newVoiceCenterIsland.setRadius(dp(22));
+                newVoiceCenterIsland.asMaterialSurface().setRadius(dp(DesignEngine.corner(14, 22)));
             }
         }
         for (int k = 0; k < 2; k++) {
@@ -5787,7 +5787,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 d.draw(canvas);
             } else {
                 newVoiceIslandFallbackPaint.setColor(Theme.multAlpha(getThemedColor(Theme.key_chat_messagePanelBackground), tt));
-                canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(22), dp(22), newVoiceIslandFallbackPaint);
+                canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(DesignEngine.corner(14, 22)), dp(DesignEngine.corner(14, 22)), newVoiceIslandFallbackPaint);
             }
             canvas.restore();
         }
@@ -19835,7 +19835,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      * PrimmGram's FABs; Telegram draws circles (the given radius).
      */
     static float materialActionRadius(float telegramRadius) {
-        return DesignEngine.isMaterial() ? dpf2(DesignEngine.shapes().scaled(14)) : telegramRadius;
+        return DesignEngine.isMaterial() ? dpf2(DesignEngine.shapes().scaled(18)) : telegramRadius;
     }
 
     public static class SendButton extends View implements ItemOptions.ScrimView {
@@ -20414,7 +20414,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
         public void setBlurredBackgroundDrawable(BlurredBackgroundDrawable blurredBackgroundDrawable) {
             this.blurredBackgroundDrawable = blurredBackgroundDrawable;
-            this.blurredBackgroundDrawable.setRadius(dp(22));
+            this.blurredBackgroundDrawable.asMaterialSurface().setRadius(dp(DesignEngine.corner(14, 22)));
             this.blurredBackgroundDrawable.setPadding(dp(4));
         }
 

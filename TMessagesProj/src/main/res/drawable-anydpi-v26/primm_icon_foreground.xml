@@ -1,44 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PrimmGram launcher icon: a chat bubble holding a spectrum prism (original artwork, GPL v2 or later). -->
+<!-- PrimmGram adaptive launcher artwork, GPL v2 or later. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M38.61,72.7L29,79L30.51,61.55A25,25 0,1 1,38.61 72.7Z" />
-    <path
-        android:pathData="M54,40L66.5,62L41.5,62Z"
-        android:strokeWidth="4"
-        android:strokeLineJoin="round">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="41"
-                android:startY="40"
-                android:endX="67"
-                android:endY="63">
-                <item android:offset="0" android:color="#FF22D3EE" />
-                <item android:offset="0.5" android:color="#FF8B5CF6" />
-                <item android:offset="1" android:color="#FFEC4899" />
-            </gradient>
-        </aapt:attr>
-        <aapt:attr name="android:strokeColor">
-            <gradient
-                android:type="linear"
-                android:startX="41"
-                android:startY="40"
-                android:endX="67"
-                android:endY="63">
-                <item android:offset="0" android:color="#FF22D3EE" />
-                <item android:offset="0.5" android:color="#FF8B5CF6" />
-                <item android:offset="1" android:color="#FFEC4899" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path
-        android:fillColor="#52FFFFFF"
-        android:pathData="M54,40L54,62L41.5,62Z" />
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF5141AF"
+        android:pathData="M28,51 C28,36 38,28 54,28 C70,28 80,36 80,51 C80,65 70,74 55,74 L49,74 L37,80 Q33,82 33,77 L34,67 Q28,61 28,51 Z" />
+    <path android:fillColor="#FFF5F0FF"
+        android:pathData="M50.6,39 Q54,33 57.4,39 L69.2,59 Q72.3,64.5 66,64.5 L42,64.5 Q35.7,64.5 38.8,59 Z" />
+    <path android:fillColor="#FFB9ACFF"
+        android:pathData="M54,48 L66,64.5 H42 Z" />
+    <path android:fillColor="#FF65E6CE"
+        android:pathData="M54,48 L57.4,39 L69.2,59 Q72.3,64.5 66,64.5 Z" />
 </vector>

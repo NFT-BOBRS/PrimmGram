@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primm_mint_bg">#BEF6E0</color>
+    <color name="primm_sun_bg">#FFDECB</color>
+    <color name="primm_luna_bg">#262344</color>
+    <color name="primm_flash_bg">#FFEDAB</color>
+</resources>

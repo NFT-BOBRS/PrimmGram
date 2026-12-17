@@ -65,6 +65,13 @@ public final class DesignSettings {
         return DesignSystem.fromId(p == null ? null : p.getString("system", DesignSystem.MATERIAL3_EXPRESSIVE.id));
     }
 
+    static void setDesignSystem(DesignSystem system) {
+        final SharedPreferences p = prefs();
+        if (p != null) {
+            p.edit().putString("system", system.id).apply();
+        }
+    }
+
     public static ColorSource colorSource() {
         final SharedPreferences p = prefs();
         ColorSource source = p == null ? null : ColorSource.fromId(p.getString("color_source", ""));
@@ -94,11 +101,14 @@ public final class DesignSettings {
         return p == null ? 1f : p.getFloat("motion_speed", 1f);
     }
 
-    static void setDesignSystem(DesignSystem system) {
-        final SharedPreferences p = prefs();
-        if (p != null) {
-            p.edit().putString("system", system.id).apply();
-        }
+    static int glassLevel() {
+        SharedPreferences p = prefs();
+        return p == null ? 1 : Math.max(0, Math.min(2, p.getInt("glass_level", 1)));
+    }
+
+    static void setGlassLevel(int level) {
+        SharedPreferences p = prefs();
+        if (p != null) p.edit().putInt("glass_level", level).apply();
     }
 
     static void setColorSource(ColorSource source, int customSeed) {

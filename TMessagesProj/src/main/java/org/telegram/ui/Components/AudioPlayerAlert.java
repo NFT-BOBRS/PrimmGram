@@ -968,7 +968,19 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         bottomView.addView(prevButton, LayoutHelper.createFrame(48, 48, Gravity.LEFT | Gravity.TOP));
         prevButton.setContentDescription(LocaleController.getString(R.string.AccDescrPrevious));
 
-        buttons[2] = playButton = new ImageView(context);
+        buttons[2] = playButton = new ImageView(context) {
+            private final Paint container = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+            @Override protected void onDraw(Canvas canvas) {
+                if (com.primmgram.design.DesignEngine.isMaterial()) {
+                    int accent = AudioPlayerAlert.this.getThemedColor(Theme.key_player_button);
+                    container.setColor(ColorUtils.setAlphaComponent(accent, isPressed() ? 58 : 32));
+                    float r = dp(com.primmgram.design.DesignEngine.corner(isPressed() ? 10 : 16, 0));
+                    canvas.drawRoundRect(0, 0, getWidth(), getHeight(), r, r, container);
+                }
+                super.onDraw(canvas);
+            }
+        };
         playButton.setScaleType(ImageView.ScaleType.CENTER);
         playButton.setImageDrawable(playPauseDrawable = new PlayPauseDrawable(28));
         playPauseDrawable.setPause(!MediaController.getInstance().isMessagePaused(), false);
@@ -1475,7 +1487,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
 
         bigAlbumConver = new BackupImageView(context);
         bigAlbumConver.setAspectFit(true);
-        bigAlbumConver.setRoundRadius(dp(8));
+        bigAlbumConver.setRoundRadius(dp(com.primmgram.design.DesignEngine.corner(28, 8)));
         bigAlbumConver.setScaleX(0.9f);
         bigAlbumConver.setScaleY(0.9f);
         blurredView.addView(bigAlbumConver, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.LEFT | Gravity.TOP, 30, 30, 30, 30));
@@ -3218,7 +3230,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                         onImageUpdated(imageReceiver);
                     }
                 });
-                imageViews[i].setRoundRadius(dp(4));
+                imageViews[i].setRoundRadius(dp(com.primmgram.design.DesignEngine.corner(12, 4)));
                 if (i == 1) {
                     imageViews[i].setVisibility(GONE);
                 }

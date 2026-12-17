@@ -110,7 +110,8 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
         textView.setGravity(Gravity.LEFT);
         textView.setEllipsize(TextUtils.TruncateAt.END);
         textView.setTextColor(textColor);
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, com.primmgram.design.DesignEngine.isMaterial() ? 15 : 16);
+        if (com.primmgram.design.DesignEngine.isMaterial()) textView.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
         addView(textView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL));
 
         checkViewLeft = LocaleController.isRTL;
@@ -483,7 +484,9 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
     }
 
     public void updateBackground() {
-        setBackground(appliedSelectorBackground = Theme.createRadSelectorDrawable(selectorColor, top ? selectorRad : 0, bottom ? selectorRad : 0));
+        int inner = com.primmgram.design.DesignEngine.isMaterial() ? 6 : 0;
+        setBackground(appliedSelectorBackground = Theme.createRadSelectorDrawable(selectorColor,
+                top ? selectorRad : inner, bottom ? selectorRad : inner));
     }
 
     private int getThemedColor(int key) {

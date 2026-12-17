@@ -723,6 +723,19 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
         return saveCount;
     }
 
+    // Use the existing cached corner mask, including its antialiasing. Each side
+    // contributes half the space. Content, selectors and touch bounds stay intact.
+    private void drawInnerEdge(Canvas canvas, float left, float right, float y, boolean top) {
+        float gap = AndroidUtilities.dpf2(1f);
+        float small = Math.min(radius, AndroidUtilities.dpf2(com.primmgram.design.DesignEngine.corner(4, 4)));
+        canvas.drawRect(left, top ? y : y - gap, right, top ? y + gap : y, backgroundPaint);
+        if (top) {
+            drawTopCorners(canvas, left, right, y + gap, small / bitmapSize);
+        } else {
+            drawBottomCorners(canvas, left, right, y - gap, small / bitmapSize);
+        }
+    }
+
     private void drawStableCorners(Canvas canvas) {
         for (int i = 0; i < parent.getChildCount(); i++) {
             final View child = parent.getChildAt(i);
@@ -733,8 +746,14 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
                     !isSectionItem(child) || parent.isInsideForcedSection(position)) continue;
             final float left = child.getX();
             final float right = left + child.getWidth();
-            if (!isSectionPosition(position - 1) && !RecyclerListView.hasSectionContentAboveTop(child)) drawTopCorners(canvas, left, right, RecyclerListView.top(child), 1.0f);
+            boolean segment = com.primmgram.design.DesignEngine.isMaterial() && child.getHeight() >= AndroidUtilities.dp(40)
+                    && child.getTranslationX() == 0 && child.getTag(org.telegram.messenger.R.id.dragging) == null;
+            if (!RecyclerListView.hasSectionContentAboveTop(child)) {
+                if (!isSectionPosition(position - 1)) drawTopCorners(canvas, left, right, RecyclerListView.top(child), 1.0f);
+                else if (segment) drawInnerEdge(canvas, left, right, RecyclerListView.top(child), true);
+            }
             if (!isSectionPosition(position + 1)) drawBottomCorners(canvas, left, right, RecyclerListView.bottom(child), 1.0f);
+            else if (segment) drawInnerEdge(canvas, left, right, RecyclerListView.bottom(child), false);
         }
     }
 

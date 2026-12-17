@@ -244,7 +244,7 @@ public class CustomEmojiReactionsWindow {
 
                 @Override
                 public void getOutline(View view, Outline outline) {
-                    float radius = AndroidUtilities.lerp(fromRadius, dp(8), enterTransitionProgress);
+                    float radius = AndroidUtilities.lerp(fromRadius, dp(com.primmgram.design.DesignEngine.corner(20, 8)), enterTransitionProgress);
                     rectTmp.set(0, 0, view.getMeasuredWidth(), view.getMeasuredHeight());
                     AndroidUtilities.lerp(fromRect, rectTmp, enterTransitionProgress, rectF);
                     rectF.round(rect);
@@ -322,7 +322,7 @@ public class CustomEmojiReactionsWindow {
         this.selectAnimatedEmojiDialog.searchBox.setUseCustomBackground();
         this.blurredBackgroundDrawable = backgroundFactory.create(containerView, true)
             .setColorProvider(backgroundColorProvider)
-            .setRadius(dp(12))
+            .asMaterialSurface().setRadius(dp(com.primmgram.design.DesignEngine.corner(20, 12)))
             .setPadding(dp(8));
     }
 
@@ -877,7 +877,7 @@ public class CustomEmojiReactionsWindow {
                 fromRect.offset(fromRectTranslateX, fromRectTranslateY);
             }
             AndroidUtilities.lerp(fromRect, AndroidUtilities.rectTmp, enterTransitionProgress, drawingRect);
-            float radius = AndroidUtilities.lerp(fromRadius, dp(type == TYPE_MESSAGE_EFFECTS ? 20 : 8), enterTransitionProgress);
+            float radius = AndroidUtilities.lerp(fromRadius, dp(com.primmgram.design.DesignEngine.corner(20, type == TYPE_MESSAGE_EFFECTS ? 20 : 8)), enterTransitionProgress);
 
             transitionReactions.clear();
             if (type == TYPE_STORY || (reactionsContainerLayout.getDelegate() != null && reactionsContainerLayout.getDelegate().drawBackground())) {
@@ -1044,7 +1044,7 @@ public class CustomEmojiReactionsWindow {
                                 float toSize = toImageView.getMeasuredWidth() - dp(2);
                                 float finalSize = AndroidUtilities.lerp(fromSize, toSize / scale, enterTransitionProgress);
                                 AndroidUtilities.rectTmp.set(cx - finalSize / 2f, cy - finalSize / 2f, cx + finalSize / 2f, cy + finalSize / 2f);
-                                float rectRadius = AndroidUtilities.lerp(fromSize / 2f, dp(4), enterTransitionProgress);
+                                float rectRadius = AndroidUtilities.lerp(fromSize / 2f, dp(com.primmgram.design.DesignEngine.corner(12, 4)), enterTransitionProgress);
                                 canvas.drawRoundRect(AndroidUtilities.rectTmp, rectRadius, rectRadius, selectAnimatedEmojiDialog.selectorPaint);
                             }
                             holderView.drawSelected = false;

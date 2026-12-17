@@ -92,6 +92,16 @@ public class ExpressiveButton extends TextView {
         fillPaint.setColor(container);
         strokePaint.setColor(DesignEngine.color(ColorRole.OUTLINE_VARIANT));
         labelColor = label;
+        if (DesignEngine.isGlass()) {
+            int tint = isEnabled() ? container : ColorUtils.setAlphaComponent(label, 31);
+            if (getBackground() instanceof GlassButtonDrawable) {
+                ((GlassButtonDrawable) getBackground()).setFillColor(tint);
+            } else {
+                setBackground(new GlassButtonDrawable(tint, 0));
+            }
+        } else if (getBackground() instanceof GlassButtonDrawable) {
+            setBackground(null);
+        }
         setTextColor(isEnabled() ? label : ColorUtils.setAlphaComponent(DesignEngine.color(ColorRole.ON_SURFACE), 97));
         invalidate();
     }
@@ -119,7 +129,7 @@ public class ExpressiveButton extends TextView {
     @Override
     protected void drawableStateChanged() {
         super.drawableStateChanged();
-        if (press != null) {
+        if (press != null && !DesignEngine.isGlass()) {
             press.setTarget(isPressed() ? 1f : 0f, SystemClock.elapsedRealtime(), animationsEnabled());
             invalidate();
         }
@@ -127,6 +137,10 @@ public class ExpressiveButton extends TextView {
 
     @Override
     public void draw(@NonNull Canvas canvas) {
+        if (getBackground() instanceof GlassButtonDrawable) {
+            super.draw(canvas);
+            return;
+        }
         final float p = press.update(SystemClock.elapsedRealtime());
         final float h = getHeight();
         final float round = h / 2f;

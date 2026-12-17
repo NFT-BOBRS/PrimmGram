@@ -5,11 +5,12 @@ from it through Telegram's own theme, so every screen follows without per-screen
 
 ## Design systems
 
-Settings → Appearance → Interface style switches between Material 3 Expressive (default)
-and Liquid Glass. Matte stays unavailable. The choice is shared across accounts on this device.
-Switching back to Material restores the saved colour source and seed.
+Settings → Mod settings → Interface style offers Material 3 Expressive (default), Liquid Glass
+and Classic. The first two share PrimmGram's Material layout, Prism branding, icon set and
+colour preferences. Classic keeps the original layout. All three retain mod settings.
+Snow, streaks, launcher icons, chat fonts and profile badges are independent of the style.
 
-Liquid Glass uses Telegram theme colours. Live blur surfaces use a lighter tint and a bright
+Liquid Glass has three transparency levels for buttons and live surfaces. Live blur surfaces use a lighter tint and a bright
 rim. Refraction uses the existing Android 13+ renderer where enabled by the device and power
 settings. Shared button selectors use a translucent capsule, directional highlights and a
 spring that follows the touch hotspot. These buttons work without capturing the screen.

@@ -27,6 +27,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RawRes;
 
 import org.telegram.messenger.LocaleController;
+import com.primmgram.design.MaterialLayout;
 import org.telegram.messenger.utils.ViewOutlineProviderImpl;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
@@ -93,7 +94,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
                         outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), materialRadius());
                     }
                 });
-                setTranslationZ(dpf2(3f));
+                setTranslationZ(dpf2(5f));
             } else {
                 setOutlineProvider(ViewOutlineProviderImpl.BOUNDS_OVAL);
                 setTranslationZ(dpf2(0.5f));
@@ -121,14 +122,66 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
             iBlur3Background = new BlurredBackgroundDrawable(iBlur3SourceColor);
             iBlur3Background.setColorProvider(iBlur3ColorProviderTabs);
             iBlur3Background.setStrokeWidth(dpf2(0.4f), dpf2(0.4f));
-            iBlur3Background.setRadius(dp(18));
+            iBlur3Background.asMaterialSurface().setRadius(dp(DesignEngine.corner(14, 18)));
             iBlur3Background.setPadding(dp(5.66f));
         }
 
         updateColors();
     }
 
+    // Only the two primary list actions opt in. The actual measured width follows the
+    // label so a collapsed button never leaves an invisible tap target over the list.
+    private android.widget.TextView actionLabel;
+    private boolean expanded = true;
+
+    public void setActionLabel(CharSequence text) {
+        if (!DesignEngine.isMaterial() || isSubButton) return;
+        if (actionLabel == null) {
+            actionLabel = new android.widget.TextView(getContext());
+            actionLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+            actionLabel.setTypeface(org.telegram.messenger.AndroidUtilities.bold());
+            actionLabel.setTextColor(themedIconColor);
+            actionLabel.setSingleLine();
+            actionLabel.setHorizontallyScrolling(false);
+            actionLabel.setGravity(Gravity.CENTER_VERTICAL);
+            actionLabel.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            // The button already exposes the localized name to TalkBack.
+            final boolean rtl = LocaleController.isRTL;
+            final int start = rtl ? Gravity.RIGHT : Gravity.LEFT;
+            imageView.setLayoutParams(LayoutHelper.createFrame(56, 56, start | Gravity.CENTER_VERTICAL));
+            addView(actionLabel, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT,
+                    start | Gravity.CENTER_VERTICAL, rtl ? 20 : 56, 0, rtl ? 56 : 20, 0));
+            if (getLayoutParams() != null) getLayoutParams().width = LayoutParams.WRAP_CONTENT;
+        }
+        actionLabel.setText(text);
+        requestLayout();
+    }
+
+    public void setActionExpanded(boolean value) {
+        if (actionLabel == null || expanded == value) return;
+        expanded = value;
+        requestLayout();
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (actionLabel != null) {
+            final int limit = MeasureSpec.getSize(widthMeasureSpec);
+            final int side = dp(56);
+            final int textWidth = (int) Math.ceil(android.text.Layout.getDesiredWidth(
+                    actionLabel.getText(), actionLabel.getPaint()));
+            final int width = side + textWidth + dp(22);
+            // Keep a useful part of the list clear in split-screen and with long translations.
+            final boolean show = expanded && !getProgressVisible()
+                    && MaterialLayout.fitsLabel(limit, side, dp(22), textWidth, actionLabel.getLineHeight(), dp(8));
+            actionLabel.setVisibility(show ? VISIBLE : GONE);
+            widthMeasureSpec = MeasureSpec.makeMeasureSpec(Math.min(limit, show ? width : side), MeasureSpec.EXACTLY);
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
     public void setProgressVisible(boolean visible, boolean animated) {
+        if (actionLabel != null && getProgressVisible() != visible) requestLayout();
         animatorProgressVisible.setValue(visible, animated);
     }
 
@@ -216,14 +269,15 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
             }
         } else {
             final boolean materialColors = DesignEngine.isColorSchemeActive() && resourcesProvider == null;
-            final int iconColor = materialColors ? DesignEngine.color(ColorRole.ON_PRIMARY_CONTAINER) : Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider);
+            final int iconColor = materialColors ? DesignEngine.color(ColorRole.ON_PRIMARY) : Theme.getColor(Theme.key_chats_actionIcon, resourcesProvider);
             if (iconColor != themedIconColor || !themedIconColorSet) {
                 themedIconColor = iconColor;
                 themedIconColorSet = true;
                 imageView.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
             }
+            if (actionLabel != null) actionLabel.setTextColor(iconColor);
             progressView.setProgressColor(iconColor);
-            final int color = materialColors ? DesignEngine.color(ColorRole.PRIMARY_CONTAINER) : Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
+            final int color = materialColors ? DesignEngine.color(ColorRole.PRIMARY) : Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
             // Material: the pressed state layer is the icon colour at 10%
             final int pressedColor = materialColors ? ColorUtils.blendARGB(color, iconColor, 0.10f) : Theme.getColor(Theme.key_featuredStickers_addButtonPressed, resourcesProvider);
             if (recolorBackground) {
@@ -244,9 +298,9 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
         }
     }
 
-    /** Material FAB corner: 16dp (the FAB's medium-large shape), scaled by the corner setting. */
+    /** Material FAB corner: 20dp, scaled by the corner setting. */
     private static int materialRadius() {
-        return dp(DesignEngine.shapes().scaled(16));
+        return dp(DesignEngine.shapes().scaled(20));
     }
 
     /** The icon colour the button uses (for icons drawn by other views on top of it). */

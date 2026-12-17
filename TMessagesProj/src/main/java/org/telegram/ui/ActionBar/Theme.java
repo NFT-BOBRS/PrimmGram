@@ -7563,6 +7563,21 @@ public class Theme {
         dialogs_countTextPaint2.setTextSize(dp(13));
     }
 
+    public static void applyPrimmChatFont() {
+        int font = com.primmgram.PrimmGramSettings.chatFont();
+        Typeface body = com.primmgram.PrimmGramSettings.typeface(font, false);
+        Typeface heading = com.primmgram.PrimmGramSettings.typeface(font, true);
+        if (dialogs_messagePaint != null && dialogs_messagePaint[1] != null) {
+            for (int i = 0; i < 2; ++i) {
+                dialogs_namePaint[i].setTypeface(heading);
+                dialogs_nameEncryptedPaint[i].setTypeface(heading);
+                dialogs_messagePaint[i].setTypeface(body);
+                dialogs_messagePrintingPaint[i].setTypeface(body);
+            }
+        }
+        if (chat_msgTextPaint != null) chat_msgTextPaint.setTypeface(body);
+    }
+
     public static void createDialogsResources(Context context) {
         createCommonResources(context);
         createCommonDialogResources(context);
@@ -7581,6 +7596,7 @@ public class Theme {
                 dialogs_messagePaint[a] = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
                 dialogs_messagePrintingPaint[a] = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
             }
+            applyPrimmChatFont();
             dialogs_searchNamePaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
             dialogs_searchNamePaint.setTypeface(AndroidUtilities.bold());
             dialogs_searchNameEncryptedPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
@@ -7762,6 +7778,7 @@ public class Theme {
         synchronized (sync) {
             if (chat_msgTextPaint == null) {
                 chat_msgTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+                chat_msgTextPaint.setTypeface(com.primmgram.PrimmGramSettings.typeface(com.primmgram.PrimmGramSettings.chatFont(), false));
                 chat_msgGameTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
                 chat_msgTextPaintEmoji = new TextPaint[6];
                 chat_msgTextPaintOneEmoji = new TextPaint(Paint.ANTI_ALIAS_FLAG);

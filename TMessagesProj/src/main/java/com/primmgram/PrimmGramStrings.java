@@ -21,6 +21,12 @@ public final class PrimmGramStrings {
     /** Languages for which PrimmGram ships its own translations. */
     private static final String[] TRANSLATED_LANGUAGES = {"en", "ru"};
 
+    public static String chatsTitle() {
+        return LocaleController.getString(PrimmGramSettings.isBrandTitleEnabled()
+                ? org.telegram.messenger.R.string.PrimmWelcomeTitle
+                : pick(org.telegram.messenger.R.string.PrimmTabChats, org.telegram.messenger.R.string.MainTabsChats));
+    }
+
     private PrimmGramStrings() {
     }
 

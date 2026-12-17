@@ -66,6 +66,7 @@ public class AvatarDrawable extends Drawable {
     private int gradientTop, gradientBottom;
     private int gradientColor1, gradientColor2;
     private LinearGradient gradient;
+    private boolean prismGradient;
 
     private int gradientTop2, gradientBottom2;
     private int gradientColor21, gradientColor22;
@@ -630,8 +631,18 @@ public class AvatarDrawable extends Drawable {
         } else if (hasGradient) {
             int color = ColorUtils.setAlphaComponent(getColor(), alpha);
             int color2 = ColorUtils.setAlphaComponent(getColor2(), alpha);
-            if (gradient == null || gradientBottom != bounds.height() || gradientColor1 != color || gradientColor2 != color2) {
-                gradient = new LinearGradient(0, 0, 0, gradientBottom = bounds.height(), gradientColor1 = color, gradientColor2 = color2, Shader.TileMode.CLAMP);
+            boolean prism = avatarType == AVATAR_TYPE_NORMAL && !drawDeleted && customIconDrawable == null
+                    && idColorsThemed && this.color == idColor && this.color2 == idColor2
+                    && com.primmgram.design.DesignEngine.isMaterial();
+            if (prism) {
+                int shade = com.primmgram.design.NamePalette.color(idColorIndex, 0, false);
+                color = ColorUtils.blendARGB(shade, 0xffffffff, .10f);
+                color2 = ColorUtils.blendARGB(shade, 0xff101128, .32f);
+                namePaint.setColor(ColorUtils.setAlphaComponent(0xffffffff, alpha));
+            }
+            if (gradient == null || gradientBottom != bounds.height() || gradientColor1 != color || gradientColor2 != color2 || prismGradient != prism) {
+                prismGradient = prism;
+                gradient = new LinearGradient(0, 0, prism ? size : 0, gradientBottom = bounds.height(), gradientColor1 = color, gradientColor2 = color2, Shader.TileMode.CLAMP);
             }
             backgroundPaint.setShader(gradient);
             backgroundPaint.setAlpha(alpha);

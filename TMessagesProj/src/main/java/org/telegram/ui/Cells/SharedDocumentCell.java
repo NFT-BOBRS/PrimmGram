@@ -153,7 +153,7 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable, 
                 super.onDraw(canvas);
             }
         };
-        thumbImageView.setRoundRadius(AndroidUtilities.dp(4));
+        thumbImageView.setRoundRadius(AndroidUtilities.dp(com.primmgram.design.DesignEngine.corner(12, 4)));
         if (viewType == VIEW_TYPE_PICKER) {
             addView(thumbImageView, LayoutHelper.createFrame(42, 42, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, LocaleController.isRTL ? 0 : 16, 12, LocaleController.isRTL ? 16 : 0, 0));
         } else {

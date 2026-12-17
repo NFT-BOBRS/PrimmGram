@@ -17,6 +17,7 @@ import android.os.Build;
 import android.os.SystemClock;
 import android.util.StateSet;
 
+import com.primmgram.design.DesignEngine;
 import com.primmgram.design.MotionTokens;
 import com.primmgram.design.SpringValue;
 
@@ -116,7 +117,7 @@ public final class GlassButtonDrawable extends BaseCell.RippleDrawableSafe {
         }
         Paint fill = ((ShapeDrawable) getDrawable(0)).getPaint();
         int alpha = fill.getAlpha();
-        fill.setAlpha(Math.round(alpha * .89f));
+        fill.setAlpha(Math.round(alpha * (.97f - .065f * DesignEngine.glassLevel())));
         super.draw(canvas);
         fill.setAlpha(alpha);
         float radius = Math.min(body.height(), body.width()) / 2;

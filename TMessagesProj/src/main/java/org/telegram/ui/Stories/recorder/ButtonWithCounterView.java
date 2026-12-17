@@ -47,7 +47,7 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
 
     // PrimmGram: with Material 3 Expressive, buttons are fully rounded by default (Material's 48dp button: 24dp corners);
     // a caller's own radius (setRoundRadius) still wins
-    private int radiusDp = com.primmgram.design.DesignEngine.isMaterial() ? Math.round(com.primmgram.design.DesignEngine.shapes().buttonDp(48)) : 24;
+    private int radiusDp = com.primmgram.design.DesignEngine.isMaterial() ? Math.round(com.primmgram.design.DesignEngine.shapes().buttonDp(48)) : 8;
 
     private final Paint paint;
     public final AnimatedTextView.AnimatedTextDrawable text;

@@ -727,7 +727,8 @@ public class MessageDrawable extends Drawable {
         final float topEdge = fullTop ? bounds.top + padding : top - topY - dp(2);
         final float bottomEdge = fullBottom ? bounds.bottom - padding : top - topY + currentBackgroundHeight;
         final float senderTop = fullTop ? (isTopNear ? nearRad : rad) : 0;
-        final float senderBottom = fullBottom ? nearRad : 0;
+        // Tight joins inside a group, softer final corner at the end of a turn.
+        final float senderBottom = fullBottom ? (isBottomNear || botButtonsBottom ? nearRad : Math.min(rad, dp(10))) : 0;
         final float otherTop = fullTop ? rad : 0;
         final float otherBottom = fullBottom ? (botButtonsBottom ? nearRad : rad) : 0;
         final float tl = isOut ? otherTop : senderTop, tr = isOut ? senderTop : otherTop;

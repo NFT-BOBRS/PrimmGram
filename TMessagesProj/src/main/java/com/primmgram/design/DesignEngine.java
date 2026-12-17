@@ -54,8 +54,28 @@ public final class DesignEngine {
         }
     }
 
+    /** Shared Material geometry, branding and palette. Glass replaces only the surface layer. */
     public static boolean isMaterial() {
-        return system() == DesignSystem.MATERIAL3_EXPRESSIVE;
+        return system().usesMaterialLayout();
+    }
+
+    private static volatile int glassLevel = -1;
+
+    public static int glassLevel() {
+        if (glassLevel < 0) glassLevel = DesignSettings.glassLevel();
+        return glassLevel;
+    }
+
+    public static void setGlassLevel(int level) {
+        if (level < 0 || level > 2 || level == glassLevel()) return;
+        DesignSettings.setGlassLevel(level);
+        glassLevel = level;
+        invalidate();
+    }
+
+    /** Radius in dp for controls shared with Telegram, including the user's shape scale. */
+    public static float corner(float materialDp, float originalDp) {
+        return isMaterial() ? shapes().scaled(materialDp) : originalDp;
     }
 
     /** Whether Material colours replace the theme's colours. */

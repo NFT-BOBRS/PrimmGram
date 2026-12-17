@@ -768,10 +768,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     private boolean useAlphaAnimations;
     private View backgroundView;
     private boolean removeActionBarExtraHeight;
-    private Runnable animationRunnable;
+    private android.view.Choreographer.FrameCallback animationRunnable;
 
     private float animationProgress;
-    private long lastFrameTime;
 
     private String titleOverlayText;
     private int titleOverlayTextId;
@@ -1101,10 +1100,6 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
 //            if (currentAnimation != null) {
 //                currentAnimation.cancel();
 //                currentAnimation = null;
-//            }
-//            if (animationRunnable != null) {
-//                AndroidUtilities.cancelRunOnUIThread(animationRunnable);
-//                animationRunnable = null;
 //            }
 //            if (waitingForKeyboardCloseRunnable != null) {
 //                AndroidUtilities.cancelRunOnUIThread(waitingForKeyboardCloseRunnable);
@@ -1830,8 +1825,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             currentAnimation = null;
         }
         if (animationRunnable != null) {
-            AndroidUtilities.cancelRunOnUIThread(animationRunnable);
+            android.view.Choreographer.getInstance().removeFrameCallback(animationRunnable);
             animationRunnable = null;
+            com.primmgram.ui.MotionPolicy.moving(this, false);
         }
         setAlpha(1.0f);
         containerView.setAlpha(1.0f);
@@ -1922,34 +1918,26 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         containerViewBack.setVisibility(View.INVISIBLE);
     }
 
-    private void startLayoutAnimation(final boolean open, final boolean first, final boolean preview) {
-        if (first) {
-            animationProgress = 0.0f;
-            lastFrameTime = System.nanoTime() / 1000000;
-        }
-        AndroidUtilities.runOnUIThread(animationRunnable = new Runnable() {
-            @Override
-            public void run() {
-                if (animationRunnable != this) {
-                    return;
-                }
-                animationRunnable = null;
-                if (first) {
+    private void startLayoutAnimation(final boolean open, final boolean preview) {
+        // Drive transitions from the frame clock. Reusing one callback also prevents
+        // multiple UI-thread updates between two display refreshes.
+        final android.view.Choreographer clock = android.view.Choreographer.getInstance();
+        if (animationRunnable != null) clock.removeFrameCallback(animationRunnable);
+        animationProgress = 0f;
+        boolean material = com.primmgram.design.DesignEngine.isMaterial();
+        final float durationMs = preview && open ? 190f : material ? (open ? 214f : 184f) : 150f;
+        final boolean animate = com.primmgram.ui.MotionPolicy.animationsEnabled();
+        com.primmgram.ui.MotionPolicy.moving(this, animate);
+        animationRunnable = new android.view.Choreographer.FrameCallback() {
+            private long started = -1;
+
+            @Override public void doFrame(long frameTimeNanos) {
+                if (animationRunnable != this) return;
+                if (started < 0) {
+                    started = frameTimeNanos;
                     transitionAnimationStartTime = System.currentTimeMillis();
                 }
-                long newTime = System.nanoTime() / 1000000;
-                long dt = newTime - lastFrameTime;
-                if (dt > 40 && first) {
-                    dt = 0;
-                } else if (dt > 18) {
-                    dt = 18;
-                }
-                lastFrameTime = newTime;
-                float duration = preview && open ? 190.0f : 150.0f;
-                animationProgress += dt / duration;
-                if (animationProgress > 1.0f) {
-                    animationProgress = 1.0f;
-                }
+                animationProgress = animate ? Math.min(1f, (frameTimeNanos - started) / (durationMs * 1_000_000f)) : 1f;
                 if (newFragment != null) {
                     newFragment.onTransitionAnimationProgress(true, animationProgress);
                 }
@@ -2025,13 +2013,17 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         containerViewBack.setTranslationX(dp(48) * interpolated);
                     }
                 }
-                if (animationProgress < 1) {
-                    startLayoutAnimation(open, false, preview);
+                if (animationRunnable != this) return;
+                if (animationProgress < 1f) {
+                    clock.postFrameCallback(this);
                 } else {
+                    animationRunnable = null;
+                    com.primmgram.ui.MotionPolicy.moving(ActionBarLayout.this, false);
                     onAnimationEndCheck(false);
                 }
             }
-        });
+        };
+        clock.postFrameCallback(animationRunnable);
     }
 
     @Override
@@ -2292,6 +2284,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         onAnimationEndCheck(false);
                     }
                 });
+                com.primmgram.ui.MotionPolicy.during(ActionBarLayout.this, currentAnimation);
                 currentAnimation.start();
             } else {
                 transitionAnimationPreviewMode = preview;
@@ -2357,7 +2350,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                                         currentFragment.onTransitionAnimationStart(false, false);
                                     }
                                     fragment.onTransitionAnimationStart(true, false);
-                                    startLayoutAnimation(true, true, preview);
+                                    startLayoutAnimation(true, preview);
                                 } else if (delayedOpenAnimationRunnable != null) {
                                     AndroidUtilities.cancelRunOnUIThread(delayedOpenAnimationRunnable);
                                     if (delayedAnimationResumed) {
@@ -2380,7 +2373,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                                         currentFragment.onTransitionAnimationStart(false, false);
                                     }
                                     fragment.onTransitionAnimationStart(true, false);
-                                    startLayoutAnimation(true, true, preview);
+                                    startLayoutAnimation(true, preview);
                                 }
                             };
                         }
@@ -2394,12 +2387,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                                 }
                                 delayedOpenAnimationRunnable = null;
                                 fragment.onTransitionAnimationStart(true, false);
-                                startLayoutAnimation(true, true, preview);
+                                startLayoutAnimation(true, preview);
                             }
                         };
                         AndroidUtilities.runOnUIThread(delayedOpenAnimationRunnable, 200);
                     } else {
-                        startLayoutAnimation(true, true, preview);
+                        startLayoutAnimation(true, preview);
                     }
                 } else {
                     if (!preview && (containerView.isKeyboardVisible || containerViewBack.isKeyboardVisible) && currentFragment != null) {
@@ -2792,12 +2785,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                                     return;
                                 }
                                 waitingForKeyboardCloseRunnable = null;
-                                startLayoutAnimation(false, true, false);
+                                startLayoutAnimation(false, false);
                             }
                         };
                         AndroidUtilities.runOnUIThread(waitingForKeyboardCloseRunnable, 200);
                     } else {
-                        startLayoutAnimation(false, true, inPreviewMode || transitionAnimationPreviewMode);
+                        startLayoutAnimation(false, inPreviewMode || transitionAnimationPreviewMode);
                     }
                 } else {
                     currentAnimation = animation;
@@ -2849,6 +2842,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         onAnimationEndCheck(false);
                     }
                 });
+                com.primmgram.ui.MotionPolicy.during(ActionBarLayout.this, currentAnimation);
                 currentAnimation.start();
             } else {
                 removeFragmentFromStackInternal(currentFragment, false);

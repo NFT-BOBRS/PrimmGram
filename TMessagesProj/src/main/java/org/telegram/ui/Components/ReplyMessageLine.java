@@ -655,6 +655,11 @@ public class ReplyMessageLine {
         radii[2] = radii[3] = AndroidUtilities.dp(rightRad);
         radii[4] = radii[5] = AndroidUtilities.dp(bottomRad);
         radii[6] = radii[7] = Math.max(AndroidUtilities.dp((int) Math.floor(SharedConfig.bubbleRadius / 3f)), AndroidUtilities.dp(bottomRad));
+        if (com.primmgram.design.DesignEngine.isMaterial()) {
+            // The colour stripe stays on the left even for RTL message text.
+            radii[0] = radii[1] = radii[6] = radii[7] = AndroidUtilities.dp(com.primmgram.design.DesignEngine.corner(4, 4));
+            radii[2] = radii[3] = radii[4] = radii[5] = AndroidUtilities.dp(com.primmgram.design.DesignEngine.corner(12, 12));
+        }
         drawBackground(canvas, rect, alpha, hasQuote, emojiOnly);
     }
 
@@ -770,6 +775,11 @@ public class ReplyMessageLine {
         radii[2] = radii[3] = AndroidUtilities.dp(rightRad);
         radii[4] = radii[5] = AndroidUtilities.dp(bottomRad);
         radii[6] = radii[7] = Math.max(AndroidUtilities.dp((int) Math.floor(SharedConfig.bubbleRadius / 3f)), AndroidUtilities.dp(bottomRad));
+        if (com.primmgram.design.DesignEngine.isMaterial()) {
+            // The colour stripe stays on the left even for RTL message text.
+            radii[0] = radii[1] = radii[6] = radii[7] = AndroidUtilities.dp(com.primmgram.design.DesignEngine.corner(4, 4));
+            radii[2] = radii[3] = radii[4] = radii[5] = AndroidUtilities.dp(com.primmgram.design.DesignEngine.corner(12, 12));
+        }
 
         if (loading || backgroundLoadingDrawable != null && backgroundLoadingDrawable.isDisappearing()) {
             if (backgroundLoadingDrawable == null) {

@@ -85,12 +85,12 @@ class BotButton {
         if (s != 1) {
             canvas.scale(s, s, rect.centerX(), rect.centerY());
         }
-        Arrays.fill(radii, dp(Math.min(6.75f, SharedConfig.bubbleRadius)));
+        Arrays.fill(radii, dp(com.primmgram.design.DesignEngine.corner(12f - 6f * pressT, Math.min(6.75f, SharedConfig.bubbleRadius))));
         if (hasPositionFlag(MessageObject.POSITION_FLAG_LEFT | MessageObject.POSITION_FLAG_BOTTOM)) {
-            radii[6] = radii[7] = dp(SharedConfig.bubbleRadius);
+            radii[6] = radii[7] = dp(com.primmgram.design.DesignEngine.corner(20f - 8f * pressT, SharedConfig.bubbleRadius));
         }
         if (hasPositionFlag(MessageObject.POSITION_FLAG_RIGHT | MessageObject.POSITION_FLAG_BOTTOM)) {
-            radii[4] = radii[5] = dp(SharedConfig.bubbleRadius);
+            radii[4] = radii[5] = dp(com.primmgram.design.DesignEngine.corner(20f - 8f * pressT, SharedConfig.bubbleRadius));
         }
 
         path.rewind();

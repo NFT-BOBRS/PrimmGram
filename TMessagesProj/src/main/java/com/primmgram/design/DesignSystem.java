@@ -7,12 +7,14 @@
 package com.primmgram.design;
 
 /**
- * PrimmGram's design systems. The engine and settings are built for all three; only systems whose
+ * PrimmGram's design systems. The engine and settings are built for multiple systems; only systems whose
  * implementation is complete are offered to the user ({@link #isAvailable}).
  */
 public enum DesignSystem {
     /** Material 3 Expressive: the default. */
     MATERIAL3_EXPRESSIVE("m3e", true),
+    /** Telegram's native layout and theme, with independent PrimmGram features. */
+    CLASSIC("classic", true),
     /** Matte: flat, opaque surfaces. Not implemented yet. */
     MATTE("matte", false),
     /** Liquid Glass: translucent, blurred surfaces (built on upstream's glass renderer). */
@@ -24,6 +26,11 @@ public enum DesignSystem {
     DesignSystem(String id, boolean available) {
         this.id = id;
         this.available = available;
+    }
+
+    /** Glass changes surface rendering over the same PrimmGram layout and colour system. */
+    public boolean usesMaterialLayout() {
+        return this == MATERIAL3_EXPRESSIVE || this == LIQUID_GLASS;
     }
 
     public boolean isAvailable() {

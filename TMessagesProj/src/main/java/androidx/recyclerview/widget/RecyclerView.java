@@ -5297,6 +5297,11 @@ public class RecyclerView extends ViewGroup implements ScrollingView,
         return isFlingerWorking;
     }
 
+    /** Subclasses may tune inertia without replacing nested scrolling or edge handling. */
+    protected float getListFlingFriction() {
+        return ViewConfiguration.getScrollFriction();
+    }
+
     class ViewFlinger implements Runnable {
         private int mLastFlingX;
         private int mLastFlingY;
@@ -5492,6 +5497,7 @@ public class RecyclerView extends ViewGroup implements ScrollingView,
                 mInterpolator = sQuinticInterpolator;
                 mOverScroller = new OverScroller(getContext(), sQuinticInterpolator);
             }
+            mOverScroller.setFriction(getListFlingFriction());
             mOverScroller.fling(0, 0, velocityX, velocityY,
                     Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE);
             postOnAnimation();
