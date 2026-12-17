@@ -94,6 +94,13 @@ public final class DesignSettings {
         return p == null ? 1f : p.getFloat("motion_speed", 1f);
     }
 
+    static void setDesignSystem(DesignSystem system) {
+        final SharedPreferences p = prefs();
+        if (p != null) {
+            p.edit().putString("system", system.id).apply();
+        }
+    }
+
     static void setColorSource(ColorSource source, int customSeed) {
         final SharedPreferences p = prefs();
         if (p != null) {

@@ -42,11 +42,12 @@ import org.telegram.ui.Components.ScaleStateListAnimator;
 
 public class ButtonWithCounterView extends FrameLayout implements Loadable, Theme.Colorable {
 
+    private final boolean glass = com.primmgram.design.DesignEngine.isGlass();
     private Theme.ResourcesProvider resourcesProvider;
 
     // PrimmGram: with Material 3 Expressive, buttons are fully rounded by default (Material's 48dp button: 24dp corners);
     // a caller's own radius (setRoundRadius) still wins
-    private int radiusDp = com.primmgram.design.DesignEngine.isMaterial() ? Math.round(com.primmgram.design.DesignEngine.shapes().buttonDp(48)) : 8;
+    private int radiusDp = com.primmgram.design.DesignEngine.isMaterial() ? Math.round(com.primmgram.design.DesignEngine.shapes().buttonDp(48)) : 24;
 
     private final Paint paint;
     public final AnimatedTextView.AnimatedTextDrawable text;
@@ -90,7 +91,8 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
         if (filled) {
             setFilledBackground();
         } else {
-            setBackground(null);
+            if (glass) setGlassBackground();
+            else setBackground(null);
         }
         rippleView.setBackground(null); // new radius: recreate the ripple
         updateColors();
@@ -103,7 +105,8 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
             setFilledBackground();
             text.setTypeface(AndroidUtilities.bold());
         } else {
-            setBackground(null);
+            if (glass) setGlassBackground();
+            else setBackground(null);
             text.setTypeface(null);
         }
         updateColors();
@@ -115,13 +118,16 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
         this.filled = filled;
         this.resourcesProvider = resourcesProvider;
 
-        ScaleStateListAnimator.apply(this, .02f, 1.2f);
+        ScaleStateListAnimator.apply(this, glass ? -.025f : .02f, 1.2f);
 
         rippleView = new View(context);
         addView(rippleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         if (filled) {
-            ThemeBind.fillBackground(this, Theme.createRoundRectDrawable(dp(radiusDp), backgroundColor = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)), ThemeBind.of(Theme.key_featuredStickers_addButton), resourcesProvider);
+            backgroundColor = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
+            setFilledBackground();
+        } else if (glass) {
+            setGlassBackground();
         }
 
         paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -170,7 +176,20 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
         removeView(rippleView);
     }
 
+    private void setGlassBackground() {
+        final Drawable drawable = new com.primmgram.ui.GlassButtonDrawable(filled ? backgroundColor : 0, 0);
+        if (filled && !customBackgroundColor) {
+            ThemeBind.selectorBackground(this, drawable, ThemeBind.of(neutral ? Theme.key_buttonNeutral : Theme.key_featuredStickers_addButton), null, resourcesProvider);
+        } else {
+            setBackground(drawable);
+        }
+    }
+
     private void setFilledBackground() {
+        if (glass) {
+            setGlassBackground();
+            return;
+        }
         final Drawable drawable = Theme.createRoundRectDrawable(dp(radiusDp), backgroundColor);
         if (customBackgroundColor) {
             setBackground(drawable);
@@ -192,7 +211,8 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
     public void setColor(int color) {
         if (filled) {
             customBackgroundColor = true;
-            setBackground(Theme.createRoundRectDrawable(dp(radiusDp), backgroundColor = color));
+            backgroundColor = color;
+            setFilledBackground();
         } else {
             customTextColor = true;
             text.setTextColor(color);
@@ -533,7 +553,7 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
 
     @Override
     protected void onDraw(Canvas canvas) {
-        rippleView.draw(canvas);
+        if (!glass) rippleView.draw(canvas);
 
         if (flickeringLoading) {
             if (loading) {

@@ -425,7 +425,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         if (material) {
             frameContainerView.addView(startMessagingButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 56, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM, 24, 0, 24, 76));
         } else {
-        ScaleStateListAnimator.apply(startMessagingButton, .02f, 1.2f);
+        ScaleStateListAnimator.apply(startMessagingButton, DesignEngine.isGlass() ? -.025f : .02f, 1.2f);
         startMessagingButton.setGravity(Gravity.CENTER);
         startMessagingButton.setTypeface(AndroidUtilities.bold());
         startMessagingButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
@@ -455,6 +455,10 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         frameContainerView.addView(bottomPages, LayoutHelper.createFrame(66, 5, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, ICON_HEIGHT_DP + 200, 0, 0));
 
         switchLanguageTextView = new TextView(context);
+        if (DesignEngine.isGlass()) {
+            switchLanguageTextView.setPadding(dp(12), 0, dp(12), 0);
+            switchLanguageTextView.setBackground(new com.primmgram.ui.GlassButtonDrawable(0, 0x18ffffff));
+        }
         switchLanguageTextView.setGravity(Gravity.CENTER);
         switchLanguageTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         frameContainerView.addView(switchLanguageTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 30, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, 0, 0, 20));

@@ -43,6 +43,17 @@ public final class DesignEngine {
         return s;
     }
 
+    public static boolean isGlass() {
+        return system() == DesignSystem.LIQUID_GLASS;
+    }
+
+    public static void setDesignSystem(DesignSystem next) {
+        if (next.isAvailable() && next != system()) {
+            DesignSettings.setDesignSystem(next);
+            invalidate();
+        }
+    }
+
     public static boolean isMaterial() {
         return system() == DesignSystem.MATERIAL3_EXPRESSIVE;
     }

@@ -79,7 +79,11 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
         addView(progressView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         setAnimatedVisibility(progressView, 0);
 
-        ScaleStateListAnimator.apply(this);
+        if (DesignEngine.isGlass()) {
+            ScaleStateListAnimator.apply(this, -.045f, 1.5f);
+        } else {
+            ScaleStateListAnimator.apply(this);
+        }
         if (!isSubButton) {
             if (DesignEngine.isMaterial()) {
                 // PrimmGram: Material FAB, a rounded square at elevation level 3

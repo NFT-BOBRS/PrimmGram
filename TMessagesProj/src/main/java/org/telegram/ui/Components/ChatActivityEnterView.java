@@ -20062,7 +20062,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
         @Override
         protected boolean verifyDrawable(@NonNull Drawable who) {
-            return who == count || who == emojiDrawable || who == priceText || super.verifyDrawable(who);
+            return who == glassButton || who == count || who == emojiDrawable || who == priceText || super.verifyDrawable(who);
         }
 
         public void setEffect(long effectId) {
@@ -20135,6 +20135,13 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
 
         private Drawable ephemeralOutlineDrawable;
+        private com.primmgram.ui.GlassButtonDrawable glassButton;
+
+        @Override
+        public void drawableHotspotChanged(float x, float y) {
+            super.drawableHotspotChanged(x, y);
+            if (glassButton != null) glassButton.setHotspot(x, y);
+        }
 
         @Override
         protected void onDraw(@NonNull Canvas canvas) {
@@ -20154,7 +20161,19 @@ public class ChatActivityEnterView extends FrameLayout implements
             // user 11-25: no halo around the send button while Always-AI rewrites (aiFx.drawGlow)
             if (isNewDesignSendButton) {
                 final float sendRadius = Math.min(materialActionRadius(dp(RADIUS)), backgroundRect.height() / 2f);
-                canvas.drawRoundRect(backgroundRect, sendRadius, sendRadius, backgroundPaint);
+                if (DesignEngine.isGlass()) {
+                    if (glassButton == null) {
+                        glassButton = new com.primmgram.ui.GlassButtonDrawable(backgroundPaint.getColor(), 0);
+                        glassButton.setCallback(this);
+                    }
+                    glassButton.setBounds(Math.round(backgroundRect.left), Math.round(backgroundRect.top),
+                            Math.round(backgroundRect.right), Math.round(backgroundRect.bottom));
+                    glassButton.setFillColor(backgroundPaint.getColor());
+                    glassButton.setState(getDrawableState());
+                    glassButton.draw(canvas);
+                } else {
+                    canvas.drawRoundRect(backgroundRect, sendRadius, sendRadius, backgroundPaint);
+                }
             }
             if (aiFxOn) aiFx.drawUnder(canvas, backgroundRect, backgroundPaint.getColor());
 

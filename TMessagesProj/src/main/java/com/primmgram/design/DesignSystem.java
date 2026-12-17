@@ -15,8 +15,8 @@ public enum DesignSystem {
     MATERIAL3_EXPRESSIVE("m3e", true),
     /** Matte: flat, opaque surfaces. Not implemented yet. */
     MATTE("matte", false),
-    /** Liquid Glass: translucent, blurred surfaces (built on upstream's glass renderer). Not implemented yet. */
-    LIQUID_GLASS("glass", false);
+    /** Liquid Glass: translucent, blurred surfaces (built on upstream's glass renderer). */
+    LIQUID_GLASS("glass", true);
 
     public final String id;
     private final boolean available;

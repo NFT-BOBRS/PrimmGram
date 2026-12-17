@@ -5,8 +5,15 @@ from it through Telegram's own theme, so every screen follows without per-screen
 
 ## Design systems
 
-`DesignSystem`: `MATERIAL3_EXPRESSIVE` (default, implemented), `MATTE` and `LIQUID_GLASS`
-(declared, not implemented, not offered in the interface). `DesignEngine.system()` is the active one.
+Settings → Appearance → Interface style switches between Material 3 Expressive (default)
+and Liquid Glass. Matte stays unavailable. The choice is shared across accounts on this device.
+Switching back to Material restores the saved colour source and seed.
+
+Liquid Glass uses Telegram theme colours. Live blur surfaces use a lighter tint and a bright
+rim. Refraction uses the existing Android 13+ renderer where enabled by the device and power
+settings. Shared button selectors use a translucent capsule, directional highlights and a
+spring that follows the touch hotspot. These buttons work without capturing the screen.
+Custom-drawn controls can supply their own backgrounds and motion.
 
 ## Tokens
 

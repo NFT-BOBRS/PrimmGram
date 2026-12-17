@@ -128,8 +128,12 @@
     <string name="WrongCodeTitle">Неверный код</string>
     <string name="YourPasswordReset">Ваш пароль успешно отключён</string>
     <!-- Настройки, Оформление (дизайн-движок) -->
+    <string name="PrimmDesignSystem">Стиль интерфейса</string>
+    <string name="PrimmMaterial">Material 3 Expressive</string>
+    <string name="PrimmGlass">Liquid Glass</string>
+    <string name="PrimmGlassInfo">Преломление фона доступно на поддерживаемых устройствах с Android 13 и новее. Энергосбережение может ограничить эффекты.</string>
     <string name="PrimmDesignTitle">Оформление</string>
-    <string name="PrimmDesignInfo">Тема, цвета, Material 3 Expressive</string>
+    <string name="PrimmDesignInfo">Тема, цвета, Material 3 Expressive, Liquid Glass</string>
     <string name="PrimmThemeMode">Тема</string>
     <string name="PrimmThemeLight">Светлая</string>
     <string name="PrimmThemeDark">Тёмная</string>

@@ -15,8 +15,12 @@
     <string name="PrimmShowNewsTab">Show News tab</string>
     <string name="PrimmHideNewsTab">Hide News tab</string>
     <!-- Settings, Appearance (design engine) -->
+    <string name="PrimmDesignSystem">Interface style</string>
+    <string name="PrimmMaterial">Material 3 Expressive</string>
+    <string name="PrimmGlass">Liquid Glass</string>
+    <string name="PrimmGlassInfo">Background refraction is available on supported devices running Android 13 or later. Power saving may limit effects.</string>
     <string name="PrimmDesignTitle">Appearance</string>
-    <string name="PrimmDesignInfo">Theme, colours, Material 3 Expressive</string>
+    <string name="PrimmDesignInfo">Theme, colours, Material 3 Expressive, Liquid Glass</string>
     <string name="PrimmThemeMode">Theme</string>
     <string name="PrimmThemeLight">Light</string>
     <string name="PrimmThemeDark">Dark</string>

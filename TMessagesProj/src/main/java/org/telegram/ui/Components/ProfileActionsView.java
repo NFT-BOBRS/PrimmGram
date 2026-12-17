@@ -304,7 +304,7 @@ public class ProfileActionsView extends View {
         final float betweenPadding = betweenPadding();
         final float width = getItemWidth();
         float left = xpadding;
-        float r = getRoundRadius();
+        float r = DesignEngine.isGlass() ? Math.min(height, width) / 2f : getRoundRadius();
 
         Action newFirstAction = null, newLastAction = null;
         int c = actions.size();
@@ -1196,7 +1196,7 @@ public class ProfileActionsView extends View {
         }
 
         public float getScale() {
-            return bounce.getScale(0.04f);
+            return bounce.getScale(DesignEngine.isGlass() ? -0.04f : 0.04f);
         }
 
         public void update(ActionButton button) {

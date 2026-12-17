@@ -328,6 +328,14 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         shadowColor = colorProvider.getShadowColor();
         strokeColorTop = colorProvider.getStrokeColorTop();
         strokeColorBottom = colorProvider.getStrokeColorBottom();
+        // Only lighten translucent surfaces backed by a live scene. Keep solid fallbacks legible.
+        if (com.primmgram.design.DesignEngine.isGlass() && getGlassSettings().isBlurEnabled
+                && !(unwrap(pickSource()) instanceof GlassSourceColor)
+                && Color.alpha(backgroundColor) > 0 && Color.alpha(backgroundColor) < 255) {
+            backgroundColor = ColorUtils.setAlphaComponent(backgroundColor, Math.round(Color.alpha(backgroundColor) * .81f));
+            strokeColorTop = ColorUtils.compositeColors(0x66ffffff, strokeColorTop);
+            strokeColorBottom = ColorUtils.compositeColors(0x26ffffff, strokeColorBottom);
+        }
         // the outline and the shadow may follow the theme too (e.g. compact mode's glass)
         outlineShadowColor = colorProvider.getOutlineShadowColor();
         outlineColor = colorProvider.getOutlineColor();
@@ -1265,7 +1273,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             if (liquidGlassEffect != null && Build.VERSION.SDK_INT >= 33) {
                 final RectF body = boundProps.body;
                 final int thickness = Math.max(Math.min(
-                    boundProps.liquidThickness <= 0 ? dp(11) : boundProps.liquidThickness,
+                    boundProps.liquidThickness <= 0 ? dp(com.primmgram.design.DesignEngine.isGlass() ? 8 : 11) : boundProps.liquidThickness,
                     (int) (Math.min(body.width(), body.height()) / 5)), 1);
 
                 if (boundProps.hasArrow()) {
