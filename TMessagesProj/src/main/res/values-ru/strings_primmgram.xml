@@ -296,4 +296,19 @@
     <string name="PgWeatherInfo">Эффект приостанавливается при энергосбережении.</string>
     <string name="PgTheme">Стиль, тема и цвета</string>
     <string name="PgPreview">Нажмите на предпросмотр, чтобы сменить обои.</string>
+    <string name="PgGhost">Режим призрака</string>
+    <string name="PgGhostAccount">Этот аккаунт на устройстве</string>
+    <string name="PgGhostOnline">Скрывать статус онлайн</string>
+    <string name="PgGhostOnlineInfo">PrimmGram сообщает, что вы не в сети, и скрывает набор текста. Отправка сообщений, звонки, чтение и другие устройства могут выдать активность.</string>
+    <string name="PgGhostRead">Не отправлять отчёты о чтении</string>
+    <string name="PgGhostReadInfo">Обычные чаты отмечаются прочитанными только здесь. Секретные чаты и одноразовые медиа работают как обычно. При отключении следующее прочтение может отметить и предыдущие сообщения.</string>
+    <string name="PgGhostKeep">Сохранять удалённый текст</string>
+    <string name="PgGhostKeepInfo">До 200 входящих текстовых сообщений из кеша личных чатов на этом устройстве. Только новые удаления. Без медиа, спойлеров, защищённых и исчезающих сообщений. Откройте меню чата → Удалённые сообщения. Отключение очищает корзину.</string>
+    <string name="PgGhostBin">Удалённые сообщения</string>
+    <string name="PgGhostEmpty">Корзина этого чата пока пуста.</string>
+    <string name="PgGhostLocal">Только на этом устройстве</string>
+    <string name="PgGhostClear">Очистить корзину</string>
+    <string name="PgGhostDisable">Отключить и очистить корзину?</string>
+    <string name="PgGhostConfirm">Удалить все локальные копии из корзины этого аккаунта? Восстановить их будет нельзя.</string>
+    <string name="PgGhostCleared">Корзина очищена</string>
 </resources>

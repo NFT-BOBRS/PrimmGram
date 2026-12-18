@@ -10,6 +10,8 @@
 
 package org.telegram.messenger;
 
+import com.primmgram.GhostMode;
+
 import org.telegram.messenger.simbinding.SimBindController;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
@@ -403,6 +405,7 @@ public class MessagesController extends BaseController implements NotificationCe
     private int statusRequest;
     private int statusSettingState;
     private boolean offlineSent;
+    private long offlineRetryAt;
     private String uploadingAvatar;
     private final LongSparseArray<ArrayList<MessageObject>> welcomeMessages = new LongSparseArray<>();
 
@@ -8645,6 +8648,31 @@ public class MessagesController extends BaseController implements NotificationCe
         });
     }
 
+    public void ghostPresenceChanged() {
+        Utilities.stageQueue.postRunnable(() -> {
+            if (statusRequest != 0) getConnectionsManager().cancelRequest(statusRequest, true);
+            statusRequest = 0;
+            statusSettingState = 0;
+            lastStatusUpdateTime = 0;
+            offlineRetryAt = 0;
+            offlineSent = false;
+        });
+    }
+
+    public void discardPendingCloudReads() {
+        Utilities.stageQueue.postRunnable(() -> {
+            for (int i = readTasks.size() - 1; i >= 0; i--) {
+                ReadTask task = readTasks.get(i);
+                if (!DialogObject.isEncryptedDialog(task.dialogId)) {
+                    readTasksMap.remove(task.dialogId);
+                    readTasks.remove(i);
+                }
+            }
+            repliesReadTasks.clear();
+            threadsReadTasksMap.clear();
+        });
+    }
+
     public void updateTimerProc() {
         long currentTime = System.currentTimeMillis();
 
@@ -8653,7 +8681,8 @@ public class MessagesController extends BaseController implements NotificationCe
         SimBindController.getInstance(currentAccount).onTimerTick();
 
         if (getUserConfig().isClientActivated()) {
-            if (!ignoreSetOnline && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
+            final boolean hidePresence = GhostMode.PRESENCE.enabled(currentAccount);
+            if (!hidePresence && !ignoreSetOnline && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
                 if (ApplicationLoader.mainInterfacePausedStageQueueTime != 0 && Math.abs(ApplicationLoader.mainInterfacePausedStageQueueTime - System.currentTimeMillis()) > 1000) {
                     if (statusSettingState != 1 && (lastStatusUpdateTime == 0 || Math.abs(System.currentTimeMillis() - lastStatusUpdateTime) >= 55000 || offlineSent)) {
                         statusSettingState = 1;
@@ -8678,7 +8707,8 @@ public class MessagesController extends BaseController implements NotificationCe
                         });
                     }
                 }
-            } else if (statusSettingState != 2 && !offlineSent && Math.abs(System.currentTimeMillis() - getConnectionsManager().getPauseTime()) >= 2000) {
+            } else if (statusSettingState != 2 && !offlineSent && SystemClock.elapsedRealtime() >= offlineRetryAt
+                    && (hidePresence || Math.abs(currentTime - getConnectionsManager().getPauseTime()) >= 2000)) {
                 statusSettingState = 2;
                 if (statusRequest != 0) {
                     getConnectionsManager().cancelRequest(statusRequest, true);
@@ -8689,6 +8719,10 @@ public class MessagesController extends BaseController implements NotificationCe
                     if (error == null) {
                         offlineSent = true;
                     } else {
+                        if (GhostMode.PRESENCE.enabled(currentAccount)) {
+                            statusSettingState = 0;
+                            offlineRetryAt = SystemClock.elapsedRealtime() + 15000;
+                        }
                         if (lastStatusUpdateTime != 0) {
                             lastStatusUpdateTime += 5000;
                         }
@@ -9524,6 +9558,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean sendTyping(long dialogId, long threadMsgId, int action, String emojicon, int classGuid) {
+        if (GhostMode.PRESENCE.enabled(currentAccount)) return false;
         if (action < 0 || action >= sendingTypings.length || dialogId == 0) {
             return false;
         }
@@ -12581,6 +12616,7 @@ public class MessagesController extends BaseController implements NotificationCe
         long dialogId = messageObject.getDialogId();
         getMessagesStorage().markMessagesContentAsRead(dialogId, arrayList, 0, 0);
         getNotificationCenter().postNotificationName(NotificationCenter.messagesReadContent, dialogId, arrayList);
+        if (GhostMode.silentRead(currentAccount, dialogId) && !messageObject.isSecretMedia()) return;
         if (messageObject.getId() < 0) {
             markMessageAsRead(messageObject.getDialogId(), messageObject.messageOwner.random_id, Integer.MIN_VALUE);
         } else {
@@ -12609,6 +12645,7 @@ public class MessagesController extends BaseController implements NotificationCe
 
     public void markMentionMessageAsRead(int mid, long channelId, long did) {
         getMessagesStorage().markMentionMessageAsRead(-channelId, mid, did);
+        if (GhostMode.silentRead(currentAccount, did)) return;
         if (channelId != 0) {
             TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
             req.channel = getInputChannel(channelId);
@@ -12733,6 +12770,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private void completeReadTask(ReadTask task) {
+        if (GhostMode.silentRead(currentAccount, task.dialogId)) return;
         if (task.replyId != 0 && task.monoForumPeerId == 0) {
             TLRPC.TL_messages_readDiscussion req = new TLRPC.TL_messages_readDiscussion();
             req.msg_id = (int) task.replyId;
@@ -12839,6 +12877,7 @@ public class MessagesController extends BaseController implements NotificationCe
             return;
         }
         getMessagesStorage().resetMentionsCount(dialogId, topicId, 0);
+        if (GhostMode.silentRead(currentAccount, dialogId)) return;
         TLRPC.TL_messages_readMentions req = new TLRPC.TL_messages_readMentions();
         req.peer = getInputPeer(dialogId);
         if (topicId != 0) {
@@ -12965,8 +13004,9 @@ public class MessagesController extends BaseController implements NotificationCe
             monoForumPeerId = 0;
         }
 
-        if (createReadTask) {
+        if (createReadTask && !GhostMode.silentRead(currentAccount, dialogId)) {
             Utilities.stageQueue.postRunnable(() -> {
+                if (GhostMode.silentRead(currentAccount, dialogId)) return;
                 ReadTask currentReadTask;
                 if (threadId != 0) {
                     currentReadTask = threadsReadTasksMap.get(dialogId + "_" + threadId);
@@ -15814,7 +15854,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
             });
             getMessagesStorage().deletePushMessages(dialogId, ids);
-            ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(dialogId, ids, false, true, 0, 0);
+            ArrayList<Long> dialogIds = getMessagesStorage().markRemoteMessagesAsDeleted(dialogId, ids);
             getMessagesStorage().updateDialogsWithDeletedMessages(dialogId, channelId, ids, dialogIds);
         });
     }
@@ -19514,7 +19554,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 long key = deletedMessages.keyAt(a);
                 ArrayList<Integer> arrayList = deletedMessages.valueAt(a);
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
-                    ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(key, arrayList, false, true, 0, 0);
+                    ArrayList<Long> dialogIds = getMessagesStorage().markRemoteMessagesAsDeleted(key, arrayList);
                     getMessagesStorage().updateDialogsWithDeletedMessages(key, -key, arrayList, dialogIds);
                 });
             }
@@ -19864,6 +19904,10 @@ public class MessagesController extends BaseController implements NotificationCe
             topicsController.markAllReactionsAsRead(-dialogId, topicId);
         }
         getMessagesStorage().updateUnreadReactionsCount(dialogId, topicId, 0);
+        if (GhostMode.silentRead(currentAccount, dialogId)) {
+            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_REACTIONS_READ);
+            return;
+        }
         TLRPC.TL_messages_readReactions req = new TLRPC.TL_messages_readReactions();
         req.peer = getInputPeer(dialogId);
 
@@ -19895,6 +19939,10 @@ public class MessagesController extends BaseController implements NotificationCe
             topicsController.markAllPollVotesAsRead(-dialogId, topicId);
         }
         getMessagesStorage().updateUnreadPollVotesCount(dialogId, topicId, 0);
+        if (GhostMode.silentRead(currentAccount, dialogId)) {
+            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_REACTIONS_READ);
+            return;
+        }
         TLRPC.TL_messages_readPollVotes req = new TLRPC.TL_messages_readPollVotes();
         req.peer = getInputPeer(dialogId);
 

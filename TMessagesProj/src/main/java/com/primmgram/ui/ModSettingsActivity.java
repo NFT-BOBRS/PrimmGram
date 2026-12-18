@@ -61,6 +61,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         paletteCard.invalidate();
         items.add(UItem.asCustomShadow(paletteCard, 116));
         items.add(UItem.asButton(50, R.drawable.msg_palette, getString(R.string.PgStudio)));
+        items.add(UItem.asButton(53, R.drawable.msg_secret, getString(R.string.PgGhost)));
         items.add(UItem.asButton(51, R.drawable.msg_fave, getString(R.string.PgWrapped)));
         items.add(UItem.asShadow(getString(R.string.PgStudioInfo)));
         items.add(UItem.asHeader(getString(R.string.PrimmDesignTitle)));
@@ -136,6 +137,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case 53: presentFragment(new GhostSettingsActivity(currentAccount)); return;
             case 52: StreakWidget.pin(this); return;
             case 50: presentFragment(new StudioActivity()); return;
             case 51: presentFragment(new WrappedActivity()); return;

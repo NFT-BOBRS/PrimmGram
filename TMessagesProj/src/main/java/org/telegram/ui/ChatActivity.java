@@ -17,6 +17,8 @@ import static org.telegram.messenger.LocaleController.formatPluralStringComma;
 import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 import com.primmgram.streak.Streaks;
+import com.primmgram.GhostArchive;
+import com.primmgram.ui.GhostHistoryActivity;
 import com.primmgram.streak.StreakLedger;
 import static org.telegram.ui.bots.AffiliateProgramFragment.percents;
 
@@ -478,6 +480,8 @@ public class ChatActivity extends BaseFragment implements
     private TopicsSidePanel topicsPanel;
     private ActionBarMenuItem.Item translateItem;
     private ActionBarMenuItem.Item primmStreakItem;
+    private ActionBarMenuItem.Item primmBinItem;
+    private int primmBinRevision;
     private ActionBarMenuItem searchIconItem;
     private ActionBarMenu.LazyItem audioCallIconItem;
     private boolean searchItemVisible;
@@ -1719,6 +1723,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int search = 40;
     private static final int PRIMM_STREAK = 2091;
     private static final int PRIMM_WALL = 72941;
+    private static final int PRIMM_BIN = 72942;
 
     private final static int topic_close = 60;
     private final static int open_forum = 61;
@@ -2956,6 +2961,7 @@ public class ChatActivity extends BaseFragment implements
         if (chatMode != MODE_PINNED) {
             observersGroup.add(NotificationCenter.didReceiveNewMessages);
             observersGroup.add(NotificationCenter.primmStreakChanged);
+            observersGroup.add(NotificationCenter.primmBinChanged);
             observersGroup.addGlobal(NotificationCenter.primmStreakSettingsChanged);
         }
         if (chatMode == 0) {
@@ -4092,6 +4098,8 @@ public class ChatActivity extends BaseFragment implements
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/help", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
                 } else if (id == bot_settings) {
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/settings", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
+                } else if (id == PRIMM_BIN) {
+                    openPrimmBin();
                 } else if (id == PRIMM_WALL) {
                     com.primmgram.ui.StudioActivity.chooseWall(ChatActivity.this, currentAccount, dialog_id, () -> {
                         if (contentView != null) contentView.refreshStudioWall();
@@ -4505,6 +4513,10 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
 
+            if (chatMode == MODE_DEFAULT && DialogObject.isUserDialog(dialog_id) && dialog_id != getUserConfig().getClientUserId()) {
+                primmBinItem = headerItem.lazilyAddSubItem(PRIMM_BIN, R.drawable.msg_delete, getString(R.string.PgGhostBin));
+                primmBinItem.setVisibility(GhostArchive.available(currentAccount, dialog_id) ? View.VISIBLE : View.GONE);
+            }
             if (dialog_id != 0 && parentThemeDelegate == null && !isCompactMode()) {
                 headerItem.lazilyAddSubItem(PRIMM_WALL, R.drawable.msg_palette, getString(R.string.PgLocalWall));
             }
@@ -20744,6 +20756,31 @@ public class ChatActivity extends BaseFragment implements
         return currentUser != null && currentEncryptedChat == null && chatMode == 0 && getMessagesController().isDialogSpam(currentUser.id);
     }
 
+    private void openPrimmBin() {
+        if (!isFinished && !isPaused && GhostArchive.available(currentAccount, dialog_id)) {
+            presentFragment(new GhostHistoryActivity(currentAccount, dialog_id));
+        }
+    }
+
+    private void checkPrimmBin() {
+        if (primmBinItem == null) return;
+        boolean enabled = GhostArchive.available(currentAccount, dialog_id);
+        primmBinItem.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        if (!enabled || !isFullyVisible || isPaused || inPreviewMode || isThreadChat()) return;
+        final int request = ++primmBinRevision;
+        final long peer = dialog_id;
+        GhostArchive.load(currentAccount, peer, true, rows -> {
+            if (isPaused || isFinished || inPreviewMode || peer != dialog_id || request != primmBinRevision
+                    || rows == null || rows.isEmpty() || getParentActivity() == null || fragmentView == null
+                    || LaunchActivity.getSafeLastFragment() != this) return;
+            GhostArchive.Entry entry = rows.get(0);
+            BulletinFactory.of(this).createSimpleBulletin(
+                    Theme.getThemedDrawableByKey(getContext(), R.drawable.msg_delete, Theme.key_undo_infoColor),
+                    entry.text, getString(R.string.Open), this::openPrimmBin).show(true);
+            GhostArchive.seen(currentAccount, entry);
+        });
+    }
+
     private boolean canUsePrimmStreak() {
         return com.primmgram.PrimmGramSettings.areStreaksEnabled() && isPrimmStreakPeer();
     }
@@ -21936,6 +21973,10 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void didReceivedNotification(int id, int account, final Object... args) {
+        if (id == NotificationCenter.primmBinChanged) {
+            if ((long) args[0] == dialog_id) checkPrimmBin();
+            return;
+        }
         if (id == NotificationCenter.primmStreakSettingsChanged || id == NotificationCenter.primmStreakChanged) {
             if (id == NotificationCenter.primmStreakChanged && (Long) args[0] != dialog_id) return;
             if (primmStreakItem != null) {
@@ -28687,6 +28728,7 @@ public class ChatActivity extends BaseFragment implements
     public void onBecomeFullyVisible() {
         isFullyVisible = true;
         super.onBecomeFullyVisible();
+        checkPrimmBin();
         if (showCloseChatDialogLater) {
             showDialog(closeChatDialog);
         }
@@ -31481,6 +31523,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        checkPrimmBin();
         AndroidUtilities.cancelRunOnUIThread(primmDayTick);
         if (com.primmgram.PrimmGramSettings.showStreakCounters() && isPrimmStreakPeer() && Streaks.read(currentAccount, dialog_id).active()) {
             AndroidUtilities.runOnUIThread(primmDayTick, Streaks.untilBoundary(currentAccount));

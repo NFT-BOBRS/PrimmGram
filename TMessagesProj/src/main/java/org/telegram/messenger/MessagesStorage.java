@@ -8,6 +8,9 @@
 
 package org.telegram.messenger;
 
+import com.primmgram.GhostArchive;
+import com.primmgram.GhostMode;
+
 import static org.telegram.messenger.MessagesController.LOAD_AROUND_DATE;
 import static org.telegram.messenger.MessagesController.LOAD_AROUND_MESSAGE;
 import static org.telegram.messenger.MessagesController.LOAD_BACKWARD;
@@ -5213,6 +5216,7 @@ public class MessagesStorage extends BaseController {
                         return;
                     }
                 }
+                GhostArchive.clearChat(database, currentAccount, did);
                 if (DialogObject.isEncryptedDialog(did) || messagesOnly == 2) {
                     cursor = database.queryFinalized("SELECT data FROM messages_v2 WHERE uid = " + did);
                     ArrayList<File> filesToDelete = new ArrayList<>();
@@ -15464,7 +15468,20 @@ public class MessagesStorage extends BaseController {
         AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.quickRepliesUpdated));
     }
 
+    // Only updateDeleteMessages and remote push deletions opt in. Local deletes, cache
+    // eviction, scheduled messages and expiry tasks keep the normal deletion path.
+    ArrayList<Long> markRemoteMessagesAsDeleted(long dialogId, ArrayList<Integer> messages) {
+        if (messages.isEmpty()) return null;
+        boolean archive = (dialogId == 0 || DialogObject.isUserDialog(dialogId)) && GhostMode.BIN.enabled(currentAccount);
+        return markMessagesAsDeletedInternal(dialogId, messages, true, 0, 0, archive ? new ArrayList<>() : null);
+    }
+
     private ArrayList<Long> markMessagesAsDeletedInternal(long dialogId, ArrayList<Integer> messages, boolean deleteFiles, int mode, int threadMessageId) {
+        return markMessagesAsDeletedInternal(dialogId, messages, deleteFiles, mode, threadMessageId, null);
+    }
+
+    private ArrayList<Long> markMessagesAsDeletedInternal(long dialogId, ArrayList<Integer> messages, boolean deleteFiles,
+            int mode, int threadMessageId, ArrayList<GhostArchive.Entry> archive) {
         SQLiteCursor cursor = null;
         SQLitePreparedStatement state = null;
         try {
@@ -15549,9 +15566,9 @@ public class MessagesStorage extends BaseController {
                 ArrayList<TLRPC.Message> deletedMessages = currentUser == dialogId || dialogId == 0 ? new ArrayList<>() : null;
 
                 if (dialogId != 0) {
-                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT uid, data, read_state, out, mention, mid FROM messages_v2 WHERE mid IN(%s) AND uid = %d", ids, dialogId));
+                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT uid, data, read_state, out, mention, mid, ttl FROM messages_v2 WHERE mid IN(%s) AND uid = %d", ids, dialogId));
                 } else {
-                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT uid, data, read_state, out, mention, mid FROM messages_v2 WHERE mid IN(%s) AND is_channel = 0", ids));
+                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT uid, data, read_state, out, mention, mid, ttl FROM messages_v2 WHERE mid IN(%s) AND is_channel = 0", ids));
                 }
 
                 try {
@@ -15588,6 +15605,9 @@ public class MessagesStorage extends BaseController {
                         if (data != null) {
                             TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
                             message.readAttachPath(data, currentUser);
+                            if (archive != null && cursor.intValue(3) == 0 && cursor.intValue(6) == 0) {
+                                GhostArchive.collect(archive, currentAccount, did, mid, message);
+                            }
                             if (deletedMessages != null) {
                                 deletedMessages.add(message);
                             }
@@ -15615,6 +15635,7 @@ public class MessagesStorage extends BaseController {
                 cursor.dispose();
                 cursor = null;
 
+                if (archive != null) GhostArchive.save(database, currentAccount, archive);
                 ArrayList<TopicKey> topicsToDelete = null;
 
                 if (dialogId != 0) {

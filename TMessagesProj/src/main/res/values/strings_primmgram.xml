@@ -183,4 +183,19 @@
     <string name="PgWeatherInfo">Effects pause in power saving mode.</string>
     <string name="PgTheme">Style, theme and colours</string>
     <string name="PgPreview">Tap the preview to change your wallpaper.</string>
+    <string name="PgGhost">Ghost mode</string>
+    <string name="PgGhostAccount">This account on this device</string>
+    <string name="PgGhostOnline">Hide online status</string>
+    <string name="PgGhostOnlineInfo">PrimmGram reports you as offline and hides typing. Sending messages, calls, reading and other devices may reveal activity.</string>
+    <string name="PgGhostRead">Hide read receipts</string>
+    <string name="PgGhostReadInfo">Regular chats are marked read only here. Secret chats and single-use media work as usual. After disabling this, the next read can mark earlier messages as read.</string>
+    <string name="PgGhostKeep">Keep deleted text</string>
+    <string name="PgGhostKeepInfo">Keeps up to 200 incoming texts from cached private chats on this device after deletion. Future deletions only. Excludes media, spoilers, protected and disappearing messages. Open the chat menu → Deleted messages. Disabling clears the bin.</string>
+    <string name="PgGhostBin">Deleted messages</string>
+    <string name="PgGhostEmpty">No deleted messages in this chat yet.</string>
+    <string name="PgGhostLocal">Only on this device</string>
+    <string name="PgGhostClear">Empty bin</string>
+    <string name="PgGhostDisable">Disable and empty the bin?</string>
+    <string name="PgGhostConfirm">Permanently delete all local copies in the bin for this account?</string>
+    <string name="PgGhostCleared">Bin emptied</string>
 </resources>
