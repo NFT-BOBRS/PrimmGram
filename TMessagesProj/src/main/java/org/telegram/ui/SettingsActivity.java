@@ -1435,6 +1435,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         @Override
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
             if (materialIcon()) {
+                // The list supplies AT_MOST for wrap-content rows. Fill the section even
+                // for short titles so the card, hit area and trailing controls line up.
+                if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.AT_MOST) {
+                    widthMeasureSpec = MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY);
+                }
                 super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
                 int height = Math.max(dp(twoLines ? 68 : 56), getMeasuredHeight() + dp(16));
                 setMeasuredDimension(getMeasuredWidth(), height);

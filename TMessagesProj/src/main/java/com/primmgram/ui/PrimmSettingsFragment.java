@@ -10,6 +10,7 @@ import android.view.View;
 import com.primmgram.design.DesignEngine;
 
 import org.telegram.messenger.Utilities;
+import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalFragment;
 import org.telegram.ui.Components.UniversalRecyclerView;
@@ -20,6 +21,8 @@ public abstract class PrimmSettingsFragment extends UniversalFragment {
 
     public static void styleSections(UniversalRecyclerView list) {
         list.adapter.setApplyBackground(false);
+        // Clear the entire viewport first, even when an animating card only covers part of its row.
+        list.setSectionsDrawingMode(RecyclerListView.SectionsDrawingMode.FULL_BACKGROUND);
         list.setSections(dp(12), dp(DesignEngine.isGlass() ? 26 : DesignEngine.isMaterial() ? 22 : 16), false);
         list.setSectionsDrawBackground(true);
     }
