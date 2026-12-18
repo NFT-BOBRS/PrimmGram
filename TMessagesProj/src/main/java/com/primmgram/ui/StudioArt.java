@@ -69,7 +69,14 @@ public final class StudioArt {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path clip = new Path();
         private final RectF box = new RectF();
+        private LinearGradient finish;
+        private int finishWidth, finishColor;
         public Preview(Context context) { super(context); }
+
+        @Override public void onWindowFocusChanged(boolean focused) {
+            super.onWindowFocusChanged(focused);
+            if (focused) invalidate();
+        }
 
         @Override protected void onDraw(Canvas c) {
             int w=getWidth(), h=getHeight();
@@ -81,6 +88,13 @@ public final class StudioArt {
             c.clipPath(clip);
             c.drawColor(Theme.getColor(Theme.key_windowBackgroundGray));
             art.draw(c,this,WALL.get(),true);
+            int tint = DesignEngine.isPrism() ? 0xff916aff : Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
+            if (w > 0 && (finish == null || finishWidth != w || finishColor != tint)) {
+                finishWidth = w;
+                finishColor = tint;
+                finish = new LinearGradient(0, 0, w * .5f, 0, ColorUtils.setAlphaComponent(tint, 55),
+                        0x04ffffff, Shader.TileMode.MIRROR);
+            }
             for(int i=0;i<2;i++){
                 int bg=Theme.getColor(i==0?Theme.key_chat_inBubble:Theme.key_chat_outBubble);
                 int fg=Theme.getColor(i==0?Theme.key_chat_messageTextIn:Theme.key_chat_messageTextOut);
@@ -90,9 +104,17 @@ public final class StudioArt {
                 p.setColor(bg);
                 if (FILL.get()==2) p.setAlpha(210);
                 c.drawRoundRect(x,y,x+width,y+dp(42),radius,radius,p);
-                if (FILL.get()==1 || DesignEngine.isPrism()) {
-                    p.setColor(0x337e67ff);
+                if (FILL.get()!=0 || DesignEngine.isPrism()) {
+                    p.setShader(finish);
+                    p.setAlpha(255);
                     c.drawRoundRect(x,y,x+width,y+dp(42),radius,radius,p);
+                    p.setShader(null);
+                    if (FILL.get()==2) {
+                        p.setColor(0x55ffffff);
+                        p.setStyle(Paint.Style.STROKE);
+                        c.drawRoundRect(x,y,x+width,y+dp(42),radius,radius,p);
+                        p.setStyle(Paint.Style.FILL);
+                    }
                 }
                 p.setColor(fg); p.setTextSize(dp(14));
                 String text = i==0 ? "PrimmGram" : StylePicker.currentName();

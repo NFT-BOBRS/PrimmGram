@@ -4505,7 +4505,9 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
 
-            if (dialog_id != 0) headerItem.lazilyAddSubItem(PRIMM_WALL, R.drawable.msg_palette, getString(R.string.PgLocalWall));
+            if (dialog_id != 0 && parentThemeDelegate == null && !isCompactMode()) {
+                headerItem.lazilyAddSubItem(PRIMM_WALL, R.drawable.msg_palette, getString(R.string.PgLocalWall));
+            }
             if (isPrimmStreakPeer()) {
                 primmStreakItem = headerItem.lazilyAddSubItem(PRIMM_STREAK, R.drawable.msg_fave, getString(R.string.PrimmStreakMenu));
                 primmStreakItem.setVisibility(canUsePrimmStreak() ? View.VISIBLE : View.GONE);

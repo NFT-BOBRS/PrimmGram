@@ -103,6 +103,11 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
             super(context);
         }
 
+        @Override public void onWindowFocusChanged(boolean focused) {
+            super.onWindowFocusChanged(focused);
+            if (focused) invalidate();
+        }
+
         @Override
         public void setVisibility(int visibility) {
             super.setVisibility(visibility);

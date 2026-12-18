@@ -62,13 +62,13 @@ public class StudioActivity extends PrimmSettingsFragment {
         if (preview == null || preview.getContext()!=getContext()) {
             preview = new StudioArt.Preview(getContext());
             preview.setContentDescription(getString(R.string.PgPreview));
-            preview.setOnClickListener(v -> presentFragment(new DesignSettingsActivity()));
+            preview.setOnClickListener(v -> change(WALL, (WALL.get() + 1) % 4));
             swipe = new SwipeGestureSettingsView(getContext(),currentAccount);
         }
         preview.invalidate();
         items.add(UItem.asCustomShadow(preview, 132));
         items.add(UItem.asButton(STYLE, R.drawable.msg_palette, getString(R.string.PgTheme),StylePicker.currentName()));
-        items.add(UItem.asShadow(null));
+        items.add(UItem.asShadow(getString(R.string.PgPreview)));
         items.add(UItem.asHeader(getString(R.string.PgFav)));
         for (int i=0; i<choices.length; i++) if (pins().getBoolean(choices[i].name(),false)) row(items,i);
         items.add(UItem.asShadow(getString(R.string.PgFavHint)));

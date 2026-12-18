@@ -27,6 +27,11 @@ public final class StreakFlame extends View {
         flame.cubicTo(31,-20,45,31,0,38);
     }
 
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) invalidate();
+    }
+
     @Override protected void onDraw(Canvas canvas) {
         int level=StreakLedger.level(days);
         boolean moving=MotionPolicy.ambientMotionEnabled() && hasWindowFocus();

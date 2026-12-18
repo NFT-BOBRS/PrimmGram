@@ -59,10 +59,12 @@ public final class WrappedActivity extends PrimmSettingsFragment {
             int[] totals=new int[4];
             boolean ok=false;
             try {
+                // DialogObject reserves bits 61 and 62 for folders and encrypted chats.
                 cursor=storage.getDatabase().queryFinalized(
                         "SELECT SUM(CASE WHEN out=1 THEN 1 ELSE 0 END), SUM(CASE WHEN out=0 THEN 1 ELSE 0 END), " +
                         "COUNT(DISTINCT uid), COUNT(DISTINCT strftime('%Y-%m-%d',date,'unixepoch','localtime')) " +
-                        "FROM messages_v2 WHERE uid>0 AND uid!=? AND (uid & 4294967295)!=0 AND mid>0 AND send_state=0 AND date>=? AND date<?",
+                        "FROM messages_v2 WHERE uid>0 AND uid<0x2000000000000000 AND uid!=? " +
+                        "AND mid>0 AND send_state=0 AND date>=? AND date<?",
                         self,start,end);
                 if(cursor.next()) {
                     for(int i=0;i<4;i++) totals[i]=cursor.intValue(i);

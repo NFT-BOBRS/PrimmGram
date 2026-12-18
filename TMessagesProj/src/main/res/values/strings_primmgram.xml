@@ -182,5 +182,5 @@
     <string name="PgStudioInfo">Wallpapers, bubbles, motion and gestures</string>
     <string name="PgWeatherInfo">Effects pause in power saving mode.</string>
     <string name="PgTheme">Style, theme and colours</string>
-    <string name="PgPreview">Theme preview</string>
+    <string name="PgPreview">Tap the preview to change your wallpaper.</string>
 </resources>

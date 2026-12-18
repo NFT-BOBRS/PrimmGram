@@ -295,5 +295,5 @@
     <string name="PgStudioInfo">Обои, сообщения, движение и жесты</string>
     <string name="PgWeatherInfo">Эффект приостанавливается при энергосбережении.</string>
     <string name="PgTheme">Стиль, тема и цвета</string>
-    <string name="PgPreview">Предпросмотр темы</string>
+    <string name="PgPreview">Нажмите на предпросмотр, чтобы сменить обои.</string>
 </resources>

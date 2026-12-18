@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 
 import com.primmgram.PrimmGramSettings;
+import com.primmgram.design.Studio;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.NotificationCenter;
@@ -108,7 +109,7 @@ public final class WindowSnow extends View implements View.OnAttachStateChangeLi
                 !MotionPolicy.animationsEnabled()) return;
         float dp = AndroidUtilities.density;
         float width = getWidth(), height = getHeight() + 12f * dp;
-        long now = SystemClock.uptimeMillis();
+        long now = SystemClock.uptimeMillis() * (7 + 3 * Studio.Option.SPEED.get()) / 10;
         boolean dark = Theme.isCurrentThemeDark();
         paint.setColor(dark ? 0xffe5f5ff : 0xff658db8);
         paint.setStrokeWidth(dp);
