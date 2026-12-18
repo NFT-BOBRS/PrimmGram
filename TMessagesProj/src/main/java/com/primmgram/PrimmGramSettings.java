@@ -131,6 +131,7 @@ public final class PrimmGramSettings {
         // Do not backfill messages sent during the pause when old history is loaded again.
         if (enabled) edit.putInt(KEY_STREAKS_FROM, serverTime);
         edit.apply();
+        com.primmgram.ui.StreakWidget.refresh();
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmStreakSettingsChanged);
     }
 

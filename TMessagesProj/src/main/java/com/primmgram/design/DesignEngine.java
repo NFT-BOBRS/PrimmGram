@@ -44,7 +44,11 @@ public final class DesignEngine {
     }
 
     public static boolean isGlass() {
-        return system() == DesignSystem.LIQUID_GLASS;
+        return system() == DesignSystem.LIQUID_GLASS || isPrism();
+    }
+
+    public static boolean isPrism() {
+        return system() == DesignSystem.PRISM;
     }
 
     public static void setDesignSystem(DesignSystem next) {
@@ -181,6 +185,7 @@ public final class DesignEngine {
         lightScheme = null;
         darkScheme = null;
         system = null;
+        glassLevel = -1;
         shapes = null;
         motion = null;
         AndroidUtilities.runOnUIThread(() -> {

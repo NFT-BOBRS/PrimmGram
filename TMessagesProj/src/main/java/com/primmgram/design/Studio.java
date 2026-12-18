@@ -1,0 +1,83 @@
+/* PrimmGram, GPL v2 or later */
+package com.primmgram.design;
+
+import android.content.SharedPreferences;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.UserConfig;
+
+public final class Studio {
+    private Studio() {}
+
+    public enum Option {
+        CORNER(1,2), SPEED(1,2), BLUR(1,2), WALL(0,3), SHAPE(0,2), FILL(0,2), EFFECT(0,4),
+        ORDER(0,1), ICON(0,2), HIDE(0,1), DOUBLE(0,2), MUSIC(0,1);
+
+        private final int initial, max;
+        private volatile int cache = -1;
+        Option(int initial, int max) { this.initial = initial; this.max = max; }
+
+        public int get() {
+            if (cache < 0) {
+                SharedPreferences prefs = DesignSettings.prefs();
+                if (prefs == null) return initial;
+                cache = Math.min(max, Math.max(0, prefs.getInt("studio." + name(), initial)));
+            }
+            return cache;
+        }
+
+        private void write(SharedPreferences.Editor editor, int value) {
+            cache = Math.min(max, Math.max(0, value));
+            editor.putInt("studio." + name(), cache);
+        }
+
+        public void set(int value) {
+            if (get() == value) return;
+            SharedPreferences.Editor e = DesignSettings.prefs().edit();
+            write(e, value);
+            e.apply();
+            if (this == EFFECT) notifyEffects();
+            if (this == CORNER || this == SPEED || this == BLUR || this == SHAPE || this == FILL || this == WALL) DesignEngine.invalidate();
+        }
+    }
+
+    private static void notifyEffects() {
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmSnowChanged);
+    }
+
+    public static float scale(Option option) { return .7f + .3f * option.get(); }
+
+    private static final Option[] VISUAL = {Option.CORNER, Option.SPEED, Option.BLUR, Option.WALL,
+            Option.SHAPE, Option.FILL, Option.EFFECT};
+
+    public static ThemeCode snapshot() {
+        int[] values = new int[8];
+        values[0] = DesignEngine.glassLevel();
+        for (int i = 0; i < VISUAL.length; i++) values[i+1] = VISUAL[i].get();
+        return new ThemeCode(DesignEngine.system(), DesignSettings.colorSource().id, DesignSettings.customSeed(), values);
+    }
+
+    public static void apply(ThemeCode theme) {
+        SharedPreferences.Editor e = DesignSettings.prefs().edit().putString("system", theme.style.id)
+                .putInt("custom_seed", theme.color).putString("color_source", theme.source)
+                .putInt("glass_level", theme.values[0]);
+        for (int i = 0; i < VISUAL.length; i++) VISUAL[i].write(e, theme.values[i+1]);
+        e.apply();
+        DesignEngine.invalidate();
+        notifyEffects();
+    }
+
+    private static String key(int account, long dialog) {
+        return "pg.wall." + UserConfig.getInstance(account).getClientUserId() + "." + dialog;
+    }
+
+    public static int chatWall(int account, long dialog) {
+        return UserConfig.getInstance(account).getPreferences().getInt(key(account, dialog), -1);
+    }
+
+    public static void setChatWall(int account, long dialog, int wall) {
+        SharedPreferences.Editor e = UserConfig.getInstance(account).getPreferences().edit();
+        if (wall < 0) e.remove(key(account, dialog));
+        else e.putInt(key(account, dialog), wall);
+        e.apply();
+    }
+}

@@ -1718,6 +1718,7 @@ public class ChatActivity extends BaseFragment implements
 
     private final static int search = 40;
     private static final int PRIMM_STREAK = 2091;
+    private static final int PRIMM_WALL = 72941;
 
     private final static int topic_close = 60;
     private final static int open_forum = 61;
@@ -4091,6 +4092,10 @@ public class ChatActivity extends BaseFragment implements
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/help", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
                 } else if (id == bot_settings) {
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/settings", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
+                } else if (id == PRIMM_WALL) {
+                    com.primmgram.ui.StudioActivity.chooseWall(ChatActivity.this, currentAccount, dialog_id, () -> {
+                        if (contentView != null) contentView.refreshStudioWall();
+                    });
                 } else if (id == PRIMM_STREAK) {
                     showPrimmStreak();
                 } else if (id == search) {
@@ -4500,6 +4505,7 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
 
+            if (dialog_id != 0) headerItem.lazilyAddSubItem(PRIMM_WALL, R.drawable.msg_palette, getString(R.string.PgLocalWall));
             if (isPrimmStreakPeer()) {
                 primmStreakItem = headerItem.lazilyAddSubItem(PRIMM_STREAK, R.drawable.msg_fave, getString(R.string.PrimmStreakMenu));
                 primmStreakItem.setVisibility(canUsePrimmStreak() ? View.VISIBLE : View.GONE);
@@ -18355,6 +18361,18 @@ public class ChatActivity extends BaseFragment implements
     }
 
     public class ChatActivityFragmentView extends SizeNotifierFrameLayout {
+        private final com.primmgram.ui.StudioArt studioArt = new com.primmgram.ui.StudioArt();
+        private int studioWall = com.primmgram.design.Studio.chatWall(currentAccount, dialog_id);
+
+        public void refreshStudioWall() {
+            studioWall = com.primmgram.design.Studio.chatWall(currentAccount, dialog_id);
+            if (backgroundView != null) backgroundView.invalidate();
+        }
+
+        @Override protected void drawPrimmWallpaper(Canvas canvas, View host) {
+            if (parentThemeDelegate != null || isCompactMode()) return;
+            studioArt.draw(canvas, host, studioWall < 0 ? com.primmgram.design.Studio.Option.WALL.get() : studioWall, false);
+        }
 
         @Override
         public int measureKeyboardHeight() {
@@ -20750,7 +20768,10 @@ public class ChatActivity extends BaseFragment implements
         b.setTitle(getString(R.string.PrimmStreakMenu));
         String body;
         if (ledger.active()) {
-            b.setTitle(String.format(java.util.Locale.ROOT, getString(R.string.PrimmStreakCount), ledger.count(now)));
+            int days = ledger.count(now);
+            b.setTopView(new com.primmgram.ui.StreakFlame(getContext(), days));
+            b.setTitle(String.format(java.util.Locale.ROOT, getString(R.string.PrimmStreakCount), days)
+                    + " · " + getString(R.string.PgTier) + " " + (1 + StreakLedger.level(days)));
             int state = ledger.today(now);
             body = getString(state == 3 ? R.string.PrimmStreakDone : state == 1 ? R.string.PrimmStreakMine
                     : state == 2 ? R.string.PrimmStreakTheirs : R.string.PrimmStreakNone);

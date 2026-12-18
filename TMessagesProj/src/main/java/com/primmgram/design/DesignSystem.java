@@ -18,7 +18,8 @@ public enum DesignSystem {
     /** Matte: flat, opaque surfaces. Not implemented yet. */
     MATTE("matte", false),
     /** Liquid Glass: translucent, blurred surfaces (built on upstream's glass renderer). */
-    LIQUID_GLASS("glass", true);
+    LIQUID_GLASS("glass", true),
+    PRISM("prism", true);
 
     public final String id;
     private final boolean available;
@@ -30,7 +31,7 @@ public enum DesignSystem {
 
     /** Glass changes surface rendering over the same PrimmGram layout and colour system. */
     public boolean usesMaterialLayout() {
-        return this == MATERIAL3_EXPRESSIVE || this == LIQUID_GLASS;
+        return this == MATERIAL3_EXPRESSIVE || this == LIQUID_GLASS || this == PRISM;
     }
 
     public boolean isAvailable() {

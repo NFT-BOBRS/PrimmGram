@@ -26,13 +26,15 @@ import org.telegram.ui.Cells.BaseCell;
 
 /** Keeps Telegram's ripple and recolourable first layer. Never takes over the view's touch listener. */
 public final class GlassButtonDrawable extends BaseCell.RippleDrawableSafe {
-    private final SpringValue press = new SpringValue(MotionTokens.EXPRESSIVE_FAST_SPATIAL, 0);
+    private final SpringValue press = new SpringValue(DesignEngine.motion().scaled(MotionTokens.EXPRESSIVE_FAST_SPATIAL), 0);
     private final Paint light = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Matrix matrix = new Matrix();
     private final RectF body = new RectF();
     private final float density = AndroidUtilities.density;
     private RadialGradient glow;
+    private final Paint prism = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Matrix spectrum = new Matrix();
     private float x, y;
     private boolean touched;
 
@@ -70,6 +72,8 @@ public final class GlassButtonDrawable extends BaseCell.RippleDrawableSafe {
         light.setShader(new LinearGradient(0, body.top, 0, body.bottom,
                 new int[]{0x38ffffff, 0x03ffffff, 0x13002b60, 0x20ffffff},
                 new float[]{0, .42f, .84f, 1}, Shader.TileMode.CLAMP));
+        prism.setShader(new LinearGradient(body.left, body.top, body.right, body.bottom,
+                new int[]{0x626b49fa, 0x4562e4ef, 0x55fc76b7, 0x626b49fa}, null, Shader.TileMode.REPEAT));
         glow = new RadialGradient(0, 0, Math.max(1, bounds.height() * 1.45f),
                 0x77ffffff, 0x00ffffff, Shader.TileMode.CLAMP);
     }
@@ -121,6 +125,12 @@ public final class GlassButtonDrawable extends BaseCell.RippleDrawableSafe {
         super.draw(canvas);
         fill.setAlpha(alpha);
         float radius = Math.min(body.height(), body.width()) / 2;
+        if (DesignEngine.isPrism() && prism.getShader() != null) {
+            spectrum.setTranslate(body.width() * p * .48f, 0);
+            prism.getShader().setLocalMatrix(spectrum);
+            prism.setAlpha(getAlpha());
+            canvas.drawRoundRect(body, radius, radius, prism);
+        }
         light.setAlpha(getAlpha());
         canvas.drawRoundRect(body, radius, radius, light);
         if (p > 0 && glow != null) {

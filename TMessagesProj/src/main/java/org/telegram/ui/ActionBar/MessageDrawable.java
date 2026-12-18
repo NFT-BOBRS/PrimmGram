@@ -592,12 +592,19 @@ public class MessageDrawable extends Drawable {
         }
     }
 
+    private final Paint studioOverlay = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private LinearGradient studioGradient;
+    private int studioWidth, studioTint;
+
     public void draw(Canvas canvas, Paint paintToUse) {
         if (!isOut && isCompact() && !renderingBackgroundCache) {
             return;
         }
         Rect bounds = getBounds();
-        if (paintToUse == null && paint.getStyle() == Paint.Style.FILL && gradientShader == null && overrideRoundRadius == 0 && overrideRounding <= 0) {
+        final int finish = com.primmgram.design.Studio.Option.FILL.get();
+        final boolean styled = currentType == TYPE_TEXT && !renderingBackgroundCache && !isCompact()
+                && (finish != 0 || DesignEngine.isPrism() || com.primmgram.design.Studio.Option.SHAPE.get() != 0);
+        if (!styled && paintToUse == null && paint.getStyle() == Paint.Style.FILL && gradientShader == null && overrideRoundRadius == 0 && overrideRounding <= 0) {
             Drawable background = getBackgroundDrawable();
             if (background != null) {
                 background.setBounds(bounds);
@@ -655,7 +662,34 @@ public class MessageDrawable extends Drawable {
             generatePath(path, bounds, padding, rad, smallRad, nearRad, top, drawFullBottom, drawFullTop, paintToUse != null);
         }
 
-        canvas.drawPath(path, p);
+        if (styled && paintToUse == null && !isSelected) {
+            int original = p.getAlpha();
+            if (finish == 2) p.setAlpha(Math.round(original * .85f));
+            canvas.drawPath(path, p);
+            p.setAlpha(original);
+            int tint = DesignEngine.isPrism() ? 0xff916aff : getColor(Theme.key_windowBackgroundWhiteBlueText);
+            if (finish != 0 || DesignEngine.isPrism()) {
+                if (studioGradient == null || studioWidth != bounds.width() || studioTint != tint) {
+                    studioWidth = bounds.width();
+                    studioTint = tint;
+                    studioGradient = new LinearGradient(0,0,Math.max(1,studioWidth),0,
+                            ColorUtils.setAlphaComponent(tint, 55), 0x04ffffff, Shader.TileMode.MIRROR);
+                }
+                studioOverlay.setShader(studioGradient);
+                studioOverlay.setAlpha(original);
+                canvas.drawPath(path, studioOverlay);
+                if (finish == 2) {
+                    studioOverlay.setShader(null);
+                    studioOverlay.setStyle(Paint.Style.STROKE);
+                    studioOverlay.setColor(0x60ffffff);
+                    studioOverlay.setAlpha(original / 3);
+                    canvas.drawPath(path, studioOverlay);
+                    studioOverlay.setStyle(Paint.Style.FILL);
+                }
+            }
+        } else {
+            canvas.drawPath(path, p);
+        }
         if (gradientShader != null && isSelected && paintToUse == null) {
             int color = getColor(Theme.key_chat_outBubbleGradientSelectedOverlay);
             selectedPaint.setColor(ColorUtils.setAlphaComponent(color, (int) (Color.alpha(color) * alpha / 255f)));
@@ -743,7 +777,12 @@ public class MessageDrawable extends Drawable {
 
     private void generatePath(Path path, Rect bounds, int padding, int rad, int smallRad, int nearRad, int top, boolean drawFullBottom, boolean drawFullTop, boolean customPaint) {
         path.rewind();
-        if (currentType != TYPE_MEDIA && DesignEngine.isMaterial()) {
+        int shape = com.primmgram.design.Studio.Option.SHAPE.get();
+        if (currentType == TYPE_TEXT && shape != 0 && overrideRoundRadius == 0) {
+            rad = dp(shape == 1 ? 7 : 22);
+            nearRad = dp(shape == 1 ? 4 : 12);
+        }
+        if (currentType != TYPE_MEDIA && (DesignEngine.isMaterial() || shape != 0)) {
             final boolean full = drawFullBubble || currentType == TYPE_PREVIEW || customPaint;
             generateMaterialPath(path, bounds, padding, rad, nearRad, top, full || drawFullBottom, full || drawFullTop);
             return;

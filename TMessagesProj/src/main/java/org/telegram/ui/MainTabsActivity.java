@@ -116,8 +116,32 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         return newsTabShown ? 0 : 1;
     }
     /** Settings, or Calls when the user asked for that tab; with News there is no Calls tab. */
-    private static final int POSITION_CALLS_OR_SETTINGS = 2;
-    private static final int POSITION_PROFILE = 3;
+    private int POSITION_CALLS_OR_SETTINGS = 2;
+    private int POSITION_PROFILE = 3;
+    private long lastTabTap;
+    private int lastTabIndex = -1;
+
+    private void studioTabs() {
+        if (tabsView == null || tabs == null || viewPager == null) return;
+        boolean reversed = com.primmgram.design.Studio.Option.ORDER.get() == 1;
+        if (reversed != (POSITION_PROFILE == 2) && !viewPager.isTouch() && !viewPager.isManualScrolling()) {
+            POSITION_PROFILE = reversed ? 2 : 3;
+            POSITION_CALLS_OR_SETTINGS = reversed ? 3 : 2;
+            boolean pending = replaceFragmentAtPosition[2];
+            replaceFragmentAtPosition[2] = replaceFragmentAtPosition[3];
+            replaceFragmentAtPosition[3] = pending;
+            swapFragmentPositions(2, 3);
+        }
+        if (POSITION_PROFILE == 2) {
+            tabsView.bringChildToFront(tabs[INDEX_SETTINGS]);
+            tabsView.bringChildToFront(tabs[INDEX_CALLS]);
+        } else {
+            tabsView.bringChildToFront(tabs[INDEX_PROFILE]);
+        }
+        for (GlassTabView tab : tabs) tab.refreshStudioIcon();
+        selectTab(viewPager.getCurrentPosition(), false);
+        tabsView.requestLayout();
+    }
 
     private static final int INDEX_CHATS = 0;
     private static final int INDEX_NEWS = 1;
@@ -341,7 +365,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         checkUnreadCount(true);
         checkOptionalTabs();
         checkReplacedFragments(false);
+        studioTabs();
 
+        com.primmgram.ui.StreakWidget.refresh();
         showAccountChangeHint();
     }
 
@@ -417,6 +443,17 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                     return;
                 }
 
+                long tap = android.os.SystemClock.uptimeMillis();
+                int shortcut = com.primmgram.design.Studio.Option.DOUBLE.get();
+                boolean twice = lastTabIndex == index && tap - lastTabTap < android.view.ViewConfiguration.getDoubleTapTimeout();
+                lastTabIndex = index;
+                lastTabTap = tap;
+                if (twice && shortcut > 0) {
+                    lastTabIndex = -1;
+                    if (shortcut == 1) presentFragment(new com.primmgram.ui.StudioActivity());
+                    else presentFragment(new com.primmgram.ui.ModSettingsActivity());
+                    return;
+                }
                 final int position = indexToPosition(index); // News moves Chats: the position is the one now
 
                 if (viewPager.getCurrentPosition() == position) {
@@ -435,6 +472,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             tabsView.setViewVisible(view, true, false);
         }
         checkUi_optionalTabsVisible(false);
+        studioTabs();
 
         selectTab(viewPager.getCurrentPosition(), false);
 

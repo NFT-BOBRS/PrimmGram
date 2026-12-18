@@ -560,6 +560,16 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         return tab;
     }
 
+    public void refreshStudioIcon() {
+        boolean hide = com.primmgram.design.Studio.Option.HIDE.get() == 1;
+        setContentDescription(hide ? textView.getText() : null);
+        textView.setVisibility(hide ? INVISIBLE : VISIBLE);
+        View icon = backupImageView == null ? imageView : backupImageView;
+        icon.setTranslationY(hide ? dp(8) : 0);
+        icon.invalidate();
+        invalidate();
+    }
+
     public void updateUserAvatar(int currentAccount) {
         TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(UserConfig.getInstance(currentAccount).getClientUserId());
         AvatarDrawable avatarDrawable = new AvatarDrawable(user);
@@ -663,7 +673,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         // the indicator grows out from the icon's centre, as Material's does
         final float width = Math.min(Math.max(0f, cx * 2 - dp(2)), dpf2(INDICATOR_WIDTH) * lerp(.56f, 1f, progress));
         final float height = dpf2(INDICATOR_HEIGHT);
-        final float cy = dpf2(INDICATOR_CENTER_Y);
+        final float cy = dpf2(INDICATOR_CENTER_Y) + (textView.getVisibility() == INVISIBLE ? dp(8) : 0);
         tmpRectF.set(cx - width / 2f, cy - height / 2f, cx + width / 2f, cy + height / 2f);
         indicatorPaint.setColor(Theme.multAlpha(color, alpha));
         float radius = height * lerp(.32f, .50f, alpha);

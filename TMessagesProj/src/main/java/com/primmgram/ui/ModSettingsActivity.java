@@ -60,6 +60,9 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         }
         paletteCard.invalidate();
         items.add(UItem.asCustomShadow(paletteCard, 116));
+        items.add(UItem.asButton(50, R.drawable.msg_palette, getString(R.string.PgStudio)));
+        items.add(UItem.asButton(51, R.drawable.msg_fave, getString(R.string.PgWrapped)));
+        items.add(UItem.asShadow(getString(R.string.PgStudioInfo)));
         items.add(UItem.asHeader(getString(R.string.PrimmDesignTitle)));
         items.add(UItem.asButton(STYLE, R.drawable.primm_settings_design, getString(R.string.PrimmDesignSystem), StylePicker.currentName()));
         int font = Math.max(0, Math.min(FONT_NAMES.length - 1, PrimmGramSettings.chatFont()));
@@ -75,7 +78,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         items.add(UItem.asShadow(getString(R.string.PrimmLabelsHint)));
 
         items.add(UItem.asHeader(getString(R.string.PrimmEffects)));
-        UItem snow = UItem.asSwitchNoIcon(SNOW, getString(R.string.PrimmSnow)).setChecked(PrimmGramSettings.snowEnabled());
+        UItem snow = UItem.asSwitchNoIcon(SNOW, getString(com.primmgram.design.Studio.Option.EFFECT.get() == 0 ? R.string.PrimmSnow : R.string.PgWeatherOn)).setChecked(PrimmGramSettings.snowEnabled());
         snow.hideDivider = true;
         items.add(snow);
         if (PrimmGramSettings.snowEnabled()) {
@@ -86,7 +89,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
                     }));
         }
         items.add(UItem.asShadow(getString(MotionPolicy.ambientMotionEnabled()
-                ? R.string.PrimmSnowHint : R.string.PrimmModScrollPaused)));
+                ? R.string.PgWeatherInfo : R.string.PrimmModScrollPaused)));
 
         items.add(UItem.asHeader(getString(R.string.PrimmModIcons)));
         if (icons == null || icons.getContext() != getContext()) {
@@ -113,6 +116,8 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
             items.add(UItem.asShadow(getString(R.string.PrimmTrailInfo)));
         }
 
+        items.add(UItem.asButton(52, getString(R.string.PgWidget)));
+        items.add(UItem.asShadow(getString(R.string.PgWidgetHint)));
         items.add(UItem.asHeader(getString(R.string.PrimmModPrivate)));
         items.add(UItem.asSwitchNoIcon(STREAKS, getString(R.string.PrimmModStreaks)).setChecked(PrimmGramSettings.areStreaksEnabled()));
         if (PrimmGramSettings.areStreaksEnabled()) {
@@ -131,6 +136,9 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case 52: StreakWidget.pin(this); return;
+            case 50: presentFragment(new StudioActivity()); return;
+            case 51: presentFragment(new WrappedActivity()); return;
             case STYLE:
                 presentFragment(new DesignSettingsActivity());
                 return;

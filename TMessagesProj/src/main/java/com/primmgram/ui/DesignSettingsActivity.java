@@ -82,7 +82,7 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
             });
         }
         stylePicker.refresh();
-        items.add(UItem.asCustom(stylePicker, 124).setId(ID_STYLE));
+        items.add(UItem.asCustom(stylePicker, 236).setId(ID_STYLE));
         if (DesignEngine.isGlass()) {
             items.add(UItem.asHeader(getString(R.string.PrimmGlassTransparency)));
             items.add(segments(ID_GLASS_LEVEL, new String[]{getString(R.string.PrimmGlassLow),

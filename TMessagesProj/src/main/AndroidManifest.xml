@@ -725,6 +725,11 @@
             android:name=".voip.CallNotificationSoundProvider"
             android:exported="true"/>
 
+        <receiver android:name="com.primmgram.ui.StreakWidget" android:label="@string/PgWidget" android:exported="false">
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/primm_streak_info"/>
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+        </receiver>
+
         <receiver android:name=".ChatsWidgetProvider" android:exported="false">
             <meta-data android:name="android.appwidget.provider"
                 android:resource="@xml/chats_widget_info" />

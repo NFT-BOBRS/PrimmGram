@@ -96,6 +96,8 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
         adjustPanLayoutHelper = createAdjustPanLayoutHelper();
     }
 
+    protected void drawPrimmWallpaper(Canvas canvas, View host) {}
+
     private class BackgroundView extends View {
         public BackgroundView(Context context) {
             super(context);
@@ -306,6 +308,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
                     AndroidUtilities.runOnUIThread(staticChangedListener);
                 }
             }
+            drawPrimmWallpaper(canvas, this);
             if (themeAnimationValue != 1f) {
                 backgroundView.invalidate();
             }

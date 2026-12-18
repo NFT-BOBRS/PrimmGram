@@ -217,6 +217,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         observersGroup = getNotificationCenter()
             .createObserversGroup(this)
             .add(NotificationCenter.updateInterfaces)
+            .add(NotificationCenter.messagePlayingDidStart)
+            .add(NotificationCenter.messagePlayingDidReset)
+            .add(NotificationCenter.messagePlayingPlayStateChanged)
             .add(NotificationCenter.starBalanceUpdated)
             .add(NotificationCenter.newSuggestionsAvailable);
 
@@ -512,7 +515,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             if (listView != null) {
                 listView.adapter.update(true);
             }
-        } else if (id == NotificationCenter.updateInterfaces) {
+        } else if (id == NotificationCenter.updateInterfaces || id == NotificationCenter.messagePlayingDidStart
+                || id == NotificationCenter.messagePlayingDidReset || id == NotificationCenter.messagePlayingPlayStateChanged) {
             setInfo();
         } else if (id == NotificationCenter.newSuggestionsAvailable) {
             if (listView != null) {
@@ -540,7 +544,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         if (username != null) {
             sb.append(" • @").append(username);
         }
-        subtitleView.setText(sb);
+        String song = com.primmgram.ui.StudioActivity.song(currentAccount);
+        subtitleView.setText(song == null ? sb : song);
 
         versionView.setText(getVersionName());
     }
@@ -629,6 +634,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     @Override
     public void onResume() {
         super.onResume();
+        if (versionView != null) setInfo();
         if (listView.adapter != null) {
             listView.adapter.update(false);
         }

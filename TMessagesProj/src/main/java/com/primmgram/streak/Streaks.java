@@ -56,10 +56,23 @@ public final class Streaks {
         return data == null ? 0 : StreakLedger.read(data).count(now(account));
     }
 
+    public static int best(int account) {
+        UserConfig user = UserConfig.getInstance(account);
+        String prefix = "primm.streak.1." + user.getClientUserId() + ".";
+        int best = 0, time = now(account);
+        for (java.util.Map.Entry<String, ?> entry : user.getPreferences().getAll().entrySet()) {
+            if (entry.getKey().startsWith(prefix) && entry.getValue() instanceof String) {
+                best = Math.max(best, StreakLedger.read((String)entry.getValue()).count(time));
+            }
+        }
+        return best;
+    }
+
     private static void persist(int account, long peer, StreakLedger ledger) {
         UserConfig u = UserConfig.getInstance(account);
         long self = u.getClientUserId();
         u.getPreferences().edit().putString(key(self, peer), ledger.save()).apply();
+        com.primmgram.ui.StreakWidget.refresh();
         // Deliver after the current Telegram update has finished mutating the UI.
         AndroidUtilities.runOnUIThread(() -> {
             if (u.getClientUserId() == self) {

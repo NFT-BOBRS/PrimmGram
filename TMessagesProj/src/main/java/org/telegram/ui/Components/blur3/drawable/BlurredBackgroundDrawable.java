@@ -853,10 +853,14 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         if (prismRim != null) {
             Rect box = boundProps.boundsWithPadding;
             int tint = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
-            if (rimTone != tint || !rimBounds.equals(box)) {
+            boolean prism = com.primmgram.design.DesignEngine.isPrism();
+            if (rimTone != tint || !rimBounds.equals(box) || prism != prismMode) {
+                prismMode = prism;
                 rimTone = tint;
                 rimBounds.set(box);
-                prismRim.setShader(new android.graphics.LinearGradient(box.left, box.top, box.right, box.bottom,
+                if (prism) prismRim.setShader(new android.graphics.LinearGradient(box.left, box.top, box.right, box.bottom,
+                        new int[]{0xb77856ff,0xa847cfd7,0x99fc76b7}, null, Shader.TileMode.CLAMP));
+                else prismRim.setShader(new android.graphics.LinearGradient(box.left, box.top, box.right, box.bottom,
                         ColorUtils.setAlphaComponent(tint, 76), ColorUtils.setAlphaComponent(tint, 19), Shader.TileMode.CLAMP));
             }
             prismRim.setAlpha(getAlpha());
@@ -879,6 +883,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     private Paint prismRim;
     private Rect rimBounds;
     private int rimTone;
+    private boolean prismMode;
 
     /** Only for the navigation dock and composer. Follows the same path as the fill. */
     public BlurredBackgroundDrawable withPrismRim() {

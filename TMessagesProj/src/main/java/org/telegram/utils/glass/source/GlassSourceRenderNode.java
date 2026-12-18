@@ -75,11 +75,13 @@ public final class GlassSourceRenderNode implements GlassSource, BlurredBackgrou
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     public void setBlur(float radius) {
+        radius *= com.primmgram.design.Studio.scale(com.primmgram.design.Studio.Option.BLUR);
         renderNode.setRenderEffect(radius > 0 ? RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP) : null);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     public void setBlur(float radius, RenderEffect effect) {
+        radius *= com.primmgram.design.Studio.scale(com.primmgram.design.Studio.Option.BLUR);
         renderNode.setRenderEffect(RenderEffect.createChainEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP), effect));
     }
 

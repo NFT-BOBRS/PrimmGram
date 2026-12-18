@@ -51,7 +51,7 @@ public final class DesignSettings {
     private DesignSettings() {
     }
 
-    private static SharedPreferences prefs() {
+    static SharedPreferences prefs() {
         final Context context = ApplicationLoader.applicationContext;
         return context == null ? null : context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
@@ -92,13 +92,13 @@ public final class DesignSettings {
     /** Corner-radius multiplier (1 = Material). Stored for the customisation studio. */
     public static float cornerScale() {
         final SharedPreferences p = prefs();
-        return p == null ? 1f : p.getFloat("corner_scale", 1f);
+        return p == null ? 1f : Studio.scale(Studio.Option.CORNER);
     }
 
     /** Animation-speed multiplier (1 = Material). Stored for the customisation studio. */
     public static float motionSpeed() {
         final SharedPreferences p = prefs();
-        return p == null ? 1f : p.getFloat("motion_speed", 1f);
+        return p == null ? 1f : Studio.scale(Studio.Option.SPEED);
     }
 
     static int glassLevel() {

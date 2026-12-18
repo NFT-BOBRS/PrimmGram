@@ -110,6 +110,10 @@ public final class StreakLedger {
         return active() && i >= 0 && i < days.length() ? days.charAt(i) - '0' : 0;
     }
 
+    public static int level(int days) {
+        return days >= 365 ? 4 : days >= 100 ? 3 : days >= 30 ? 2 : days >= 7 ? 1 : 0;
+    }
+
     public int count(int now) {
         if (!active()) return 0;
         int last = day(now) - day(since);

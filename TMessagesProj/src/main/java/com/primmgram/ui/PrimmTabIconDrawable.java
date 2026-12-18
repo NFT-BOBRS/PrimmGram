@@ -41,7 +41,7 @@ public class PrimmTabIconDrawable extends Drawable {
     private final Path filledPath = new Path();
     private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final SpringValue selection = new SpringValue(MotionTokens.EXPRESSIVE_FAST_SPATIAL, 0f);
+    private final SpringValue selection = new SpringValue(com.primmgram.design.DesignEngine.motion().scaled(MotionTokens.EXPRESSIVE_FAST_SPATIAL), 0f);
     private int alpha = 255;
 
     public PrimmTabIconDrawable(PrimmGlyphs.Glyph glyph) {
@@ -75,7 +75,8 @@ public class PrimmTabIconDrawable extends Drawable {
             return;
         }
         final float p = selection.update(SystemClock.elapsedRealtime());
-        final float clamped = Math.max(0f, Math.min(1f, p));
+        int mode = com.primmgram.design.Studio.Option.ICON.get();
+        final float clamped = mode == 1 ? 0 : mode == 2 ? 1 : Math.max(0f, Math.min(1f, p));
         // swells mid-way; the spring's overshoot (p > 1) gives a short squash before it settles
         final float swell = 1f + 0.28f * p * (1f - p);
         final float unit = Math.min(b.width(), b.height()) / UNITS;

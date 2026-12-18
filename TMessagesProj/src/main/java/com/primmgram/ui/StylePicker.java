@@ -24,7 +24,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 
-/** Three local previews. Selecting one never touches account or chat preferences. */
+/** Local previews. Selecting one never touches account or chat preferences. */
 public final class StylePicker extends LinearLayout {
     public static String currentName() {
         return nameOf(DesignEngine.system());
@@ -32,6 +32,7 @@ public final class StylePicker extends LinearLayout {
 
     private static String nameOf(DesignSystem style) {
         switch (style) {
+            case PRISM: return "Prism UI";
             case LIQUID_GLASS: return getString(R.string.PrimmGlass);
             case CLASSIC: return getString(R.string.PrimmClassic);
             default: return getString(R.string.PrimmMaterial);
@@ -40,10 +41,15 @@ public final class StylePicker extends LinearLayout {
 
     StylePicker(Context context, Runnable onChange) {
         super(context);
-        setOrientation(HORIZONTAL);
+        setOrientation(VERTICAL);
+        LinearLayout row = null;
         setPadding(dp(9), dp(4), dp(9), dp(10));
         for (DesignSystem style : new DesignSystem[]{DesignSystem.MATERIAL3_EXPRESSIVE,
-                DesignSystem.LIQUID_GLASS, DesignSystem.CLASSIC}) {
+                DesignSystem.LIQUID_GLASS, DesignSystem.PRISM, DesignSystem.CLASSIC}) {
+            if (row == null || row.getChildCount() == 2) {
+                row = new LinearLayout(context);
+                addView(row, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
+            }
             Tile tile = new Tile(context, style);
             tile.setOnClickListener(v -> {
                 if (DesignEngine.system() == style) return;
@@ -52,18 +58,21 @@ public final class StylePicker extends LinearLayout {
                 onChange.run();
             });
             LayoutParams params = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1);
-            params.setMargins(dp(3), 0, dp(3), 0);
-            addView(tile, params);
+            params.setMargins(dp(3), dp(3), dp(3), dp(3));
+            row.addView(tile, params);
         }
         refresh();
     }
 
     void refresh() {
         for (int i = 0; i < getChildCount(); i++) {
-            Tile tile = (Tile) getChildAt(i);
-            tile.setSelected(tile.style == DesignEngine.system());
-            tile.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-            tile.invalidate();
+            LinearLayout row = (LinearLayout) getChildAt(i);
+            for (int j = 0; j < row.getChildCount(); j++) {
+                Tile tile = (Tile) row.getChildAt(j);
+                tile.setSelected(tile.style == DesignEngine.system());
+                tile.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+                tile.invalidate();
+            }
         }
     }
 
@@ -129,7 +138,13 @@ public final class StylePicker extends LinearLayout {
             float scale = Math.min(w / 82f, dp(44) / 44f);
             c.scale(scale, scale);
             int soft = ColorUtils.blendARGB(surface, accent, .32f);
-            if (style == DesignSystem.LIQUID_GLASS) {
+            if (style == DesignSystem.PRISM) {
+                brush.setColor(0xff8766ef);
+                c.drawCircle(-9, -3, 14, brush);
+                brush.setColor(0xff22c9c4);
+                c.drawCircle(10, 5, 13, brush);
+                shape(c,-25,-5,25,9,7,0x90ffffff);
+            } else if (style == DesignSystem.LIQUID_GLASS) {
                 brush.setColor(accent);
                 c.drawCircle(-12, -3, 16, brush);
                 brush.setColor(soft);
