@@ -29,6 +29,14 @@ public final class MaterialLayout {
         return unread ? Row.UNREAD : Row.PLAIN;
     }
 
+    /** Clamp drags beyond the track to the edge and keep logical indices stable in RTL. */
+    public static int segmentAt(float x, int left, int right, int count, boolean rtl) {
+        if (count <= 1 || right <= left) return 0;
+        int index = (int) ((x - left) * count / (right - left));
+        index = Math.max(0, Math.min(count - 1, index));
+        return rtl ? count - 1 - index : index;
+    }
+
     /** Leave room to interact with the list beside a localized extended action. */
     public static boolean fitsLabel(int limit, int side, int endPadding, int textWidth,
                                     int lineHeight, int verticalPadding) {

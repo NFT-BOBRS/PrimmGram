@@ -21,14 +21,13 @@ import com.primmgram.streak.Streaks;
 import org.telegram.messenger.R;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
 
 /** PrimmGram controls shared by accounts on this device. */
-public class ModSettingsActivity extends UniversalFragment {
+public class ModSettingsActivity extends PrimmSettingsFragment {
     private static final int STYLE = 1, TITLE = 3, SCROLL = 4;
-    private static final int STREAKS = 5, COUNTERS = 6, NEWS = 7, SNOW = 8, FONT = 20;
+    private static final int STREAKS = 5, COUNTERS = 6, NEWS = 7, SNOW = 8, SNOW_LEVEL = 10, TRAIL_LEVEL = 11, FONT = 20;
     private AppIconsSelectorCell icons;
     private Prism.PaletteCard paletteCard;
     private boolean fontsExpanded;
@@ -76,13 +75,15 @@ public class ModSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(R.string.PrimmLabelsHint)));
 
         items.add(UItem.asHeader(getString(R.string.PrimmEffects)));
-        items.add(UItem.asSwitchNoIcon(SNOW, getString(R.string.PrimmSnow)).setChecked(PrimmGramSettings.snowEnabled()));
+        UItem snow = UItem.asSwitchNoIcon(SNOW, getString(R.string.PrimmSnow)).setChecked(PrimmGramSettings.snowEnabled());
+        snow.hideDivider = true;
+        items.add(snow);
         if (PrimmGramSettings.snowEnabled()) {
-            items.add(UItem.asSlideView(new String[]{getString(R.string.PrimmSnowLight),
+            items.add(segments(SNOW_LEVEL, new String[]{getString(R.string.PrimmSnowLight),
                     getString(R.string.PrimmSnowMedium), getString(R.string.PrimmSnowHeavy)},
                     PrimmGramSettings.snowDensity(), value -> {
                         if (PrimmGramSettings.snowDensity() != value) PrimmGramSettings.setSnowDensity(value);
-                    }).setId(10));
+                    }));
         }
         items.add(UItem.asShadow(getString(MotionPolicy.ambientMotionEnabled()
                 ? R.string.PrimmSnowHint : R.string.PrimmModScrollPaused)));
@@ -101,7 +102,7 @@ public class ModSettingsActivity extends UniversalFragment {
 
         if (Build.VERSION.SDK_INT >= 31) {
             items.add(UItem.asHeader(getString(R.string.PrimmTrail)));
-            items.add(UItem.asSlideView(new String[]{getString(R.string.PrimmTrailOff), getString(R.string.PrimmTrailLow),
+            items.add(segments(TRAIL_LEVEL, new String[]{getString(R.string.PrimmTrailOff), getString(R.string.PrimmTrailLow),
                     getString(R.string.PrimmTrailMid), getString(R.string.PrimmTrailHigh)}, PrimmGramSettings.trailStrength(),
                     value -> {
                         if (PrimmGramSettings.trailStrength() != value) {

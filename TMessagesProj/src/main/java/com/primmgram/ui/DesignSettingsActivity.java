@@ -21,7 +21,6 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
 import org.telegram.ui.Components.UniversalAdapter;
-import org.telegram.ui.Components.UniversalFragment;
 import org.telegram.ui.ThemeActivity;
 
 import java.util.ArrayList;
@@ -30,7 +29,7 @@ import java.util.ArrayList;
  * Settings, Appearance: light, dark or system theme, and where the Material colours come from.
  * Every option applies at once and is kept on this device only.
  */
-public class DesignSettingsActivity extends UniversalFragment implements NotificationCenter.NotificationCenterDelegate {
+public class DesignSettingsActivity extends PrimmSettingsFragment implements NotificationCenter.NotificationCenterDelegate {
 
     private static final int ID_STYLE = 30, ID_GLASS_LEVEL = 33;
     private StylePicker stylePicker;
@@ -76,16 +75,19 @@ public class DesignSettingsActivity extends UniversalFragment implements Notific
         items.add(UItem.asHeader(getString(R.string.PrimmDesignSystem)));
         if (stylePicker == null || stylePicker.getContext() != getContext()) {
             stylePicker = new StylePicker(getContext(), () -> {
-                if (listView != null) listView.adapter.update(true);
+                if (listView != null) {
+                    styleSections(listView);
+                    listView.adapter.update(true);
+                }
             });
         }
         stylePicker.refresh();
         items.add(UItem.asCustom(stylePicker, 124).setId(ID_STYLE));
         if (DesignEngine.isGlass()) {
             items.add(UItem.asHeader(getString(R.string.PrimmGlassTransparency)));
-            items.add(UItem.asSlideView(new String[]{getString(R.string.PrimmGlassLow),
+            items.add(segments(ID_GLASS_LEVEL, new String[]{getString(R.string.PrimmGlassLow),
                     getString(R.string.PrimmGlassMedium), getString(R.string.PrimmGlassHigh)},
-                    DesignEngine.glassLevel(), DesignEngine::setGlassLevel).setId(ID_GLASS_LEVEL));
+                    DesignEngine.glassLevel(), DesignEngine::setGlassLevel));
         }
         items.add(UItem.asShadow(DesignEngine.isGlass() ? getString(R.string.PrimmGlassInfo) : null));
 

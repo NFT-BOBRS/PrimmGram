@@ -13,6 +13,19 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 public class MaterialLayoutTest {
+    @Test public void dragAcrossThreeAndFourChoices() {
+        for (int count : new int[]{3, 4}) {
+            for (int i = 0; i < count; i++) {
+                float center = 12 + (i + .5f) * 301 / count;
+                assertEquals(i, MaterialLayout.segmentAt(center, 12, 313, count, false));
+                assertEquals(count - 1 - i, MaterialLayout.segmentAt(center, 12, 313, count, true));
+            }
+            assertEquals(0, MaterialLayout.segmentAt(-100, 12, 313, count, false));
+            assertEquals(count - 1, MaterialLayout.segmentAt(420, 12, 313, count, false));
+            assertEquals(0, MaterialLayout.segmentAt(313, 12, 313, count, true));
+        }
+    }
+
     @Test public void checkedRowsWinOverPinsAndUnread() {
         for (boolean unread : new boolean[]{false, true}) {
             assertSame(Row.SELECTED, MaterialLayout.row(true, true, unread));

@@ -328,9 +328,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick);
         listView.setCaptureSectionsDecoratorAllowed(true);
-        listView.adapter.setApplyBackground(false);
-        listView.setSections();
-        listView.setSectionsDrawBackground(true);
+        com.primmgram.ui.PrimmSettingsFragment.styleSections(listView);
         BaseFragmentSimpleGlass.setListViewParams(listView, 0, 0, dp(12), additionNavigationBarHeight);
         listView.setClipToPadding(false);
         listView.addOnScrollListener(new RecyclerView.OnScrollListener() {
