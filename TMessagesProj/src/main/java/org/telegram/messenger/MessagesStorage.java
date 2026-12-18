@@ -5216,7 +5216,8 @@ public class MessagesStorage extends BaseController {
                         return;
                     }
                 }
-                GhostArchive.clearChat(database, currentAccount, did);
+                // Mode 3 removes an empty dialog after a remote deletion, not a user-initiated clear.
+                if (messagesOnly != 3) GhostArchive.clearChat(database, currentAccount, did);
                 if (DialogObject.isEncryptedDialog(did) || messagesOnly == 2) {
                     cursor = database.queryFinalized("SELECT data FROM messages_v2 WHERE uid = " + did);
                     ArrayList<File> filesToDelete = new ArrayList<>();

@@ -4606,6 +4606,7 @@ public class MessagesController extends BaseController implements NotificationCe
         resetingDialogs = false;
         lastStatusUpdateTime = 0;
         offlineSent = false;
+        offlineRetryAt = 0;
         registeringForPush = false;
         getDifferenceFirstSync = true;
         uploadingAvatar = null;

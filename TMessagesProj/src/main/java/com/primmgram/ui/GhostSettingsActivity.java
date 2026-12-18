@@ -67,11 +67,13 @@ public final class GhostSettingsActivity extends PrimmSettingsFragment {
         b.setMessage(getString(R.string.PgGhostConfirm));
         b.setNegativeButton(getString(R.string.Cancel), null);
         b.setPositiveButton(getString(R.string.Delete), (dialog, which) -> {
+            final long owner = getUserConfig().getClientUserId();
             clearing = true;
             if (disable) BIN.set(currentAccount, false);
             listView.adapter.update(true);
             GhostArchive.clearAll(currentAccount, success -> {
                 clearing = false;
+                if (owner == 0 || owner != getUserConfig().getClientUserId()) return;
                 if (!success && disable) BIN.set(currentAccount, true);
                 if (isFinished || getContext() == null || listView == null) return;
                 listView.adapter.update(true);
