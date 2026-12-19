@@ -24,27 +24,33 @@ import org.telegram.ui.ActionBar.Theme;
 
 /** One non-interactive drawing surface per app window. No system overlay permission. */
 public final class WindowSnow extends View implements View.OnAttachStateChangeListener,
-        NotificationCenter.NotificationCenterDelegate {
+        NotificationCenter.NotificationCenterDelegate, ViewTreeObserver.OnPreDrawListener {
     private final ViewGroup host;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private int count, effect;
+    private boolean registered, watching, focusLost;
+    private ViewTreeObserver observer;
     private final ViewTreeObserver.OnWindowFocusChangeListener focusChanged = focused -> {
-        if (focused) refresh();
-        else invalidate();
+        focusLost = !focused;
+        refresh();
     };
     private final Utilities.Callback<Boolean> powerChanged = ignored -> refresh();
-    private final OnLayoutChangeListener resize = (v, l, t, r, b, ol, ot, or, ob) -> {
-        if (r - l != or - ol || b - t != ob - ot) layout(0, 0, r - l, b - t);
-    };
-    private int count, effect;
-    private boolean showing, registered;
-    private ViewTreeObserver observer;
 
     public static void install(View root) {
-        if (!(root instanceof ViewGroup) || root.getTag(R.id.primm_window_snow) != null) return;
-        WindowSnow snow = new WindowSnow((ViewGroup) root);
-        root.setTag(R.id.primm_window_snow, snow);
-        root.addOnAttachStateChangeListener(snow);
-        if (root.isAttachedToWindow()) snow.onViewAttachedToWindow(root);
+        if (!(root instanceof ViewGroup)) return;
+        WindowSnow snow = (WindowSnow) root.getTag(R.id.primm_window_snow);
+        if (snow == null) {
+            snow = new WindowSnow((ViewGroup) root);
+            root.setTag(R.id.primm_window_snow, snow);
+            root.addOnAttachStateChangeListener(snow);
+        }
+        if (snow.registered) {
+            // Android can reuse the same decor without another attach or layout.
+            snow.focusLost = false;
+            snow.refresh();
+        } else if (root.isAttachedToWindow()) {
+            snow.onViewAttachedToWindow(root);
+        }
     }
 
     private WindowSnow(ViewGroup host) {
@@ -59,6 +65,7 @@ public final class WindowSnow extends View implements View.OnAttachStateChangeLi
     @Override public void onViewAttachedToWindow(View view) {
         if (registered || view.getRootView() != view) return;
         registered = true;
+        focusLost = false;
         observer = host.getViewTreeObserver();
         observer.addOnWindowFocusChangeListener(focusChanged);
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.primmSnowChanged);
@@ -69,44 +76,59 @@ public final class WindowSnow extends View implements View.OnAttachStateChangeLi
     @Override public void onViewDetachedFromWindow(View view) {
         if (!registered) return;
         registered = false;
+        stopWatching();
         if (observer != null && observer.isAlive()) observer.removeOnWindowFocusChangeListener(focusChanged);
         observer = null;
         LiteMode.removeOnPowerSaverAppliedListener(powerChanged);
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.primmSnowChanged);
-        hideSnow();
     }
 
     @Override public void didReceivedNotification(int id, int account, Object... args) {
         refresh();
     }
 
-    private void hideSnow() {
-        if (!showing) return;
-        showing = false;
-        host.removeOnLayoutChangeListener(resize);
-        host.getOverlay().remove(this);
+    private void stopWatching() {
+        if (watching && observer != null && observer.isAlive()) observer.removeOnPreDrawListener(this);
+        watching = false;
+        if (getParent() != null) host.getOverlay().remove(this);
     }
 
     private void refresh() {
-        if (!registered || !PrimmGramSettings.snowEnabled() || !MotionPolicy.ambientMotionEnabled()) {
-            hideSnow();
+        if (!registered || focusLost || !PrimmGramSettings.snowEnabled() || LiteMode.isPowerSaverApplied()) {
+            stopWatching();
             return;
         }
-        effect = com.primmgram.design.Studio.Option.EFFECT.get();
+        effect = Studio.Option.EFFECT.get();
         int density = PrimmGramSettings.snowDensity();
         count = density == 0 ? 20 : density == 1 ? 40 : 68;
-        if (!showing) {
-            showing = true;
-            host.addOnLayoutChangeListener(resize);
-            layout(0, 0, host.getWidth(), host.getHeight());
-            host.getOverlay().add(this);
+        if (!watching) {
+            observer.addOnPreDrawListener(this);
+            watching = true;
         }
+        host.invalidate();
         invalidate();
     }
 
+    // Attachment can precede both measurement and input focus. Use the first
+    // drawable frame, including on windows that never receive input focus.
+    @Override public boolean onPreDraw() {
+        if (!watching) return true;
+        int w = host.getWidth(), h = host.getHeight();
+        if (w <= 0 || h <= 0 || host.getWindowVisibility() != VISIBLE || !host.isShown()
+                || !MotionPolicy.animationsEnabled()) {
+            if (getParent() != null) host.getOverlay().remove(this);
+            return true;
+        }
+        if (getWidth() != w || getHeight() != h) layout(0, 0, w, h);
+        if (getParent() == null) {
+            host.getOverlay().add(this);
+            invalidate();
+        }
+        return true;
+    }
+
     @Override protected void onDraw(Canvas canvas) {
-        if (!showing || !host.hasWindowFocus() || host.getWindowVisibility() != VISIBLE ||
-                !MotionPolicy.animationsEnabled()) return;
+        if (!watching || host.getWindowVisibility() != VISIBLE) return;
         float dp = AndroidUtilities.density;
         float width = getWidth(), height = getHeight() + 12f * dp;
         long now = SystemClock.uptimeMillis() * (7 + 3 * Studio.Option.SPEED.get()) / 10;

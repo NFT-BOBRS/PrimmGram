@@ -96,16 +96,11 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
         adjustPanLayoutHelper = createAdjustPanLayoutHelper();
     }
 
-    protected void drawPrimmWallpaper(Canvas canvas, View host) {}
+    protected void drawPrimmWallpaper(Canvas canvas, com.primmgram.ui.MotionPolicy.AmbientView host) {}
 
-    private class BackgroundView extends View {
+    private class BackgroundView extends com.primmgram.ui.MotionPolicy.AmbientView {
         public BackgroundView(Context context) {
             super(context);
-        }
-
-        @Override public void onWindowFocusChanged(boolean focused) {
-            super.onWindowFocusChanged(focused);
-            if (focused) invalidate();
         }
 
         @Override

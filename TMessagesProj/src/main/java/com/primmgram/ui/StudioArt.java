@@ -4,7 +4,6 @@ package com.primmgram.ui;
 import android.content.Context;
 import android.graphics.*;
 import android.os.SystemClock;
-import android.view.View;
 import androidx.core.graphics.ColorUtils;
 import com.primmgram.design.DesignEngine;
 import com.primmgram.design.Studio;
@@ -20,12 +19,12 @@ public final class StudioArt {
     private LinearGradient gradient;
     private int lastW, lastH, lastBase, lastAccent, lastMode;
 
-    public void draw(Canvas c, View host, int mode, boolean preview) {
+    public void draw(Canvas c, MotionPolicy.AmbientView host, int mode, boolean preview) {
         int w = host.getWidth(), h = host.getHeight();
         if (w == 0 || h == 0 || mode <= 0) return;
         int base = Theme.getColor(Theme.key_windowBackgroundWhite);
         int tint = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
-        boolean animate = host.hasWindowFocus() && MotionPolicy.ambientMotionEnabled();
+        boolean animate = host.canAnimate();
         long period = (long) (18000 / Studio.scale(SPEED));
         float phase = animate ? (SystemClock.uptimeMillis() % period) * 6.283185f / period : 0;
         if (lastW != w || lastH != h || lastBase != base || lastAccent != tint || lastMode != mode) {
@@ -64,7 +63,7 @@ public final class StudioArt {
         if (animate) host.postInvalidateDelayed(preview ? 32 : 50);
     }
 
-    public static final class Preview extends View {
+    public static final class Preview extends MotionPolicy.AmbientView {
         private final StudioArt art = new StudioArt();
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path clip = new Path();
@@ -72,11 +71,6 @@ public final class StudioArt {
         private LinearGradient finish;
         private int finishWidth, finishColor;
         public Preview(Context context) { super(context); }
-
-        @Override public void onWindowFocusChanged(boolean focused) {
-            super.onWindowFocusChanged(focused);
-            if (focused) invalidate();
-        }
 
         @Override protected void onDraw(Canvas c) {
             int w=getWidth(), h=getHeight();

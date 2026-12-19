@@ -18383,7 +18383,7 @@ public class ChatActivity extends BaseFragment implements
             if (backgroundView != null) backgroundView.invalidate();
         }
 
-        @Override protected void drawPrimmWallpaper(Canvas canvas, View host) {
+        @Override protected void drawPrimmWallpaper(Canvas canvas, com.primmgram.ui.MotionPolicy.AmbientView host) {
             if (parentThemeDelegate != null || isCompactMode()) return;
             studioArt.draw(canvas, host, studioWall < 0 ? com.primmgram.design.Studio.Option.WALL.get() : studioWall, false);
         }

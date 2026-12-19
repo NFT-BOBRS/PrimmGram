@@ -7,9 +7,12 @@
 package com.primmgram.ui;
 
 import android.animation.ValueAnimator;
+import android.content.Context;
 import android.os.Build;
+import android.view.View;
 
 import org.telegram.messenger.LiteMode;
+import org.telegram.messenger.Utilities;
 
 /**
  * One place that decides how much PrimmGram animates. Motion that carries meaning (a state change)
@@ -19,6 +22,46 @@ import org.telegram.messenger.LiteMode;
 public final class MotionPolicy {
 
     private MotionPolicy() {
+    }
+
+    /** A visible window can draw before it receives its first input focus event. */
+    public static class AmbientView extends View {
+        private boolean focusLost;
+        private final Utilities.Callback<Boolean> powerChanged = ignored -> invalidate();
+
+        public AmbientView(Context context) {
+            super(context);
+        }
+
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            focusLost = false;
+            LiteMode.addOnPowerSaverAppliedListener(powerChanged);
+            invalidate();
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            LiteMode.removeOnPowerSaverAppliedListener(powerChanged);
+            super.onDetachedFromWindow();
+        }
+
+        @Override public void onWindowFocusChanged(boolean focused) {
+            super.onWindowFocusChanged(focused);
+            focusLost = !focused;
+            if (focused) invalidate();
+        }
+
+        @Override protected void onWindowVisibilityChanged(int visibility) {
+            super.onWindowVisibilityChanged(visibility);
+            if (visibility == VISIBLE) {
+                focusLost = false;
+                invalidate();
+            }
+        }
+
+        public boolean canAnimate() {
+            return !focusLost && getWindowVisibility() == VISIBLE && isShown() && ambientMotionEnabled();
+        }
     }
 
     /** A temporary hint only. Android still chooses the actual display mode. */

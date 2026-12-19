@@ -360,6 +360,14 @@ public class ApplicationLoader extends Application {
             }
 
             @Override
+            public void onActivityResumed(Activity activity) {
+                super.onActivityResumed(activity);
+                if (activity.getWindow() != null) {
+                    com.primmgram.ui.WindowSnow.install(activity.getWindow().getDecorView());
+                }
+            }
+
+            @Override
             public void onActivityStopped(Activity activity) {
                 final boolean wasInBackground = isBackground();
                 super.onActivityStopped(activity);

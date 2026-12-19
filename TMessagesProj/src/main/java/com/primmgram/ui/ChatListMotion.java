@@ -33,8 +33,8 @@ public final class ChatListMotion implements Runnable {
 
     public void refresh(boolean active) {
         stop();
-        boolean animate = active && MotionPolicy.ambientMotionEnabled();
-        strength = animate && Build.VERSION.SDK_INT >= 31 ? PrimmGramSettings.trailStrength() : 0;
+        // Keep the requested strength across temporary power-saving pauses.
+        strength = active && Build.VERSION.SDK_INT >= 31 ? PrimmGramSettings.trailStrength() : 0;
         list.invalidate();
     }
 
@@ -58,7 +58,7 @@ public final class ChatListMotion implements Runnable {
     @Override public void run() {
         posted = false;
         if (!list.isAttachedToWindow() || !MotionPolicy.ambientMotionEnabled()) {
-            stop();
+            resetTrail();
             return;
         }
         long now = SystemClock.uptimeMillis();
@@ -91,9 +91,13 @@ public final class ChatListMotion implements Runnable {
     }
 
     public void stop() {
+        strength = 0;
+        resetTrail();
+    }
+
+    private void resetTrail() {
         if (posted) list.removeCallbacks(this);
         posted = false;
-        strength = 0;
         level = velocity = 0;
         previous = 0;
         apply(0);
