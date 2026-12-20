@@ -1,0 +1,31 @@
+name: Attach signed PrimmGram 1.0 APK
+on:
+  push:
+    branches: ['ci/attach-android-1.0']
+    paths: ['.github/workflows/attach-android-1.0.yml']
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  attach:
+    if: github.repository == 'NFT-BOBRS/PrimmGram'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the exact signed artifact and attach it to the Android draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=NFT-BOBRS/PrimmGram
+          commit=9edb3608a057559503b3f082e404bc19810e3697
+          draft=490328376
+          test "$(gh api "repos/$repo/actions/runs/50665335130" --jq '.head_sha + ":" + .conclusion')" = "$commit:success"
+          gh run download 50665335130 --repo "$repo" -n PrimmGram-1.0-release-arm64-v8a-9edb360
+          mv PrimmGram-1.0-release-arm64-v8a-9edb360.apk PrimmGram-1.0-arm64.apk
+          echo '2a8d31c7bdda2562937a0b040e441135c29428a0d7ccf9579c149df67784c3e0  PrimmGram-1.0-arm64.apk' | sha256sum --check
+          test "$(gh api "repos/$repo/releases/$draft" --jq 'select(.draft and .tag_name == "v1.0" and (.assets | length) == 0) | .target_commitish')" = "$commit"
+          gh release upload v1.0 PrimmGram-1.0-arm64.apk --repo "$repo"
