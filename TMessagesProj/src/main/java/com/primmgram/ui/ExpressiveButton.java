@@ -53,7 +53,7 @@ public class ExpressiveButton extends TextView {
         this.style = style;
         setGravity(Gravity.CENTER);
         setSingleLine(true);
-        setTypeface(AndroidUtilities.getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_MEDIUM));
+        setTypeface(DesignEngine.isPixel() ? PixelArt.font(true) : AndroidUtilities.getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_MEDIUM));
         setTextSize(TypedValue.COMPLEX_UNIT_DIP, TypeScale.TITLE_MEDIUM);
         setPadding(dp(24), 0, dp(24), 0);
         setMinHeight(dp(40));
@@ -92,7 +92,7 @@ public class ExpressiveButton extends TextView {
         fillPaint.setColor(container);
         strokePaint.setColor(DesignEngine.color(ColorRole.OUTLINE_VARIANT));
         labelColor = label;
-        if (DesignEngine.isGlass()) {
+        if (DesignEngine.hasCustomButtons()) {
             int tint = isEnabled() ? container : ColorUtils.setAlphaComponent(label, 31);
             if (getBackground() instanceof GlassButtonDrawable) {
                 ((GlassButtonDrawable) getBackground()).setFillColor(tint);
@@ -129,7 +129,7 @@ public class ExpressiveButton extends TextView {
     @Override
     protected void drawableStateChanged() {
         super.drawableStateChanged();
-        if (press != null && !DesignEngine.isGlass()) {
+        if (press != null && !DesignEngine.hasCustomButtons()) {
             press.setTarget(isPressed() ? 1f : 0f, SystemClock.elapsedRealtime(), animationsEnabled());
             invalidate();
         }

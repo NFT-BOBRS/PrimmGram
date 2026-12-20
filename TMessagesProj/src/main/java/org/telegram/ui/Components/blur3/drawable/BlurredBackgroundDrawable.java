@@ -829,6 +829,14 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             return;
         }
 
+        if (materialFill != null && com.primmgram.design.DesignEngine.isPixel() && Color.alpha(backgroundColor) != 0) {
+            Rect b = boundProps.boundsWithPadding;
+            materialFill.setColor(backgroundColor);
+            materialFill.setAlpha(getAlpha());
+            com.primmgram.ui.PixelArt.box(canvas, materialFill, b.left, b.top, b.right, b.bottom, dp(3));
+            com.primmgram.ui.PixelArt.bevel(canvas, materialFill, b.left, b.top, b.right, b.bottom, getAlpha(), false);
+            return;
+        }
         if (materialFill != null && com.primmgram.design.DesignEngine.system() == com.primmgram.design.DesignSystem.MATERIAL3_EXPRESSIVE
                 && Color.alpha(backgroundColor) != 0) {
             materialFill.setColor(backgroundColor);

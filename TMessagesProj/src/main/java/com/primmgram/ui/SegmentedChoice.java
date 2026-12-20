@@ -75,7 +75,7 @@ final class SegmentedChoice extends LinearLayout {
             RadioButton button = (RadioButton) getChildAt(i);
             button.setChecked(i == selected);
             button.setTextColor(i == selected ? text : Theme.multAlpha(text, .73f));
-            button.setTypeface(i == selected ? AndroidUtilities.bold() : android.graphics.Typeface.DEFAULT);
+            button.setTypeface(DesignEngine.isPixel() ? PixelArt.font(i == selected) : i == selected ? AndroidUtilities.bold() : android.graphics.Typeface.DEFAULT);
         }
         moveTo(selected);
     }
@@ -132,7 +132,7 @@ final class SegmentedChoice extends LinearLayout {
         float room = (w - getPaddingLeft() - getPaddingRight()) / (float) getChildCount() - dp(6);
         float size = dp(getChildCount() > 3 ? 13 : 14);
         android.text.TextPaint measure = new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);
-        measure.setTypeface(AndroidUtilities.bold());
+        measure.setTypeface(PixelArt.heading());
         measure.setTextSize(size);
         float widest = 1;
         for (int i = 0; i < getChildCount(); i++) {
@@ -149,19 +149,28 @@ final class SegmentedChoice extends LinearLayout {
         int base = Theme.getColor(Theme.key_windowBackgroundWhite);
         int accent = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
         boolean glass = DesignEngine.isGlass();
+        boolean pixel = DesignEngine.isPixel();
         box.set(getPaddingLeft(), getPaddingTop(), getWidth()-getPaddingRight(), getHeight()-getPaddingBottom());
         float radius = box.height() * .5f;
         paint.setColor(ColorUtils.blendARGB(base, accent, glass ? .11f : .085f));
-        canvas.drawRoundRect(box, radius, radius, paint);
+        if (pixel) PixelArt.box(canvas,paint,box.left,box.top,box.right,box.bottom,dp(3));
+        else canvas.drawRoundRect(box, radius, radius, paint);
 
         float progress = Math.max(0, Math.min(getChildCount()-1, position.update(SystemClock.uptimeMillis())));
         View first = getChildAt(0);
         float step = getChildAt(1).getLeft() - first.getLeft();
         float left = first.getLeft() + step * progress;
+        if (pixel) left = Math.round(left/dp(2))*dp(2);
         box.left = left;
         box.right = left + first.getWidth();
         box.inset(dp(3), dp(3));
         paint.setColor(ColorUtils.blendARGB(base, accent, glass ? .26f : .32f));
+        if (pixel) {
+            PixelArt.box(canvas,paint,box.left,box.top,box.right,box.bottom,dp(2));
+            PixelArt.bevel(canvas,paint,box.left,box.top,box.right,box.bottom,255,false);
+            if (position.isRunning()) postInvalidateOnAnimation();
+            return;
+        }
         canvas.drawRoundRect(box, radius, radius, paint);
         if (glass) {
             paint.setShader(sheen);

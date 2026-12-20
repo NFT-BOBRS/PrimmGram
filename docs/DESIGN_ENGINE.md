@@ -5,10 +5,15 @@ from it through Telegram's own theme, so every screen follows without per-screen
 
 ## Design systems
 
-Settings → Mod settings → Interface style offers Material 3 Expressive (default), Liquid Glass
-and Classic. The first two share PrimmGram's Material layout, Prism branding, icon set and
-colour preferences. Classic keeps the original layout. All three retain mod settings.
-Snow, streaks, launcher icons, chat fonts and profile badges are independent of the style.
+Settings → Mod settings → Interface style offers Material 3 Expressive (default), Liquid Glass,
+Prism UI, Classic and Pixel · 8-bit. Classic keeps the original layout. All five retain mod settings,
+launcher icons, snow, streaks and profile badges.
+
+Pixel uses stepped edges for controls and text bubbles, bitmap-style navigation icons and the
+bundled Primm Grid fonts. Its chat font and Studio wallpaper have separate preferences. Switching
+back restores the previous choices. A wallpaper set for a single conversation takes precedence.
+Studio's Pixel peaks landscape follows the active day or night theme. Photos and emoji keep their
+original resolution. The optional weather effects follow the same grid as the controls.
 
 Liquid Glass has three transparency levels for buttons and live surfaces. Live blur surfaces use a lighter tint and a bright
 rim. Refraction uses the existing Android 13+ renderer where enabled by the device and power

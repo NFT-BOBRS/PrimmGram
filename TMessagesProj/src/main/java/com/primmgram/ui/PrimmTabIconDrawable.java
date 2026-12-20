@@ -77,6 +77,13 @@ public class PrimmTabIconDrawable extends Drawable {
         final float p = selection.update(SystemClock.elapsedRealtime());
         int mode = com.primmgram.design.Studio.Option.ICON.get();
         final float clamped = mode == 1 ? 0 : mode == 2 ? 1 : Math.max(0f, Math.min(1f, p));
+        if (com.primmgram.design.DesignEngine.isPixel()) {
+            fillPaint.setAlpha(alpha);
+            PixelArt.tab(canvas,fillPaint,glyph,b.exactCenterX(),b.exactCenterY(),
+                    Math.min(b.width(),b.height())*.86f,clamped>=.5f);
+            if (selection.isRunning()) invalidateSelf();
+            return;
+        }
         // swells mid-way; the spring's overshoot (p > 1) gives a short squash before it settles
         final float swell = 1f + 0.28f * p * (1f - p);
         final float unit = Math.min(b.width(), b.height()) / UNITS;

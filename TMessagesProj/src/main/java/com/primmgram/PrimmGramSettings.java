@@ -56,16 +56,18 @@ public final class PrimmGramSettings {
     }
 
     public static int chatFont() {
-        return prefs().getInt("chat_font", 0);
+        return com.primmgram.design.DesignEngine.isPixel()
+                ? prefs().getInt("pixel_chat_font", 4) : prefs().getInt("chat_font", 0);
     }
 
     public static void setChatFont(int font) {
-        prefs().edit().putInt("chat_font", font).apply();
+        prefs().edit().putInt(com.primmgram.design.DesignEngine.isPixel() ? "pixel_chat_font" : "chat_font", font).apply();
     }
 
     public static android.graphics.Typeface typeface(int font, boolean bold) {
         String family;
         switch (font) {
+            case 4: return com.primmgram.ui.PixelArt.font(bold);
             case 1: family = "serif"; break;
             case 2: family = "sans-serif-condensed"; break;
             case 3: family = "monospace"; break;

@@ -4459,7 +4459,7 @@ public class Theme {
     }
 
     public static Drawable createSimpleSelectorCircleDrawable(int size, int defaultColor, int pressedColor) {
-        if (com.primmgram.design.DesignEngine.isGlass()) {
+        if (com.primmgram.design.DesignEngine.hasCustomButtons()) {
             return new com.primmgram.ui.GlassButtonDrawable(defaultColor, pressedColor);
         }
         OvalShape ovalShape = new OvalShape();
@@ -4559,7 +4559,7 @@ public class Theme {
     }
 
     public static Drawable createSimpleSelectorRoundRectDrawable(int rad, int defaultColor, int pressedColor, int maskColor) {
-        if (com.primmgram.design.DesignEngine.isGlass()) {
+        if (com.primmgram.design.DesignEngine.hasCustomButtons()) {
             return new com.primmgram.ui.GlassButtonDrawable(defaultColor, pressedColor);
         }
         return createSimpleSelectorRoundRectDrawable(rad, rad, rad, rad, defaultColor, pressedColor, maskColor);
@@ -4600,7 +4600,7 @@ public class Theme {
     }
 
     public static Drawable dialogButtonSelector(int color) {
-        if (com.primmgram.design.DesignEngine.isGlass()) {
+        if (com.primmgram.design.DesignEngine.hasCustomButtons()) {
             return new com.primmgram.ui.GlassButtonDrawable(multAlpha(color, .10f), multAlpha(color, .16f));
         }
         return getRoundRectSelectorDrawable(dp(20), color);
@@ -4906,7 +4906,7 @@ public class Theme {
             return filledCircle(null, backgroundColor, radius);
         }
         public static Drawable filledCircle(Drawable background, int backgroundColor, float radius) {
-            if (com.primmgram.design.DesignEngine.isGlass() && background == null && radius == RADIUS_TO_BOUNDS) {
+            if (com.primmgram.design.DesignEngine.hasCustomButtons() && background == null && radius == RADIUS_TO_BOUNDS) {
                 return new com.primmgram.ui.GlassButtonDrawable(backgroundColor, calcRippleColor(backgroundColor));
             }
             return createCircle(background, calcRippleColor(backgroundColor), radius);
@@ -4952,7 +4952,7 @@ public class Theme {
             return createRect(backgroundColor, calcRippleColor(backgroundColor));
         }
         public static Drawable filledRect(int backgroundColor, float ...radii) {
-            if (com.primmgram.design.DesignEngine.isGlass() && radii.length == 1 && radii[0] > 0) {
+            if (com.primmgram.design.DesignEngine.hasCustomButtons() && radii.length == 1 && radii[0] > 0) {
                 return new com.primmgram.ui.GlassButtonDrawable(backgroundColor, calcRippleColor(backgroundColor));
             }
             return createRect(backgroundColor, calcRippleColor(backgroundColor), radii);

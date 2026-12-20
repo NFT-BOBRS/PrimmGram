@@ -3,7 +3,7 @@ package com.primmgram.design;
 
 /** Versioned clipboard format. No account, chat, permissions or navigation data. */
 public final class ThemeCode {
-    private static final int[] MAX = {2, 2, 2, 2, 3, 2, 2, 4};
+    private static final int[] MAX = {2, 2, 2, 2, 4, 2, 2, 4};
     private static final String[] SOURCES = {"theme", "custom", "dynamic", "primmgram"};
     public final DesignSystem style;
     public final String source;

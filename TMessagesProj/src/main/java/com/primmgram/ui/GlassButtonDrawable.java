@@ -27,6 +27,8 @@ import org.telegram.ui.Cells.BaseCell;
 /** Keeps Telegram's ripple and recolourable first layer. Never takes over the view's touch listener. */
 public final class GlassButtonDrawable extends BaseCell.RippleDrawableSafe {
     private final SpringValue press = new SpringValue(DesignEngine.motion().scaled(MotionTokens.EXPRESSIVE_FAST_SPATIAL), 0);
+    private final android.graphics.Path pixelClip = new android.graphics.Path();
+    private final Paint pixelEdge = new Paint();
     private final Paint light = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Matrix matrix = new Matrix();
@@ -53,7 +55,7 @@ public final class GlassButtonDrawable extends BaseCell.RippleDrawableSafe {
     }
 
     private static ShapeDrawable capsule(int color) {
-        final float r = AndroidUtilities.dp(512);
+        final float r = DesignEngine.isPixel() ? 0 : AndroidUtilities.dp(512);
         ShapeDrawable shape = new ShapeDrawable(new RoundRectShape(new float[]{r,r,r,r,r,r,r,r}, null, null));
         shape.getPaint().setColor(color);
         return shape;
@@ -64,6 +66,11 @@ public final class GlassButtonDrawable extends BaseCell.RippleDrawableSafe {
         super.onBoundsChange(bounds);
         if (body == null || bounds.isEmpty()) return;
         body.set(bounds);
+        if (DesignEngine.isPixel()) {
+            pixelClip.rewind();
+            PixelArt.path(pixelClip,body.left,body.top,body.right,body.bottom,AndroidUtilities.dp(3),true,true);
+            return;
+        }
         float inset = edge.getStrokeWidth() / 2f;
         body.inset(inset, inset);
         edge.setShader(new LinearGradient(body.left, body.top, body.right, body.bottom,
@@ -106,6 +113,15 @@ public final class GlassButtonDrawable extends BaseCell.RippleDrawableSafe {
     public void draw(Canvas canvas) {
         if (body.isEmpty() || getBounds().isEmpty()) return;
         final float p = press.update(SystemClock.uptimeMillis());
+        if (DesignEngine.isPixel()) {
+            int layer = canvas.save();
+            if (!pixelClip.isEmpty()) canvas.clipPath(pixelClip);
+            super.draw(canvas);
+            PixelArt.bevel(canvas,pixelEdge,body.left,body.top,body.right,body.bottom,getAlpha(),p>.45f);
+            canvas.restoreToCount(layer);
+            if (press.isRunning()) invalidateSelf();
+            return;
+        }
         final float fx = touched ? x : body.centerX();
         final float fy = touched ? y : body.centerY();
         final int save = canvas.save();

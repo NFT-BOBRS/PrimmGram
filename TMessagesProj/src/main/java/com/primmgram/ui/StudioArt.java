@@ -13,6 +13,7 @@ import static com.primmgram.design.Studio.Option.*;
 
 /** Reusable, resolution-independent wallpaper. Also drives the Studio sample. */
 public final class StudioArt {
+    private final PixelWallpaper landscape = new PixelWallpaper();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path wave = new Path();
     private final Matrix matrix = new Matrix();
@@ -22,6 +23,10 @@ public final class StudioArt {
     public void draw(Canvas c, MotionPolicy.AmbientView host, int mode, boolean preview) {
         int w = host.getWidth(), h = host.getHeight();
         if (w == 0 || h == 0 || mode <= 0) return;
+        if (mode == 4) {
+            landscape.draw(c,0,0,w,h,Theme.isCurrentThemeDark());
+            return;
+        }
         int base = Theme.getColor(Theme.key_windowBackgroundWhite);
         int tint = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
         boolean animate = host.canAnimate();
@@ -78,10 +83,12 @@ public final class StudioArt {
             int save=c.save();
             clip.rewind();
             box.set(dp(10),dp(6),w-dp(10),h-dp(6));
-            clip.addRoundRect(box,r,r,Path.Direction.CW);
+            if (DesignEngine.isPixel()) PixelArt.path(clip,box.left,box.top,box.right,box.bottom,dp(4),true,true);
+            else clip.addRoundRect(box,r,r,Path.Direction.CW);
             c.clipPath(clip);
             c.drawColor(Theme.getColor(Theme.key_windowBackgroundGray));
-            art.draw(c,this,WALL.get(),true);
+            art.draw(c,this,Studio.wallpaper().get(),true);
+            p.setTypeface(DesignEngine.isPixel() ? PixelArt.font(true) : null);
             int tint = DesignEngine.isPrism() ? 0xff916aff : Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
             if (w > 0 && (finish == null || finishWidth != w || finishColor != tint)) {
                 finishWidth = w;
@@ -97,8 +104,11 @@ public final class StudioArt {
                 float radius=SHAPE.get()==1?dp(7):SHAPE.get()==2?dp(21):r;
                 p.setColor(bg);
                 if (FILL.get()==2) p.setAlpha(210);
-                c.drawRoundRect(x,y,x+width,y+dp(42),radius,radius,p);
-                if (FILL.get()!=0 || DesignEngine.isPrism()) {
+                if (DesignEngine.isPixel()) {
+                    PixelArt.box(c,p,x,y,x+width,y+dp(42),dp(3));
+                    PixelArt.bevel(c,p,x,y,x+width,y+dp(42),220,false);
+                } else c.drawRoundRect(x,y,x+width,y+dp(42),radius,radius,p);
+                if (!DesignEngine.isPixel() && (FILL.get()!=0 || DesignEngine.isPrism())) {
                     p.setShader(finish);
                     p.setAlpha(255);
                     c.drawRoundRect(x,y,x+width,y+dp(42),radius,radius,p);

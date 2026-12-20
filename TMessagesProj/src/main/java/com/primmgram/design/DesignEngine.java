@@ -47,6 +47,14 @@ public final class DesignEngine {
         return system() == DesignSystem.LIQUID_GLASS || isPrism();
     }
 
+    public static boolean isPixel() {
+        return system() == DesignSystem.PIXEL;
+    }
+
+    public static boolean hasCustomButtons() {
+        return isGlass() || isPixel();
+    }
+
     public static boolean isPrism() {
         return system() == DesignSystem.PRISM;
     }
@@ -90,7 +98,7 @@ public final class DesignEngine {
     public static ShapeTokens shapes() {
         ShapeTokens s = shapes;
         if (s == null) {
-            shapes = s = new ShapeTokens(DesignSettings.cornerScale());
+            shapes = s = new ShapeTokens(isPixel() ? 0f : DesignSettings.cornerScale());
         }
         return s;
     }
@@ -184,11 +192,16 @@ public final class DesignEngine {
     public static void invalidate() {
         lightScheme = null;
         darkScheme = null;
+        DesignSystem previous = system;
         system = null;
         glassLevel = -1;
         shapes = null;
         motion = null;
         AndroidUtilities.runOnUIThread(() -> {
+            if ((previous == DesignSystem.PIXEL) != isPixel()) {
+                Theme.applyPrimmChatFont();
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmAppearanceChanged);
+            }
             final Theme.ThemeInfo theme = Theme.getActiveTheme();
             if (theme != null && LaunchActivity.instance != null) {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needSetDayNightTheme, theme, Theme.isCurrentThemeNight(), null, -1);

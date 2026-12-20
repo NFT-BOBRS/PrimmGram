@@ -842,6 +842,14 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
     }
 
     private void drawCorner(Canvas canvas, int corner, float left, float top, float right, float bottom) {
+        if (com.primmgram.design.DesignEngine.isPixel()) {
+            float s = Math.min(AndroidUtilities.dp(3), (right-left)/2f);
+            boolean rightSide = (corner & 1) != 0, bottomSide = corner >= 2;
+            float x = rightSide ? right : left, y = bottomSide ? bottom : top;
+            canvas.drawRect(rightSide?x-2*s:x,bottomSide?y-s:y,rightSide?x:x+2*s,bottomSide?y:y+s,backgroundPaint);
+            canvas.drawRect(rightSide?x-s:x,bottomSide?y-2*s:y+s,rightSide?x:x+s,bottomSide?y-s:y+2*s,backgroundPaint);
+            return;
+        }
         final int srcLeft = (corner & 1) == 0 ? 0 : bitmapSize;
         final int srcTop = corner < 2 ? 0 : bitmapSize;
         if (collectingCornerVertices) {

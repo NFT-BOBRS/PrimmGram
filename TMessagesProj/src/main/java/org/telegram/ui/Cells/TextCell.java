@@ -98,6 +98,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
         leftPadding = left;
 
         textView = new SimpleTextView(context);
+        if (com.primmgram.design.DesignEngine.isPixel()) textView.setTypeface(com.primmgram.ui.PixelArt.font(false));
         ThemeBind.textColor(textView, dialog ? Theme.key_dialogTextBlack : Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
         textView.setTextSize(16);
         textView.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
@@ -112,6 +113,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
         addView(subtitleView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT));
 
         valueTextView = new AnimatedTextView(context, false, true, true);
+        if (com.primmgram.design.DesignEngine.isPixel()) valueTextView.setTypeface(com.primmgram.ui.PixelArt.font(false));
         ThemeBind.textColor(valueTextView, dialog ? Theme.key_dialogTextBlue2 : Theme.key_windowBackgroundWhiteValueText, resourcesProvider);
         valueTextView.setPadding(0, dp(18), 0, dp(18));
         valueTextView.setTextSize(dp(16));

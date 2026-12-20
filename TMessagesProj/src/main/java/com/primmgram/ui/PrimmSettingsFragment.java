@@ -23,7 +23,7 @@ public abstract class PrimmSettingsFragment extends UniversalFragment {
         list.adapter.setApplyBackground(false);
         // Clear the entire viewport first, even when an animating card only covers part of its row.
         list.setSectionsDrawingMode(RecyclerListView.SectionsDrawingMode.FULL_BACKGROUND);
-        list.setSections(dp(12), dp(DesignEngine.isGlass() ? 26 : DesignEngine.isMaterial() ? 22 : 16), false);
+        list.setSections(dp(12), dp(DesignEngine.isPixel() ? 6 : DesignEngine.isGlass() ? 26 : DesignEngine.isMaterial() ? 22 : 16), false);
         list.setSectionsDrawBackground(true);
     }
 

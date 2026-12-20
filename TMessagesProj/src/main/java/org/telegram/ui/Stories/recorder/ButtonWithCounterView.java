@@ -42,7 +42,7 @@ import org.telegram.ui.Components.ScaleStateListAnimator;
 
 public class ButtonWithCounterView extends FrameLayout implements Loadable, Theme.Colorable {
 
-    private final boolean glass = com.primmgram.design.DesignEngine.isGlass();
+    private final boolean glass = com.primmgram.design.DesignEngine.hasCustomButtons();
     private Theme.ResourcesProvider resourcesProvider;
 
     // PrimmGram: with Material 3 Expressive, buttons are fully rounded by default (Material's 48dp button: 24dp corners);

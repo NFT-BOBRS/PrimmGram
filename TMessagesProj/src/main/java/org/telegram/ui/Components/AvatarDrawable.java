@@ -130,7 +130,7 @@ public class AvatarDrawable extends Drawable {
         super();
         this.resourcesProvider = resourcesProvider;
         namePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        namePaint.setTypeface(AndroidUtilities.bold());
+        namePaint.setTypeface(com.primmgram.ui.PixelArt.heading());
         namePaint.setTextSize(dp(18));
     }
 
@@ -658,7 +658,10 @@ public class AvatarDrawable extends Drawable {
                 canvas.save();
                 canvas.rotate(-45, size / 2.0f, size / 2.0f);
             }
-            if (roundRadius > 0) {
+            if (avatarType == AVATAR_TYPE_NORMAL && !rotate45Background && !drawDeleted
+                    && customIconDrawable == null && com.primmgram.design.DesignEngine.isPixel()) {
+                com.primmgram.ui.PixelArt.box(canvas,backgroundPaint,0,0,size,size,Math.max(1,size/9));
+            } else if (roundRadius > 0) {
                 AndroidUtilities.rectTmp.set(0, 0, size, size);
                 canvas.drawRoundRect(AndroidUtilities.rectTmp, roundRadius, roundRadius, backgroundPaint);
             } else {

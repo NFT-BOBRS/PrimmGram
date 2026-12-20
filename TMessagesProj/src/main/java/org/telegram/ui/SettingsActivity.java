@@ -450,7 +450,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         titleView = new TextView(context);
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, DesignEngine.isMaterial() ? 24 : 22);
-        titleView.setTypeface(AndroidUtilities.bold());
+        titleView.setTypeface(com.primmgram.ui.PixelArt.heading());
         titleView.setGravity(Gravity.CENTER);
         titleView.setSingleLine();
         titleView.setEllipsize(TextUtils.TruncateAt.END);
@@ -1132,7 +1132,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             textView = new SimpleTextView(context);
             textView.setTextSize(15);
-            textView.setTypeface(AndroidUtilities.bold());
+            textView.setTypeface(com.primmgram.ui.PixelArt.heading());
             ThemeBind.textColor(textView, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
 
             botDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(textView, dp(24), AnimatedEmojiDrawable.CACHE_TYPE_EMOJI_STATUS);
@@ -1154,7 +1154,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             counterView = new TextView(context);
             counterView.setPadding(dp(6.66f), 0, dp(6.66f), 0);
             counterView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11);
-            counterView.setTypeface(AndroidUtilities.bold());
+            counterView.setTypeface(com.primmgram.ui.PixelArt.heading());
             counterView.setGravity(Gravity.CENTER);
             ThemeBind.textColor(counterView, Theme.key_featuredStickers_buttonText, resourcesProvider);
             ThemeBind.fillBackground(counterView, Theme.createRoundRectDrawable(dp(10), Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)), ThemeBind.of(Theme.key_featuredStickers_addButton), resourcesProvider);
@@ -1339,7 +1339,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             titleView = new TextView(context);
             titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
-            if (DesignEngine.isMaterial()) titleView.setTypeface(AndroidUtilities.bold());
+            if (DesignEngine.isMaterial()) titleView.setTypeface(com.primmgram.ui.PixelArt.heading());
             textLayout.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 0));
 
             subtitleView = new TextView(context);
@@ -1353,6 +1353,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             valueView = new TextView(context);
             valueView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, DesignEngine.isMaterial() ? 14 : 16);
+            if (DesignEngine.isPixel()) {
+                subtitleView.setTypeface(com.primmgram.ui.PixelArt.font(false));
+                valueView.setTypeface(com.primmgram.ui.PixelArt.font(false));
+            }
             if (LocaleController.isRTL) {
                 addView(valueView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 20, 0, 0, 0));
                 addView(textLayout, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1, Gravity.CENTER_VERTICAL | Gravity.FILL_HORIZONTAL, materialIcon() ? 34 : 20, 0, mini ? 12 : materialIcon() ? 13 : 18, 0));
@@ -1428,6 +1432,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             float x = LocaleController.isRTL ? dp(19) : getWidth() - dp(19);
             float y = getHeight() / 2f;
             float step = LocaleController.isRTL ? -dp(4) : dp(4);
+            if (DesignEngine.isPixel()) {
+                for (int i = -2; i <= 2; i++) {
+                    float col = x + (1 - Math.abs(i))*step/2;
+                    canvas.drawRect(col, y+i*dp(2), col+dp(3), y+(i+1)*dp(2),arrow);
+                }
+                return;
+            }
             canvas.drawLine(x - step / 2, y - dp(4), x + step / 2, y, arrow);
             canvas.drawLine(x + step / 2, y, x - step / 2, y + dp(4), arrow);
         }
@@ -1466,7 +1477,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             private int topColor;
             private boolean material;
             private LinearGradient tonal;
-            int materialIconColor;
+            int materialIconColor, pixelFill;
 
             public void setColor(int topColor, int bottomColor) {
                 this.topColor = topColor;
@@ -1480,6 +1491,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 material = true;
                 tonal = new LinearGradient(0, 0, dp(40), dp(40), palette.tone(dark ? 38 : 94),
                         palette.tone(dark ? 23 : 81), Shader.TileMode.CLAMP);
+                pixelFill = palette.tone(dark ? 30 : 88);
                 materialIconColor = palette.tone(dark ? 96 : 20);
                 invalidateSelf();
             }
@@ -1497,6 +1509,14 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             public void draw(@NonNull Canvas canvas) {
                 if (material) {
                     final Rect b = getBounds();
+                    if (DesignEngine.isPixel()) {
+                        paint.setShader(null);
+                        paint.setColor(pixelFill);
+                        com.primmgram.ui.PixelArt.box(canvas,paint,b.left,b.top,b.right,b.bottom,dp(3));
+                        com.primmgram.ui.PixelArt.bevel(canvas,paint,b.left,b.top,b.right,b.bottom,255,false);
+                        paint.setShader(gradient);
+                        return;
+                    }
                     paint.setShader(tonal);
                     float corner = Math.min(b.width(), b.height()) * .34f;
                     canvas.drawRoundRect(b.left, b.top, b.right, b.bottom, corner, corner, paint);

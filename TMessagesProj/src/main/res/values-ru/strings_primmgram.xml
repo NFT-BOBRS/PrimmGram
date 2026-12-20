@@ -134,10 +134,13 @@
     <string name="PrimmGlassLow">Низкая</string>
     <string name="PrimmGlassMedium">Средняя</string>
     <string name="PrimmGlassHigh">Высокая</string>
+    <string name="PgPixel">Пиксельный · 8 бит</string>
+    <string name="PgPixelFont">Пиксельный</string>
+    <string name="PgPixelInfo">Меняйте горный пейзаж в Studio. Шрифт чатов для этого стиля сохраняется отдельно.</string>
     <string name="PrimmGlass">Liquid Glass</string>
     <string name="PrimmGlassInfo">Преломление фона доступно на поддерживаемых устройствах с Android 13 и новее. Энергосбережение может ограничить эффекты.</string>
     <string name="PrimmDesignTitle">Оформление</string>
-    <string name="PrimmDesignInfo">Тема, цвета, Material 3 Expressive, Liquid Glass</string>
+    <string name="PrimmDesignInfo">Тема, цвета, Material 3 Expressive, Liquid Glass, Prism UI, 8 бит</string>
     <string name="PrimmThemeMode">Тема</string>
     <string name="PrimmThemeLight">Светлая</string>
     <string name="PrimmThemeDark">Тёмная</string>
@@ -243,7 +246,7 @@
     <string name="PgLocalWall">Обои PrimmGram для этого чата</string>
     <string name="PgWall">Живые обои</string>
     <string name="PgGlobal">Как в Studio</string>
-    <string name="PgWallList">Стандартные,Градиент,Волны,Сияние</string>
+    <string name="PgWallList">Стандартные,Градиент,Волны,Сияние,Пиксельные горы</string>
     <string name="PgShape">Форма сообщений</string>
     <string name="PgShapes">Обычная,Мягкий угол,Овал</string>
     <string name="PgFinish">Заливка сообщений</string>

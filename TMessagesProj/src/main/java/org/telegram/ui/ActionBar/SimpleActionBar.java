@@ -2255,7 +2255,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
             }
             final SimpleTextView view = new SimpleTextView(getContext());
             view.setGravity(Gravity.CENTER);
-            view.setTypeface(AndroidUtilities.bold());
+            view.setTypeface(com.primmgram.ui.PixelArt.heading());
             view.setTextSize(com.primmgram.design.DesignEngine.isMaterial() ? 19 : 17);
             view.setTextColor(titleColor);
             view.setEmojiColor(titleColor);

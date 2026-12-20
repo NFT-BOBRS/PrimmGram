@@ -603,7 +603,7 @@ public class MessageDrawable extends Drawable {
         Rect bounds = getBounds();
         final int finish = com.primmgram.design.Studio.Option.FILL.get();
         final boolean styled = currentType == TYPE_TEXT && !renderingBackgroundCache && !isCompact()
-                && (finish != 0 || DesignEngine.isPrism() || com.primmgram.design.Studio.Option.SHAPE.get() != 0);
+                && (DesignEngine.isPixel() || finish != 0 || DesignEngine.isPrism() || com.primmgram.design.Studio.Option.SHAPE.get() != 0);
         if (!styled && paintToUse == null && paint.getStyle() == Paint.Style.FILL && gradientShader == null && overrideRoundRadius == 0 && overrideRounding <= 0) {
             Drawable background = getBackgroundDrawable();
             if (background != null) {
@@ -687,6 +687,15 @@ public class MessageDrawable extends Drawable {
                     studioOverlay.setStyle(Paint.Style.FILL);
                 }
             }
+            if (DesignEngine.isPixel() && overrideRoundRadius == 0 && overrideRounding <= 0) {
+                studioOverlay.setShader(null);
+                int save = canvas.save();
+                canvas.clipPath(path);
+                com.primmgram.ui.PixelArt.bevel(canvas, studioOverlay,
+                        bounds.left + (isOut ? padding : dp(8)), bounds.top + padding,
+                        bounds.right - (isOut ? dp(8) : padding), bounds.bottom - padding, original, false);
+                canvas.restoreToCount(save);
+            }
         } else {
             canvas.drawPath(path, p);
         }
@@ -760,6 +769,11 @@ public class MessageDrawable extends Drawable {
         final float right = isOut ? bounds.right - dp(8) : bounds.right - padding;
         final float topEdge = fullTop ? bounds.top + padding : top - topY - dp(2);
         final float bottomEdge = fullBottom ? bounds.bottom - padding : top - topY + currentBackgroundHeight;
+        if (DesignEngine.isPixel() && overrideRoundRadius == 0 && overrideRounding <= 0) {
+            com.primmgram.ui.PixelArt.path(path,left,topEdge,right,bottomEdge,
+                    Math.max(1,Math.min(rad/2,dp(4))),fullTop,fullBottom);
+            return;
+        }
         final float senderTop = fullTop ? (isTopNear ? nearRad : rad) : 0;
         // Tight joins inside a group, softer final corner at the end of a turn.
         final float senderBottom = fullBottom ? (isBottomNear || botButtonsBottom ? nearRad : Math.min(rad, dp(10))) : 0;
@@ -974,11 +988,14 @@ public class MessageDrawable extends Drawable {
     public static class PathDrawParams {
         Path path = new Path();
         Rect lastRect = new Rect();
+        boolean lastPixel;
         boolean lastDrawFullTop;
         boolean lastDrawFullBottom;
 
         public boolean invalidatePath(Rect bounds, boolean drawFullBottom, boolean drawFullTop) {
-            boolean invalidate = lastRect.isEmpty() || lastRect.top != bounds.top || lastRect.bottom != bounds.bottom || lastRect.right != bounds.right || lastRect.left != bounds.left || lastDrawFullTop != drawFullTop || lastDrawFullBottom != drawFullBottom || !drawFullTop || !drawFullBottom;
+            boolean pixel = DesignEngine.isPixel();
+            boolean invalidate = lastPixel != pixel || lastRect.isEmpty() || lastRect.top != bounds.top || lastRect.bottom != bounds.bottom || lastRect.right != bounds.right || lastRect.left != bounds.left || lastDrawFullTop != drawFullTop || lastDrawFullBottom != drawFullBottom || !drawFullTop || !drawFullBottom;
+            lastPixel = pixel;
             lastDrawFullTop = drawFullTop;
             lastDrawFullBottom = drawFullBottom;
             lastRect.set(bounds);

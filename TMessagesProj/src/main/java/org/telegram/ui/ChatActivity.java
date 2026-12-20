@@ -18385,7 +18385,11 @@ public class ChatActivity extends BaseFragment implements
 
         @Override protected void drawPrimmWallpaper(Canvas canvas, com.primmgram.ui.MotionPolicy.AmbientView host) {
             if (parentThemeDelegate != null || isCompactMode()) return;
-            studioArt.draw(canvas, host, studioWall < 0 ? com.primmgram.design.Studio.Option.WALL.get() : studioWall, false);
+            int wall = studioWall < 0 ? com.primmgram.design.Studio.wallpaper().get() : studioWall;
+            if (studioWall < 0 && wall == 4 && com.primmgram.design.DesignEngine.isPixel()
+                    && ((themeDelegate != null && (themeDelegate.wallpaper != null || themeDelegate.chatTheme != null))
+                    || (Theme.getActiveTheme() != null && Theme.getActiveTheme().overrideWallpaper != null))) return;
+            studioArt.draw(canvas, host, wall, false);
         }
 
         @Override

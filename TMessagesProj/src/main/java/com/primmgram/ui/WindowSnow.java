@@ -135,6 +135,7 @@ public final class WindowSnow extends View implements View.OnAttachStateChangeLi
         boolean dark = Theme.isCurrentThemeDark();
         paint.setColor(dark ? 0xffe5f5ff : 0xff658db8);
         paint.setStrokeWidth(dp);
+        boolean pixel = com.primmgram.design.DesignEngine.isPixel();
         for (int i = 0; i < count; i++) {
             int period = 11000 + (i * 1319 % 9800);
             if (effect == 1) period /= 5;
@@ -143,7 +144,19 @@ public final class WindowSnow extends View implements View.OnAttachStateChangeLi
             float x = width * ((i * 59 + 3) % 101) / 101f + 11 * dp * (float) Math.sin(phase * 12 + i);
             float r = dp * (.78f + (i % 4) * .35f);
             paint.setAlpha((dark ? 92 : 74) + 19 * (i % 4));
-            if (effect == 1) {
+            if (pixel) {
+                int unit = Math.max(1,Math.round(dp*1.6f));
+                x=Math.round(x/unit)*unit;
+                y=Math.round(y/unit)*unit;
+                if (effect==2) paint.setColor(i%2==0 ? 0xaaffb941 : 0xbddd6825);
+                if (effect==3) paint.setColor(0xced3f85c);
+                if (effect==4) paint.setColor(0xbaff8ebc);
+                canvas.drawRect(x,y,x+unit,y+unit*(effect==1 ? 5 : 1),paint);
+                if (effect!=1 && i%4==0) {
+                    canvas.drawRect(x-unit,y,x+unit*2,y+unit,paint);
+                    canvas.drawRect(x,y-unit,x+unit,y+unit*2,paint);
+                }
+            } else if (effect == 1) {
                 canvas.drawLine(x,y,x-3*dp,y+11*dp,paint);
             } else if (effect == 2 || effect == 4) {
                 paint.setColor(effect==2 ? (i%2==0 ? 0x99d5812c : 0x99a9512c) : 0xbaff8ebc);

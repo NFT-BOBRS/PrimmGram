@@ -589,6 +589,16 @@ public class Switch extends View implements Theme.Colorable {
         final float p = Math.max(0, Math.min(1, progress));
         final int off = processColor(Theme.getColor(trackColorKey, resourcesProvider));
         final int on = processColor(Theme.getColor(trackCheckedColorKey, resourcesProvider));
+        if (DesignEngine.isPixel()) {
+            float step = AndroidUtilities.dp(2);
+            float shift = Math.round((w-h)*p/step)*step;
+            paint.setColor(ColorUtils.blendARGB(off,on,p));
+            com.primmgram.ui.PixelArt.box(canvas,paint,x,y,x+w,y+h,step);
+            com.primmgram.ui.PixelArt.bevel(canvas,paint,x,y,x+w,y+h,240,true);
+            paint.setColor(processColor(Theme.getColor(thumbCheckedColorKey,resourcesProvider)));
+            com.primmgram.ui.PixelArt.box(canvas,paint,x+shift+step,y+step,x+shift+h-step,y+h-step,step/2);
+            return;
+        }
         drawMaterialTrack(canvas, x, y, w, h, p, off, on);
         drawMaterialThumb(canvas, x, y, w, h, p, off);
     }

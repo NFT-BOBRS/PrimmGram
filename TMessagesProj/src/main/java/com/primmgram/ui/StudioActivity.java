@@ -45,7 +45,7 @@ public class StudioActivity extends PrimmSettingsFragment {
     }
 
     private void row(ArrayList<UItem> items, int index) {
-        Option option = choices[index];
+        Option option = choices[index] == WALL ? Studio.wallpaper() : choices[index];
         String title = getString(titles[index]);
         if (lists[index] == 0) {
             items.add(UItem.asSwitchNoIcon(OPTIONS+index, title).setChecked(option.get() == 1));
@@ -62,7 +62,7 @@ public class StudioActivity extends PrimmSettingsFragment {
         if (preview == null || preview.getContext()!=getContext()) {
             preview = new StudioArt.Preview(getContext());
             preview.setContentDescription(getString(R.string.PgPreview));
-            preview.setOnClickListener(v -> change(WALL, (WALL.get() + 1) % 4));
+            preview.setOnClickListener(v -> change(Studio.wallpaper(), (Studio.wallpaper().get() + 1) % 5));
             swipe = new SwipeGestureSettingsView(getContext(),currentAccount);
         }
         preview.invalidate();
@@ -148,7 +148,7 @@ public class StudioActivity extends PrimmSettingsFragment {
     @Override protected void onClick(UItem item,View view,int pos,float x,float y) {
         int i=item.id-OPTIONS;
         if (i>=0 && i<choices.length) {
-            Option option=choices[i];
+            Option option=choices[i] == WALL ? Studio.wallpaper() : choices[i];
             if(lists[i]==0) change(option,1-option.get());
             else {
                 String[] labels=getString(lists[i]).split(",");

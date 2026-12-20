@@ -208,6 +208,20 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         boolean accented = state != MaterialLayout.Row.PLAIN;
         boolean rtl = LocaleController.isRTL;
         int tint = accented ? primary : ink;
+        if (com.primmgram.design.DesignEngine.isPixel()) {
+            float edge = dp(6), top = dp(2);
+            float bottom = AndroidUtilities.lerp(getMeasuredHeight(),getCollapsedHeight(),rightFragmentOpenedProgress)-top;
+            primmRowPaint.setColor(ColorUtils.setAlphaComponent(tint,Math.round(state.alpha*lift)));
+            com.primmgram.ui.PixelArt.box(canvas,primmRowPaint,edge,top,getWidth()-edge,bottom,dp(3));
+            com.primmgram.ui.PixelArt.bevel(canvas,primmRowPaint,edge,top,getWidth()-edge,bottom,
+                    Math.round((accented ? 195 : 72)*lift),selected);
+            if (selected || (unread && !isCounterMuted())) {
+                float x = rtl ? getWidth()-edge-dp(4) : edge;
+                primmRowPaint.setColor(ColorUtils.setAlphaComponent(primary,Math.round(230*lift)));
+                canvas.drawRect(x, bottom/2-dp(9), x+dp(4), bottom/2+dp(9),primmRowPaint);
+            }
+            return true;
+        }
         if (accented) {
             if (primmWash == null || washWidth != getWidth() || washColor != tint || washRtl != rtl) {
                 washWidth = getWidth();

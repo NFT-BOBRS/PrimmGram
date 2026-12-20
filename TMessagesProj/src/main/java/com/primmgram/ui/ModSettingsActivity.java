@@ -33,12 +33,13 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
     private boolean fontsExpanded;
     private static final int FONT_PICKER = 9, MY_STYLE = 41;
     private static final int[] FONT_NAMES = {R.string.PrimmFontDefault, R.string.PrimmFontSerif,
-            R.string.PrimmFontNarrow, R.string.PrimmFontMono};
+            R.string.PrimmFontNarrow, R.string.PrimmFontMono, R.string.PgPixelFont};
     private static final String[] FAMILIES = {"sans-serif", "serif", "sans-serif-condensed", "monospace"};
 
     private CharSequence sample(int i) {
         android.text.SpannableString label = new android.text.SpannableString(getString(FONT_NAMES[i]));
-        label.setSpan(new android.text.style.TypefaceSpan(FAMILIES[i]), 0, label.length(),
+        label.setSpan(i == 4 ? new org.telegram.ui.Components.TypefaceSpan(PixelArt.font(false))
+                        : new android.text.style.TypefaceSpan(FAMILIES[i]), 0, label.length(),
                 android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return label;
     }
@@ -150,7 +151,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
             case FONT_PICKER:
                 fontsExpanded = !fontsExpanded;
                 break;
-            case FONT: case FONT + 1: case FONT + 2: case FONT + 3:
+            case FONT: case FONT + 1: case FONT + 2: case FONT + 3: case FONT + 4:
                 fontsExpanded = false;
                 if (item.id - FONT == PrimmGramSettings.chatFont()) break;
                 PrimmGramSettings.setChatFont(item.id - FONT);

@@ -8424,6 +8424,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         updateFieldHint(false);
         messageEditText.setSingleLine(false);
         messageEditText.setMaxLines(6);
+        if (com.primmgram.PrimmGramSettings.chatFont() == 4) messageEditText.setTypeface(com.primmgram.ui.PixelArt.font(false));
         messageEditText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
         messageEditText.setGravity(Gravity.BOTTOM);
         messageEditText.setPadding(0, dp(9), 0, dp(10));
@@ -20161,7 +20162,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             // user 11-25: no halo around the send button while Always-AI rewrites (aiFx.drawGlow)
             if (isNewDesignSendButton) {
                 final float sendRadius = Math.min(materialActionRadius(dp(RADIUS)), backgroundRect.height() / 2f);
-                if (DesignEngine.isGlass()) {
+                if (DesignEngine.hasCustomButtons()) {
                     if (glassButton == null) {
                         glassButton = new com.primmgram.ui.GlassButtonDrawable(backgroundPaint.getColor(), 0);
                         glassButton.setCallback(this);

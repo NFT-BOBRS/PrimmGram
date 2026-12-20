@@ -21,10 +21,13 @@
     <string name="PrimmGlassLow">Low</string>
     <string name="PrimmGlassMedium">Medium</string>
     <string name="PrimmGlassHigh">High</string>
+    <string name="PgPixel">Pixel · 8-bit</string>
+    <string name="PgPixelFont">Pixel</string>
+    <string name="PgPixelInfo">Change the mountain landscape in Studio. This style remembers its own chat font.</string>
     <string name="PrimmGlass">Liquid Glass</string>
     <string name="PrimmGlassInfo">Background refraction is available on supported devices running Android 13 or later. Power saving may limit effects.</string>
     <string name="PrimmDesignTitle">Appearance</string>
-    <string name="PrimmDesignInfo">Theme, colours, Material 3 Expressive, Liquid Glass</string>
+    <string name="PrimmDesignInfo">Theme, colours, Material 3 Expressive, Liquid Glass, Prism UI, 8-bit</string>
     <string name="PrimmThemeMode">Theme</string>
     <string name="PrimmThemeLight">Light</string>
     <string name="PrimmThemeDark">Dark</string>
@@ -130,7 +133,7 @@
     <string name="PgLocalWall">PrimmGram wallpaper for this chat</string>
     <string name="PgWall">Live wallpapers</string>
     <string name="PgGlobal">Follow Studio</string>
-    <string name="PgWallList">Default,Gradient,Waves,Aurora</string>
+    <string name="PgWallList">Default,Gradient,Waves,Aurora,Pixel peaks</string>
     <string name="PgShape">Bubble shape</string>
     <string name="PgShapes">Default,Soft edge,Round</string>
     <string name="PgFinish">Bubble finish</string>

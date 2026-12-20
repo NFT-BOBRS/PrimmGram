@@ -9,8 +9,8 @@ public final class Studio {
     private Studio() {}
 
     public enum Option {
-        CORNER(1,2), SPEED(1,2), BLUR(1,2), WALL(0,3), SHAPE(0,2), FILL(0,2), EFFECT(0,4),
-        ORDER(0,1), ICON(0,2), HIDE(0,1), DOUBLE(0,2), MUSIC(0,1);
+        CORNER(1,2), SPEED(1,2), BLUR(1,2), WALL(0,4), SHAPE(0,2), FILL(0,2), EFFECT(0,4),
+        ORDER(0,1), ICON(0,2), HIDE(0,1), DOUBLE(0,2), MUSIC(0,1), PIXEL_WALL(4,4);
 
         private final int initial, max;
         private volatile int cache = -1;
@@ -36,7 +36,7 @@ public final class Studio {
             write(e, value);
             e.apply();
             if (this == EFFECT) notifyEffects();
-            if (this == CORNER || this == SPEED || this == BLUR || this == SHAPE || this == FILL || this == WALL) DesignEngine.invalidate();
+            if (this == CORNER || this == SPEED || this == BLUR || this == SHAPE || this == FILL || this == WALL || this == PIXEL_WALL) DesignEngine.invalidate();
         }
     }
 
@@ -49,10 +49,18 @@ public final class Studio {
     private static final Option[] VISUAL = {Option.CORNER, Option.SPEED, Option.BLUR, Option.WALL,
             Option.SHAPE, Option.FILL, Option.EFFECT};
 
+    public static Option wallpaper() {
+        return DesignEngine.isPixel() ? Option.PIXEL_WALL : Option.WALL;
+    }
+
+    private static Option visual(int index, DesignSystem style) {
+        return VISUAL[index] == Option.WALL && style == DesignSystem.PIXEL ? Option.PIXEL_WALL : VISUAL[index];
+    }
+
     public static ThemeCode snapshot() {
         int[] values = new int[8];
         values[0] = DesignEngine.glassLevel();
-        for (int i = 0; i < VISUAL.length; i++) values[i+1] = VISUAL[i].get();
+        for (int i = 0; i < VISUAL.length; i++) values[i+1] = visual(i, DesignEngine.system()).get();
         return new ThemeCode(DesignEngine.system(), DesignSettings.colorSource().id, DesignSettings.customSeed(), values);
     }
 
@@ -60,7 +68,7 @@ public final class Studio {
         SharedPreferences.Editor e = DesignSettings.prefs().edit().putString("system", theme.style.id)
                 .putInt("custom_seed", theme.color).putString("color_source", theme.source)
                 .putInt("glass_level", theme.values[0]);
-        for (int i = 0; i < VISUAL.length; i++) VISUAL[i].write(e, theme.values[i+1]);
+        for (int i = 0; i < VISUAL.length; i++) visual(i, theme.style).write(e, theme.values[i+1]);
         e.apply();
         DesignEngine.invalidate();
         notifyEffects();

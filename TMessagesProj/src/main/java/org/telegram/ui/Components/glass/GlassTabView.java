@@ -108,7 +108,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         textView.setSingleLine();
         textView.setLines(1);
         textView.setEllipsize(TextUtils.TruncateAt.END);
-        textView.setTypeface(AndroidUtilities.bold());
+        textView.setTypeface(com.primmgram.ui.PixelArt.heading());
         textView.setGravity(Gravity.CENTER);
 
         defaultTextPaint = new TextPaint(textView.getPaint());
@@ -261,7 +261,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         }
         checkPlayAnimation(animated);
 
-        textView.setTypeface(selected ? AndroidUtilities.getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_EXTRA_BOLD) : AndroidUtilities.bold());
+        textView.setTypeface(com.primmgram.design.DesignEngine.isPixel() ? com.primmgram.ui.PixelArt.font(selected) : selected ? AndroidUtilities.getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_EXTRA_BOLD) : AndroidUtilities.bold());
     }
 
     public boolean isTabSelected() {
@@ -678,7 +678,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         tmpRectF.set(cx - width / 2f, cy - height / 2f, cx + width / 2f, cy + height / 2f);
         indicatorPaint.setColor(Theme.multAlpha(color, alpha));
         float radius = height * lerp(.32f, .50f, alpha);
-        canvas.drawRoundRect(tmpRectF, radius, radius, indicatorPaint);
+        if (DesignEngine.isPixel()) {
+            com.primmgram.ui.PixelArt.box(canvas, indicatorPaint, tmpRectF.left,tmpRectF.top,tmpRectF.right,tmpRectF.bottom,dp(3));
+        } else canvas.drawRoundRect(tmpRectF, radius, radius, indicatorPaint);
     }
 
     /** The indicator's colour: Material's secondary container, or a tint of the selected colour with the theme's own colours. */
