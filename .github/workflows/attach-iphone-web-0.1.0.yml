@@ -22,7 +22,7 @@ jobs:
           ipa=PrimmGram-Web-0.1.0-unsigned.ipa
           src=PrimmGram-Web-0.1.0-Xcode.zip
           for file in "$ipa" "$src"; do
-            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$repo/contents/iphone-release/$file?ref=$GITHUB_SHA" > "$file"
+            gh api --jq '.content' "repos/$repo/contents/iphone-release/$file?ref=$GITHUB_SHA" | base64 --decode > "$file"
           done
           echo "82c1d519cec9a8c8accf65ba9ef11959937f8e6731afc8abc1e383180e3ca21a  $ipa" | sha256sum --check
           echo "6075a50d63b276d2d2098c39c6b0b59eb1531c90f107be841a1ddc4f36e4f19b  $src" | sha256sum --check
