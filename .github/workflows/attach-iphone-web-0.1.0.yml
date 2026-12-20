@@ -1,0 +1,29 @@
+name: Attach PrimmGram Web for iPhone
+on:
+  push:
+    branches: ['ci/attach-iphone-web-0.1.0']
+    paths: ['.github/workflows/attach-iphone-web-0.1.0.yml']
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'NFT-BOBRS/PrimmGram'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the unsigned IPA and matching Xcode source bundle, then add them to v1.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo=NFT-BOBRS/PrimmGram
+          test "$(gh api "repos/$repo/releases/tags/v1.0" --jq .id)" = 490328376
+          ipa=PrimmGram-Web-0.1.0-unsigned.ipa
+          src=PrimmGram-Web-0.1.0-Xcode.zip
+          for file in "$ipa" "$src"; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$repo/contents/iphone-release/$file?ref=$GITHUB_SHA" > "$file"
+          done
+          echo "82c1d519cec9a8c8accf65ba9ef11959937f8e6731afc8abc1e383180e3ca21a  $ipa" | sha256sum --check
+          echo "6075a50d63b276d2d2098c39c6b0b59eb1531c90f107be841a1ddc4f36e4f19b  $src" | sha256sum --check
+          gh release upload v1.0 "$src" "$ipa" --repo "$repo"
