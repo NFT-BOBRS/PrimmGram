@@ -1271,7 +1271,7 @@ public class StoryEntry {
             if (isVideo && videoPath != null && !isCollage()) {
                 info.originalPath = videoPath;
                 info.isPhoto = false;
-                info.framerate = Math.min(59, params[0][AnimatedFileInfo.PARAM_NUM_FRAMERATE]);
+                info.framerate = Math.min(fromCamera ? 60 : 59, params[0][AnimatedFileInfo.PARAM_NUM_FRAMERATE]);
                 int videoBitrate = MediaController.getVideoBitrate(videoPath);
                 info.originalBitrate = videoBitrate == -1 ? params[0][AnimatedFileInfo.PARAM_NUM_BITRATE] : videoBitrate;
                 if (info.originalBitrate < 1_000_000 && (mediaEntities != null && !mediaEntities.isEmpty())) {
@@ -1281,7 +1281,8 @@ public class StoryEntry {
                     info.bitrate = 2_500_000;
                     info.originalBitrate = -1;
                 } else {
-                    info.bitrate = Utilities.clamp(info.originalBitrate, 3_000_000, 500_000);
+                    int limit = fromCamera && info.framerate >= 50 ? 6_000_000 : 3_000_000;
+                    info.bitrate = Utilities.clamp(info.originalBitrate, limit, 500_000);
                 }
                 FileLog.d("story bitrate, original = " + info.originalBitrate + " => " + info.bitrate);
                 info.originalDuration = (duration = params[0][AnimatedFileInfo.PARAM_NUM_DURATION]) * 1000L;

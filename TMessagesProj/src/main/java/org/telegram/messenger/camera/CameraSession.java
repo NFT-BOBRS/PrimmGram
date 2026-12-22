@@ -32,13 +32,13 @@ import java.util.List;
 public class CameraSession {
 
     public CameraInfo cameraInfo;
-    private String currentFlashMode;
+    private volatile String currentFlashMode;
     private OrientationEventListener orientationEventListener;
     private int lastOrientation = -1;
     private int lastDisplayOrientation = -1;
-    private boolean isVideo;
-    private final Size pictureSize;
-    private final Size previewSize;
+    volatile boolean isVideo;
+    final Size pictureSize;
+    final Size previewSize;
     private final int pictureFormat;
     private boolean initied;
     private int maxZoom;
@@ -48,11 +48,26 @@ public class CameraSession {
     private int jpegOrientation;
     private boolean sameTakePictureOrientation;
     private boolean flipFront = true;
-    private float currentZoom;
+    volatile float currentZoom;
     private boolean optimizeForBarcode;
     private boolean useTorch;
     private boolean isRound;
-    private boolean destroyed;
+    volatile boolean destroyed;
+    volatile FastCamera fastCamera;
+    volatile int captureMode;
+    volatile int recordingFps = 30;
+    volatile boolean singleLens = true;
+    volatile boolean smoothPreview;
+
+    void setSmoothPreview(boolean enabled) {
+        smoothPreview = enabled;
+        FastCamera modern = fastCamera;
+        if (modern != null && !isVideo) modern.update();
+    }
+    private int[] previousRange;
+    private boolean previousStabilization;
+    private boolean previousHint;
+    private boolean restoreVideoSettings;
 
     public ArrayList<String> availableFlashModes = new ArrayList<>();
 
@@ -251,11 +266,11 @@ public class CameraSession {
                     maxZoom = params.getMaxZoom();
 
                     String desiredMode = Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO;
-                    if (params.getSupportedFocusModes().contains(desiredMode)) {
+                    if (params.getSupportedFocusModes() != null && params.getSupportedFocusModes().contains(desiredMode)) {
                         params.setFocusMode(desiredMode);
                     } else {
                         desiredMode = Camera.Parameters.FOCUS_MODE_AUTO;
-                        if (params.getSupportedFocusModes().contains(desiredMode)) {
+                        if (params.getSupportedFocusModes() != null && params.getSupportedFocusModes().contains(desiredMode)) {
                             params.setFocusMode(desiredMode);
                         }
                     }
@@ -357,7 +372,20 @@ public class CameraSession {
         }
     }
 
+    int jpegRotation() {
+        if (jpegOrientation == OrientationEventListener.ORIENTATION_UNKNOWN) return info.orientation;
+        return (info.orientation + (cameraInfo.isFrontface() ? -jpegOrientation : jpegOrientation) + 360) % 360;
+    }
+
     protected void configurePhotoCamera() {
+        FastCamera modern = fastCamera;
+        if (modern != null) {
+            updateRotation();
+            sameTakePictureOrientation = (cameraInfo.isFrontface() ? (360-displayOrientation)%360 :
+                    displayOrientation) == jpegRotation();
+            modern.update();
+            return;
+        }
         try {
             Camera camera = cameraInfo.camera;
             if (camera != null) {
@@ -391,12 +419,12 @@ public class CameraSession {
                             params.setSceneMode(Camera.Parameters.SCENE_MODE_BARCODE);
                         }
                         String desiredMode = Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO;
-                        if (params.getSupportedFocusModes().contains(desiredMode)) {
+                        if (params.getSupportedFocusModes() != null && params.getSupportedFocusModes().contains(desiredMode)) {
                             params.setFocusMode(desiredMode);
                         }
                     } else {
                         String desiredMode = Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE;
-                        if (params.getSupportedFocusModes().contains(desiredMode)) {
+                        if (params.getSupportedFocusModes() != null && params.getSupportedFocusModes().contains(desiredMode)) {
                             params.setFocusMode(desiredMode);
                         }
                     }
@@ -419,12 +447,19 @@ public class CameraSession {
                     } catch (Exception e) {
                         //
                     }
-                    params.setFlashMode(useTorch ? Camera.Parameters.FLASH_MODE_TORCH : currentFlashMode);
-
-                    try {
+                    String flash = useTorch ? Camera.Parameters.FLASH_MODE_TORCH : currentFlashMode;
+                    List<String> modes = params.getSupportedFlashModes();
+                    if (modes != null && modes.contains(flash)) params.setFlashMode(flash);
+                    if (isVideo && captureMode != CapturePolicy.COMPATIBLE) {
+                        applyRecordingParameters(camera,params);
+                    } else {
+                        if (restoreVideoSettings) {
+                            if (previousRange != null) params.setPreviewFpsRange(previousRange[0],previousRange[1]);
+                            if (params.isVideoStabilizationSupported()) params.setVideoStabilization(previousStabilization);
+                            params.setRecordingHint(previousHint);
+                            restoreVideoSettings = false;
+                        }
                         camera.setParameters(params);
-                    } catch (Exception e) {
-                        //
                     }
                 }
             }
@@ -434,6 +469,11 @@ public class CameraSession {
     }
 
     public void focusToRect(Rect focusRect, Rect meteringRect) {
+        FastCamera modern = fastCamera;
+        if (modern != null) {
+            modern.focus(new Rect(focusRect));
+            return;
+        }
         try {
             Camera camera = cameraInfo.camera;
             if (camera != null) {
@@ -446,6 +486,9 @@ public class CameraSession {
                 }
 
                 if (parameters != null) {
+                    if (parameters.getMaxNumFocusAreas() == 0 || parameters.getSupportedFocusModes() == null ||
+                            !parameters.getSupportedFocusModes().contains(Camera.Parameters.FOCUS_MODE_AUTO)) return;
+                    meteringAreaSupported = parameters.getMaxNumMeteringAreas() > 0;
                     parameters.setFocusMode(Camera.Parameters.FOCUS_MODE_AUTO);
                     ArrayList<Camera.Area> meteringAreas = new ArrayList<>();
                     meteringAreas.add(new Camera.Area(focusRect, 1000));
@@ -475,11 +518,71 @@ public class CameraSession {
     }
 
     public void onStartRecord() {
+        onStartRecord(true);
+    }
+
+    void onStartRecord(boolean allowFast) {
         isVideo = true;
+        recordingFps = allowFast && singleLens && captureMode == CapturePolicy.SMOOTH &&
+                CaptureSettings.mode(false) == CapturePolicy.SMOOTH ? 60 : 30;
+        if (captureMode != CapturePolicy.COMPATIBLE) {
+            useTorch = Camera.Parameters.FLASH_MODE_ON.equals(currentFlashMode);
+            configurePhotoCamera();
+        }
+    }
+
+    void limitTo30() {
+        if (recordingFps != 60) return;
+        recordingFps = 30;
+        if (isVideo && !destroyed) configurePhotoCamera();
+    }
+
+    private void applyRecordingParameters(Camera camera, Camera.Parameters params) {
+        // Old drivers can reject a supported FPS range in combination with a particular size.
+        // Restore the exact previous parameters before each retry, including vendor keys.
+        String base = params.flatten();
+        try {
+            if (!restoreVideoSettings) {
+                int[] range = new int[2];
+                params.getPreviewFpsRange(range);
+                previousRange = range[1] > 0 ? range : null;
+                previousHint = "true".equals(params.get("recording-hint"));
+                previousStabilization = params.isVideoStabilizationSupported() && params.getVideoStabilization();
+                restoreVideoSettings = true;
+            }
+            List<int[]> rates = params.getSupportedPreviewFpsRange();
+            for (int target = recordingFps; target >= 30; target -= 30) {
+                int[] range = CapturePolicy.legacyRange(rates,target);
+                if (range == null) continue;
+                try {
+                    params.unflatten(base);
+                    params.setRecordingHint(true);
+                    params.setPreviewFpsRange(range[0],range[1]);
+                    if (params.getSupportedFocusModes() != null && params.getSupportedFocusModes().contains(Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO)) {
+                        params.setFocusMode(Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO);
+                    }
+                    if (target == 30 && params.isVideoStabilizationSupported()) params.setVideoStabilization(true);
+                    camera.setParameters(params);
+                    int[] actual = new int[2];
+                    camera.getParameters().getPreviewFpsRange(actual);
+                    if (actual[1] != target * 1000) continue;
+                    recordingFps = target;
+                    return;
+                } catch (RuntimeException rejected) {
+                    FileLog.e(rejected);
+                }
+            }
+        } catch (RuntimeException malformed) {
+            FileLog.e(malformed);
+        }
+        recordingFps = 30;
+        params.unflatten(base);
+        if (previousRange != null) params.setPreviewFpsRange(previousRange[0],previousRange[1]);
+        camera.setParameters(params);
     }
 
     public void setZoom(float value) {
-        currentZoom = value;
+        currentZoom = Math.max(0, Math.min(1, value));
         if (isVideo && Camera.Parameters.FLASH_MODE_ON.equals(currentFlashMode)) {
             useTorch = true;
         }
@@ -517,6 +620,7 @@ public class CameraSession {
     }
 
     public void stopVideoRecording() {
+        recordingFps = 30;
         isVideo = false;
         useTorch = false;
         configurePhotoCamera();
@@ -579,7 +683,7 @@ public class CameraSession {
     }
 
     public void setPreviewCallback(Camera.PreviewCallback callback){
-        cameraInfo.camera.setPreviewCallback(callback);
+        if (cameraInfo.camera != null) cameraInfo.camera.setPreviewCallback(callback);
     }
 
     public void setOneShotPreviewCallback(Camera.PreviewCallback callback) {
@@ -595,6 +699,8 @@ public class CameraSession {
     public void destroy() {
         initied = false;
         destroyed = true;
+        FastCamera modern = fastCamera;
+        if (modern != null) modern.close();
         if (orientationEventListener != null) {
             orientationEventListener.disable();
             orientationEventListener = null;

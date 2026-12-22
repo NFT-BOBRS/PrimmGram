@@ -3898,7 +3898,8 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
                     if (qrScanner != null) {
                         qrScanner.setPaused(false);
                     }
-                    if (outputFile == null) {
+                    if (outputFile == null || outputFile.length() == 0) {
+                        if (done != null) done.run(null);
                         return;
                     }
                     int w = -1, h = -1;
@@ -6888,6 +6889,10 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
             return;
         }
         cameraView = new DualCameraView(getContext(), getCameraFace(), false) {
+            @Override protected boolean enhancedCapture() {
+                return true;
+            }
+
             @Override
             public void onEntityDraggedTop(boolean value) {
                 previewHighlight.show(true, value, actionBarContainer);

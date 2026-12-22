@@ -6,6 +6,7 @@
 
 package com.primmgram.ui;
 
+import org.telegram.messenger.camera.CaptureSettings;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.view.View;
@@ -79,6 +80,12 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         items.add(UItem.asButton(MY_STYLE, R.drawable.primm_signature, getString(R.string.PrimmLabels)));
         items.add(UItem.asShadow(getString(R.string.PrimmLabelsHint)));
 
+        items.add(UItem.asHeader(getString(R.string.PgCamera)));
+        items.add(segments(54, new String[]{getString(R.string.PgCameraSafe), "30 FPS", "60 FPS"},
+                CaptureSettings.requested(), CaptureSettings::set));
+        items.add(UItem.asButton(55, getString(R.string.RoundVideoSettings)));
+        items.add(UItem.asShadow(getString(R.string.PgCameraInfo)));
+
         items.add(UItem.asHeader(getString(R.string.PrimmEffects)));
         UItem snow = UItem.asSwitchNoIcon(SNOW, getString(com.primmgram.design.Studio.Option.EFFECT.get() == 0 ? R.string.PrimmSnow : R.string.PgWeatherOn)).setChecked(PrimmGramSettings.snowEnabled());
         snow.hideDivider = true;
@@ -138,6 +145,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case 55: presentFragment(new org.telegram.ui.RoundVideoSettingsActivity()); return;
             case 53: presentFragment(new GhostSettingsActivity(currentAccount)); return;
             case 52: StreakWidget.pin(this); return;
             case 50: presentFragment(new StudioActivity()); return;

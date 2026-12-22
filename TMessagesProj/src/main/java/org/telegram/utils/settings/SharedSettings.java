@@ -1,5 +1,7 @@
 package org.telegram.utils.settings;
 
+import org.telegram.messenger.camera.CapturePolicy;
+import org.telegram.messenger.camera.CaptureSettings;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.ui.ActionBar.SimpleActionBarDoneButton;
 import org.telegram.utils.recorder.round.RoundVideoSession;
@@ -36,6 +38,18 @@ public final class SharedSettings {
 
     public static final EnumSetting<SimpleActionBarDoneButton.Shape> headerDoneButtonShape =
         EnumSetting.of("header_done_button_shape", SimpleActionBarDoneButton.Shape.TEXT);
+
+    public static RoundVideoSession.FrameRate preferredRoundVideoFrameRate() {
+        if (SettingsPreferences.get().contains("round_video_frame_rate")) return roundVideoFrameRate.get();
+        return CaptureSettings.requested() == CapturePolicy.SMOOTH
+                ? RoundVideoSession.FrameRate.FPS_60 : RoundVideoSession.FrameRate.FPS_30;
+    }
+
+    public static int preferredRoundVideoBitrate() {
+        if (!SettingsPreferences.get().contains("round_video_video_bitrate")
+                && preferredRoundVideoFrameRate() == RoundVideoSession.FrameRate.FPS_60) return 2_000_000;
+        return roundVideoVideoBitrate.get();
+    }
 
     private SharedSettings() {
     }

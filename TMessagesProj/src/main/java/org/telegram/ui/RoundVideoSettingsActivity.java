@@ -133,7 +133,7 @@ public class RoundVideoSettingsActivity extends BaseFragment {
             );
         } else if (position == ROW_BITRATE) {
             CharSequence[] labels = new CharSequence[BITRATES.length];
-            for (int i = 0; i < (BITRATES.length - (BuildConfig.DEBUG_PRIVATE_VERSION ? 0 : 1)); i++) {
+            for (int i = 0; i < BITRATES.length; i++) {
                 labels[i] = formatBitrate(BITRATES[i]);
             }
             showChoice(
@@ -255,13 +255,13 @@ public class RoundVideoSettingsActivity extends BaseFragment {
                 } else if (position == ROW_FRAME_RATE) {
                     cell.setTextAndValue(
                             LocaleController.getString(R.string.RoundVideoFrameRate),
-                            SharedSettings.roundVideoFrameRate.get().getValue() + " FPS",
+                            SharedSettings.preferredRoundVideoFrameRate().getValue() + " FPS",
                             true
                     );
                 } else {
                     cell.setTextAndValue(
                             LocaleController.getString(R.string.RoundVideoBitrate),
-                            formatBitrate(SharedSettings.roundVideoVideoBitrate.get()),
+                            formatBitrate(SharedSettings.preferredRoundVideoBitrate()),
                             false
                     );
                 }

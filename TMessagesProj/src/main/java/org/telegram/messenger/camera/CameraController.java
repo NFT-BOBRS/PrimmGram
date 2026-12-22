@@ -408,7 +408,11 @@ public class CameraController implements MediaRecorder.OnInfoListener {
             final boolean flipFront = session.isFlipFront();
             Camera camera = info.camera;
             try {
-                camera.takePicture(null, null, (data, camera1) -> {
+                Camera.PictureCallback result = (data, camera1) -> {
+                    if (data == null || data.length == 0) {
+                        if (callback != null) callback.run(-1);
+                        return;
+                    }
                     Bitmap bitmap = null;
                     int orientation = 0;
                     int size = (int) (AndroidUtilities.getPhotoSize() / AndroidUtilities.density);
@@ -445,7 +449,7 @@ public class CameraController implements MediaRecorder.OnInfoListener {
                                     bitmap.recycle();
                                 }
                                 FileOutputStream outputStream = new FileOutputStream(path);
-                                scaled.compress(Bitmap.CompressFormat.JPEG, 80, outputStream);
+                                scaled.compress(Bitmap.CompressFormat.JPEG, session.captureMode == CapturePolicy.COMPATIBLE ? 80 : 95, outputStream);
                                 outputStream.flush();
                                 outputStream.getFD().sync();
                                 outputStream.close();
@@ -474,7 +478,10 @@ public class CameraController implements MediaRecorder.OnInfoListener {
                     if (callback != null) {
                         callback.run(orientation);
                     }
-                });
+                };
+                FastCamera modern = session.fastCamera;
+                if (modern != null) modern.take(result);
+                else camera.takePicture(null,null,result);
                 return true;
             } catch (Exception e) {
                 FileLog.e(e);
@@ -491,6 +498,12 @@ public class CameraController implements MediaRecorder.OnInfoListener {
         }
         CameraSession session = (CameraSession) sessionObject;
         threadPool.execute(() -> {
+            if (session.destroyed) return;
+            FastCamera modern = session.fastCamera;
+            if (modern != null) {
+                modern.pause(false);
+                return;
+            }
             Camera camera = session.cameraInfo.camera;
             try {
                 if (camera == null) {
@@ -514,6 +527,12 @@ public class CameraController implements MediaRecorder.OnInfoListener {
         }
         CameraSession session = (CameraSession) sessionObject;
         threadPool.execute(() -> {
+            if (session.destroyed) return;
+            FastCamera modern = session.fastCamera;
+            if (modern != null) {
+                modern.pause(true);
+                return;
+            }
             Camera camera = session.cameraInfo.camera;
             try {
                 if (camera == null) {
@@ -593,6 +612,17 @@ public class CameraController implements MediaRecorder.OnInfoListener {
             return;
         }
         threadPool.execute(() -> {
+            if (session.destroyed) return;
+            if (session.cameraInfo.camera == null && FastCamera.tryOpen(session,texture,() -> {
+                if (session.destroyed) return;
+                if (prestartCallback != null) prestartCallback.run();
+                if (callback != null) AndroidUtilities.runOnUIThread(callback);
+            },() -> {
+                // Retry once on Camera1 with the same GL texture and the original size.
+                session.captureMode = CapturePolicy.QUALITY;
+                session.recordingFps = 30;
+                if (!session.destroyed) open(session,texture,callback,prestartCallback);
+            })) return;
             Camera camera = session.cameraInfo.camera;
             try {
                 if (camera == null) {
@@ -603,14 +633,16 @@ public class CameraController implements MediaRecorder.OnInfoListener {
 
                 List<String> rawFlashModes = params.getSupportedFlashModes();
                 session.availableFlashModes.clear();
-                if (rawFlashModes != null) {
+                if (rawFlashModes != null && !rawFlashModes.isEmpty()) {
                     for (int a = 0; a < rawFlashModes.size(); a++) {
                         String rawFlashMode = rawFlashModes.get(a);
                         if (rawFlashMode.equals(Camera.Parameters.FLASH_MODE_OFF) || rawFlashMode.equals(Camera.Parameters.FLASH_MODE_ON) || rawFlashMode.equals(Camera.Parameters.FLASH_MODE_AUTO)) {
                             session.availableFlashModes.add(rawFlashMode);
                         }
                     }
-                    if (!TextUtils.equals(session.getCurrentFlashMode(), params.getFlashMode()) || !session.availableFlashModes.contains(session.getCurrentFlashMode())) {
+                    if (session.availableFlashModes.isEmpty()) {
+                        session.checkFlashMode(Camera.Parameters.FLASH_MODE_OFF);
+                    } else if (!TextUtils.equals(session.getCurrentFlashMode(), params.getFlashMode()) || !session.availableFlashModes.contains(session.getCurrentFlashMode())) {
                         session.checkFlashMode(session.availableFlashModes.get(0));
                     } else {
                         session.checkFlashMode(session.getCurrentFlashMode());
@@ -660,11 +692,11 @@ public class CameraController implements MediaRecorder.OnInfoListener {
                                 Camera.Parameters params = camera.getParameters();
                                 params.setFlashMode(session.getCurrentFlashMode().equals(Camera.Parameters.FLASH_MODE_ON) ? Camera.Parameters.FLASH_MODE_TORCH : Camera.Parameters.FLASH_MODE_OFF);
                                 camera.setParameters(params);
-                                session.onStartRecord();
                             } catch (Exception e) {
                                 FileLog.e(e);
                             }
                         }
+                        session.onStartRecord();
                     }
                     AndroidUtilities.runOnUIThread(() -> {
                         cameraView.startRecording(path, () -> finishRecordingVideo(createThumbnail));

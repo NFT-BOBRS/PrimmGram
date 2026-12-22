@@ -317,4 +317,7 @@
     <string name="PgMaterialInfo">Мягкие формы, цветовые акценты и плавные переходы при нажатии.</string>
     <string name="PgPrismInfo">Грани и цветные блики на сообщениях, кнопках и панели вкладок.</string>
     <string name="PgClassicInfo">Компактные значки, спокойные цвета и привычные хвостики сообщений.</string>
+    <string name="PgCamera">Камера в чатах и историях</string>
+    <string name="PgCameraSafe">Базовый</string>
+    <string name="PgCameraInfo">Съёмка до Full HD и 60 FPS на совместимых камерах. При двойной съёмке, нагреве или экономии заряда частота снижается до 30 FPS. Чтобы применить изменения, откройте камеру заново.</string>
 </resources>

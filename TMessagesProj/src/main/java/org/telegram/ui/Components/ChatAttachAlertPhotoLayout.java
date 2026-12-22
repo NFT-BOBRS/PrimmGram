@@ -1424,7 +1424,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 cameraView.getCameraSession().setFlipFront(parentAlert.baseFragment instanceof ChatActivity || parentAlert.avatarPicker == 2);
                 takingPhoto = CameraController.getInstance().takePicture(cameraFile, false, cameraView.getCameraSessionObject(), (orientation) -> {
                     takingPhoto = false;
-                    if (cameraFile == null || parentAlert.destroyed) {
+                    if (cameraFile == null || cameraFile.length() == 0 || parentAlert.destroyed) {
                         return;
                     }
 //                    Pair<Integer, Integer> orientation = AndroidUtilities.getImageOrientation(cameraFile);
@@ -5491,6 +5491,10 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 return dp(126);
             }
         };
+
+        @Override protected boolean enhancedCapture() {
+            return parentAlert.avatarPicker == 0;
+        }
 
         public CameraViewInternal(Context context, boolean frontface, boolean lazy) {
             super(context, frontface, lazy);

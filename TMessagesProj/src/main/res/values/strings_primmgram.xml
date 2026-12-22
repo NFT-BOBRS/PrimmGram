@@ -204,4 +204,7 @@
     <string name="PgMaterialInfo">Soft shapes, tonal accents and smooth press animations.</string>
     <string name="PgPrismInfo">Faceted shapes and spectral highlights on bubbles, buttons and tabs.</string>
     <string name="PgClassicInfo">Compact icons, restrained colors and familiar message tails.</string>
+    <string name="PgCamera">Camera in chats and stories</string>
+    <string name="PgCameraSafe">Basic</string>
+    <string name="PgCameraInfo">Record up to Full HD at 60 FPS on supported cameras. Dual capture, battery saver and heat can limit recording to 30 FPS. Reopen the camera to apply changes.</string>
 </resources>

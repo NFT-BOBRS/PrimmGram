@@ -1,5 +1,7 @@
 package org.telegram.utils.recorder.round;
 
+import org.telegram.messenger.camera.CapturePolicy;
+import org.telegram.messenger.camera.CaptureSettings;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -2233,12 +2235,21 @@ final class RoundVideoCameraController {
         return false;
     }
 
-    private void resolveSessionFrameRatePolicy() throws CameraAccessException {
+    private void resolveSessionFrameRatePolicy() {
         if (frameRatePolicyResolved) return;
         frameRatePolicyResolved = true;
         if (requestedFrameRate != RoundVideoSession.FrameRate.FPS_60) return;
-        boolean front = supports60FpsForFacing(RoundVideoSession.CameraFacing.FRONT);
-        boolean back = supports60FpsForFacing(RoundVideoSession.CameraFacing.BACK);
+        force30Fps = true;
+        if (CaptureSettings.powerLimited() || !CaptureSettings.hasFastEncoder(outputSize, outputSize)) return;
+        boolean front, back;
+        try {
+            // The encoder must survive a lens switch in the same clip.
+            front = supports60FpsForFacing(RoundVideoSession.CameraFacing.FRONT);
+            back = supports60FpsForFacing(RoundVideoSession.CameraFacing.BACK);
+        } catch (CameraAccessException | RuntimeException unavailable) {
+            diagnostics.log("60 fps probe failed, using 30 fps");
+            return;
+        }
         force30Fps = !front || !back;
         diagnostics.log("60 fps session capability: front=" + front
                 + ", back=" + back
@@ -2412,8 +2423,11 @@ final class RoundVideoCameraController {
             @NonNull Size size,
             int targetFps
     ) {
-        long minimumDurationNs = map.getOutputMinFrameDuration(SurfaceTexture.class, size);
-        return minimumDurationNs <= 0L || minimumDurationNs <= 1_000_000_000L / targetFps;
+        try {
+            return CapturePolicy.canDeliver(map.getOutputMinFrameDuration(SurfaceTexture.class, size), targetFps);
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
     }
 
     private static long getMinimumFrameDurationNs(
@@ -2493,7 +2507,7 @@ final class RoundVideoCameraController {
     }
 
     /**
-     * Picks the AE target range for the requested frame rate. A range topping out at the target
+     * Prefer stable 60 fps for smooth capture. At 30 fps a range topping out at the target
      * that may drop to half of it is preferred, so auto exposure lengthens the exposure in low
      * light instead of underexposing at a locked rate, without dropping to a choppy rate like
      * 8 fps of [8,30]. Weak front sensors often advertise only [10,30]-like ranges besides a
@@ -2506,6 +2520,14 @@ final class RoundVideoCameraController {
             int targetFps
     ) {
         if (ranges == null) return null;
+        if (targetFps == 60) {
+            Range<Integer> best = null;
+            for (Range<Integer> r : ranges) {
+                if (r == null || CapturePolicy.rangeScore(r.getLower(), r.getUpper(), targetFps) < 0) continue;
+                if (best == null || r.getLower() > best.getLower()) best = r;
+            }
+            return best;
+        }
         int minimumFps = targetFps / 2;
         Range<Integer> variable = null;
         Range<Integer> lowVariable = null;

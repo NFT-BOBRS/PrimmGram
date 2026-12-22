@@ -167,8 +167,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
     public boolean startRecording(File path, Runnable onFinished) {
         cameraSessionRecording = cameraSession[0];
-        cameraThread.startRecording(path);
         onRecordingFinishRunnable = onFinished;
+        cameraThread.startRecording(path);
         return true;
     }
 
@@ -314,6 +314,12 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
             return;
         }
         addToDualWait(200L);
+        if (!dual && cameraSession[0] != null) {
+            CameraSession primary = cameraSession[0].camera1Session;
+            primary.singleLens = false;
+            primary.setSmoothPreview(false);
+            primary.limitTo30();
+        }
         dual = !dual;
         if (dual) {
             if (cameraSession[0] != null) {
@@ -331,6 +337,10 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                     cameraSessionRecording = null;
                 }
                 cameraSession[1].destroy(false, null, () -> {
+                    if (cameraSession[0] != null) {
+                        cameraSession[0].camera1Session.singleLens = true;
+                        cameraSession[0].camera1Session.setSmoothPreview(fpsLimit <= 0);
+                    }
                     closingDualCamera = false;
                     dualCameraAppeared = false;
                     addToDualWait(400L);
@@ -704,6 +714,16 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         }
     }
 
+    /** Only full attachment and story cameras opt in. Scanners and special crops keep their own setup. */
+    protected boolean enhancedCapture() {
+        return false;
+    }
+
+    private int captureMode(int index) {
+        return index == 0 && enhancedCapture() && !optimizeForBarcode && !square()
+                ? CaptureSettings.mode(dual) : CapturePolicy.COMPATIBLE;
+    }
+
     protected boolean square() {
         return false;
     }
@@ -777,8 +797,24 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
             }
         }
 
-        previewSize[i] = CameraController.chooseOptimalSize(info[i].getPreviewSizes(), wantedWidth, wantedHeight, aspectRatio, isStory);
+        Size preferred = null;
+        if (captureMode(i) != CapturePolicy.COMPATIBLE) {
+            boolean wide = aspectRatio.getWidth() == 16;
+            int width = wide ? 1920 : 1440;
+            preferred = CapturePolicy.preview(info[i].getPreviewSizes(),width,1080);
+            if (preferred != null) {
+                photoMaxWidth = width;
+                photoMaxHeight = 1080;
+            }
+        }
+        previewSize[i] = preferred != null ? preferred :
+                CameraController.chooseOptimalSize(info[i].getPreviewSizes(), wantedWidth, wantedHeight, aspectRatio, isStory);
         pictureSize[i] = CameraController.chooseOptimalSize(info[i].getPictureSizes(), photoMaxWidth, photoMaxHeight, aspectRatio, false);
+        if (preferred != null && (pictureSize[i].getWidth() < preferred.getWidth()
+                || pictureSize[i].getWidth() * (long) pictureSize[i].getHeight() > 12_500_000L)) {
+            Size photo = CapturePolicy.preview(info[i].getPictureSizes(), photoMaxWidth * 2, photoMaxHeight * 2);
+            if (photo != null) pictureSize[i] = photo;
+        }
 
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("camera preview " + previewSize[0]);
@@ -1269,7 +1305,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
         private boolean initDual, initDualReverse;
         private Matrix initDualMatrix;
-        private boolean recording;
+        private volatile boolean recording;
         private boolean needRecord;
 
         private final int cameraId[] = new int[] { -1, -1 };
@@ -2295,11 +2331,20 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
             }
             surfaceTexture.setDefaultBufferSize(previewSize[i].getWidth(), previewSize[i].getHeight());
             CameraSession session = new CameraSession(info[i], previewSize[i], pictureSize[i], ImageFormat.JPEG, false);
+            session.captureMode = captureMode(i);
+            session.singleLens = !dual;
+            session.smoothPreview = !dual && fpsLimit <= 0;
             session.setCurrentFlashMode(Camera.Parameters.FLASH_MODE_OFF);
-            cameraSession[i] = CameraSessionWrapper.of(session);
-            cameraThread.setCurrentSession(cameraSession[i], i);
+            CameraSessionWrapper wrapper = CameraSessionWrapper.of(session);
+            cameraSession[i] = wrapper;
+            cameraThread.setCurrentSession(wrapper, i);
             requestLayout();
             CameraController.getInstance().open(session, surfaceTexture, () -> {
+                if (session.destroyed || cameraSession[i] != wrapper || this.cameraThread != cameraThread) return;
+                if (i == 0 && cameraThread.recording && !session.isVideo) {
+                    VideoRecorder recorder = videoEncoder;
+                    session.onStartRecord(recorder != null && recorder.frameRate == 60);
+                }
                 if (cameraSession[i] != null) {
                     if (BuildVars.LOGS_ENABLED) {
                         FileLog.d("CameraView " + "camera initied " + i);
@@ -2316,7 +2361,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                         addToDualWait(350L);
                     });
                 }
-            }, () -> cameraThread.setCurrentSession(cameraSession[i], i));
+            }, () -> cameraThread.setCurrentSession(wrapper, i));
         });
     }
 
@@ -2344,15 +2389,16 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
     private class VideoRecorder implements Runnable {
 
-        private static final String VIDEO_MIME_TYPE = "video/hevc";
         private static final String AUDIO_MIME_TYPE = "audio/mp4a-latm";
-        private static final int FRAME_RATE = 30;
+        private volatile int frameRate;
+        private int thermalCheck;
+        private boolean enhanced;
+        private CameraSession recordingSession;
         private static final int IFRAME_INTERVAL = 1;
 
         private File videoFile;
         private File fileToWrite;
         private boolean writingToDifferentFile;
-        private int videoBitrate;
         private boolean videoConvertFirstWrite = true;
         private boolean blendEnabled;
 
@@ -2376,11 +2422,10 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         private int videoTrackIndex = -5;
         private int audioTrackIndex = -5;
 
-        private long lastCommitedFrameTime;
+        private final CapturePolicy.Clock frameClock = new CapturePolicy.Clock();
         private long audioStartTime = -1;
 
         private long currentTimestamp = 0;
-        private long lastTimestamp = -1;
 
         private volatile EncoderHandler handler;
 
@@ -2413,7 +2458,6 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         private int scaleHandle;
         private int blurHandle;
         private int zeroTimeStamps;
-        private Integer lastCameraId = 0;
 
         private AudioRecord audioRecorder;
         private FloatBuffer textureBuffer;
@@ -2508,20 +2552,10 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         private String outputMimeType;
 
         public void startRecording(File outputFile, android.opengl.EGLContext sharedContext) {
-            String model = Build.DEVICE;
-            if (model == null) {
-                model = "";
-            }
-
-            Size pictureSize;
-            int bitrate;
-            pictureSize = previewSize[0];
-            if (Math.min(pictureSize.mHeight, pictureSize.mWidth) >= 720) {
-                bitrate = 3500000;
-            } else {
-                bitrate = 1800000;
-            }
-
+            Size pictureSize = previewSize[0];
+            recordingSession = cameraSession[0].camera1Session;
+            enhanced = recordingSession.captureMode != CapturePolicy.COMPATIBLE && !dual;
+            frameRate = enhanced ? recordingSession.recordingFps : 30;
             videoFile = outputFile;
 
             if (cameraSession[0].getWorldAngle() == 90 || cameraSession[0].getWorldAngle() == 270) {
@@ -2531,7 +2565,6 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 videoWidth = pictureSize.getHeight();
                 videoHeight = pictureSize.getWidth();
             }
-            videoBitrate = bitrate;
             sharedEglContext = sharedContext;
             synchronized (sync) {
                 if (running) {
@@ -2582,6 +2615,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 zeroTimeStamps = 0;
             }
 
+            // A SurfaceTexture holds the newest image. Old queued timestamps cannot recover old pixels.
+            if (enhanced) handler.removeMessages(MSG_VIDEOFRAME_AVAILABLE);
             handler.sendMessage(handler.obtainMessage(MSG_VIDEOFRAME_AVAILABLE, (int) (timestamp >> 32), (int) timestamp, cameraId));
         }
 
@@ -2715,29 +2750,23 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         }
 
         private void handleVideoFrameAvailable(long timestampNanos, Integer cameraId) {
+            if (frameRate == 60 && ++thermalCheck >= 120) {
+                thermalCheck = 0;
+                if (CaptureSettings.powerLimited()) {
+                    frameRate = 30;
+                    CameraSessionWrapper active = cameraSession[0];
+                    if (active != null && active.camera1Session != null) {
+                        CameraController.getInstance().threadPool.execute(active.camera1Session::limitTo30);
+                    }
+                }
+            }
+            long dt = frameClock.advance(cameraId,timestampNanos,System.nanoTime());
+            if (dt < 0) return;
             try {
                 drainEncoder(false);
             } catch (Exception e) {
                 FileLog.e(e);
             }
-            long dt;
-            long currentTime = System.currentTimeMillis();
-            if (!lastCameraId.equals(cameraId)) {
-                lastTimestamp = -1;
-                lastCameraId = cameraId;
-            }
-            if (lastTimestamp == -1) {
-                lastTimestamp = timestampNanos;
-                if (currentTimestamp != 0) {
-                    dt = (currentTime - lastCommitedFrameTime) * 1000000;
-                } else {
-                    dt = 0;
-                }
-            } else {
-                dt = (timestampNanos - lastTimestamp);
-                lastTimestamp = timestampNanos;
-            }
-            lastCommitedFrameTime = currentTime;
             if (!skippedFirst) {
                 skippedTime += dt;
                 if (skippedTime < 200000000) {
@@ -2752,7 +2781,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                     FileLog.d("CameraView " + "first video frame was at " + videoFirst);
                 }
             }
-            videoLast = timestampNanos;
+            videoLast = timestampNanos / 1000L;
 
             if (cameraTexture[1][0] != 0 && !blendEnabled) {
                 GLES20.glEnable(GLES20.GL_BLEND);
@@ -2953,6 +2982,61 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
             });
         }
 
+        private void startVideoEncoder() throws Exception {
+            // Validate the actual portrait/landscape dimensions, not just the sensor orientation.
+            for (int fps = frameRate; fps >= 30; fps -= 30) {
+                for (int attempt = recordHevc ? 0 : 1; attempt <= 1; attempt++) {
+                    boolean hevc = attempt == 0;
+                    outputMimeType = hevc ? "video/hevc" : "video/avc";
+                    try {
+                        if (hevc) {
+                            String name = SharedConfig.findGoodHevcEncoder();
+                            if (name == null) continue;
+                            videoEncoder = MediaCodec.createByCodecName(name);
+                        } else {
+                            videoEncoder = MediaCodec.createEncoderByType(outputMimeType);
+                        }
+                        MediaCodecInfo codec = videoEncoder.getCodecInfo();
+                        if ((hevc || fps == 60) && Build.VERSION.SDK_INT >= 29 && !codec.isHardwareAccelerated()) {
+                            throw new IllegalStateException("Software encoder cannot sustain this mode");
+                        }
+                        int bitrate = CapturePolicy.bitrate(videoWidth, videoHeight, fps, enhanced);
+                        if (fps == 60 || hevc) {
+                            MediaCodecInfo.VideoCapabilities caps = codec.getCapabilitiesForType(outputMimeType).getVideoCapabilities();
+                            if (!caps.areSizeAndRateSupported(videoWidth,videoHeight,fps)) {
+                                throw new IllegalArgumentException("Encoder rejected camera resolution at " + fps);
+                            }
+                            bitrate = caps.getBitrateRange().clamp(bitrate);
+                        }
+                        MediaFormat format = MediaFormat.createVideoFormat(outputMimeType, videoWidth, videoHeight);
+                        format.setInteger(MediaFormat.KEY_COLOR_FORMAT,MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
+                        format.setInteger(MediaFormat.KEY_BIT_RATE,bitrate);
+                        format.setInteger(MediaFormat.KEY_FRAME_RATE,fps);
+                        format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,IFRAME_INTERVAL);
+                        videoEncoder.configure(format,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE);
+                        surface = videoEncoder.createInputSurface();
+                        videoEncoder.start();
+                        frameRate = fps;
+                        if (BuildVars.LOGS_ENABLED) FileLog.d("PrimmGram capture " + format);
+                        return;
+                    } catch (Exception rejected) {
+                        if (surface != null) {
+                            surface.release();
+                            surface = null;
+                        }
+                        if (videoEncoder != null) {
+                            try { videoEncoder.release(); } catch (RuntimeException ignored) {}
+                            videoEncoder = null;
+                        }
+                        if (!hevc && fps == 30) throw rejected;
+                        FileLog.e(rejected);
+                    }
+                }
+                recordingSession.limitTo30();
+            }
+            throw new IllegalStateException("No video encoder available");
+        }
+
         private void prepareEncoder() {
             try {
                 int recordBufferSize = AudioRecord.getMinBufferSize(audioSampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
@@ -2989,43 +3073,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 audioEncoder.configure(audioFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
                 audioEncoder.start();
 
-                boolean shouldUseHevc = recordHevc;
-                outputMimeType = shouldUseHevc ? "video/hevc" : "video/avc";
-                try {
-                    if (shouldUseHevc) {
-                        String encoderName = SharedConfig.findGoodHevcEncoder();
-                        if (encoderName != null) {
-                            videoEncoder = MediaCodec.createByCodecName(encoderName);
-                        }
-                    } else {
-                        outputMimeType = "video/avc";
-                        videoEncoder = MediaCodec.createEncoderByType(outputMimeType);
-                    }
-                    if (outputMimeType.equals("video/hevc") && videoEncoder != null && !videoEncoder.getCodecInfo().isHardwareAccelerated()) {
-                        FileLog.e("hevc encoder isn't hardware accelerated");
-                        videoEncoder.release();
-                        videoEncoder = null;
-                    }
-                } catch (Throwable e) {
-                    FileLog.e("can't get hevc encoder");
-                    FileLog.e(e);
-                }
-                if (videoEncoder == null && outputMimeType.equals("video/hevc")) {
-                    outputMimeType = "video/avc";
-                    videoEncoder = MediaCodec.createEncoderByType(outputMimeType);
-                }
                 firstEncode = true;
-
-                MediaFormat format = MediaFormat.createVideoFormat(outputMimeType, videoWidth, videoHeight);
-
-                format.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
-                format.setInteger(MediaFormat.KEY_BIT_RATE, videoBitrate);
-                format.setInteger(MediaFormat.KEY_FRAME_RATE, FRAME_RATE);
-                format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, IFRAME_INTERVAL);
-
-                videoEncoder.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
-                surface = videoEncoder.createInputSurface();
-                videoEncoder.start();
+                startVideoEncoder();
 
                 boolean isSdCard = ImageLoader.isSdCardPath(videoFile);
                 fileToWrite = videoFile;
@@ -3173,7 +3222,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
             ByteBuffer[] encoderOutputBuffers = null;
             while (true) {
-                int encoderStatus = videoEncoder.dequeueOutputBuffer(videoBufferInfo, 10000);
+                int encoderStatus = videoEncoder.dequeueOutputBuffer(videoBufferInfo, endOfStream ? 10000 : 0);
                 if (encoderStatus == MediaCodec.INFO_TRY_AGAIN_LATER) {
                     if (!endOfStream) {
                         break;
@@ -3387,6 +3436,9 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
     public void setFpsLimit(int fpsLimit) {
         this.fpsLimit = fpsLimit;
+        if (cameraSession[0] != null) {
+            cameraSession[0].camera1Session.setSmoothPreview(!dual && fpsLimit <= 0);
+        }
     }
 
     public void pauseAsTakingPicture() {
