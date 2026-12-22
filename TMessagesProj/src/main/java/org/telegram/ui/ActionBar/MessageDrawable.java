@@ -975,7 +975,7 @@ public class MessageDrawable extends Drawable {
 
         public boolean invalidatePath(Rect bounds, boolean drawFullBottom, boolean drawFullTop) {
             return invalidatePath(bounds, drawFullBottom, drawFullTop,
-                    StyleGeometry.cacheKey(DesignEngine.system(), Studio.Option.SHAPE.get(), dp(SharedConfig.bubbleRadius)));
+                    StyleGeometry.cacheKey(DesignEngine.system(), Studio.Option.SHAPE.get(), AndroidUtilities.dp(SharedConfig.bubbleRadius)));
         }
 
         private boolean invalidatePath(Rect bounds, boolean drawFullBottom, boolean drawFullTop, int key) {
