@@ -4,21 +4,15 @@
 name: Build APK
 
 on:
-  push:
-    branches: [main, 'claude/**']
-    paths-ignore: ['docs/**', '**/*.md', 'index.html .rtf']
-  pull_request:
-    paths-ignore: ['docs/**', '**/*.md']
   workflow_dispatch:
     inputs:
       build_type:
-        description: 'Build type'
         type: choice
-        options: [debug, release]
-        default: debug
+        options: [release]
+        default: release
       abis:
-        description: 'Comma-separated ABIs (each extra ABI repeats the native build)'
-        type: string
+        type: choice
+        options: [arm64-v8a]
         default: arm64-v8a
 
 concurrency:
@@ -26,10 +20,11 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
+    if: github.repository == 'NFT-BOBRS/PrimmGram' && github.ref == 'refs/heads/feature/styles-android-1.0.1' && github.event_name == 'workflow_dispatch' && inputs.build_type == 'release' && inputs.abis == 'arm64-v8a'
     name: APK (${{ inputs.build_type || 'debug' }}, ${{ inputs.abis || 'arm64-v8a' }})
     runs-on: ubuntu-latest
     timeout-minutes: 350
@@ -69,6 +64,8 @@ jobs:
       - name: Check out PrimmGram
         uses: actions/checkout@v4
         with:
+          ref: ea9e1d3c41206693587efa32bbaf8bd8227f282f
+          persist-credentials: false
           fetch-depth: 1
           submodules: false
 
@@ -178,15 +175,6 @@ jobs:
           grep -E -A3 "error:|What went wrong|CMake Error" "$LOG" | head -60 >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload build log on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: ${{ runner.temp }}/gradle.log
-          retention-days: 7
-          if-no-files-found: ignore
-
       - name: Collect APK
         id: apk
         run: |
@@ -225,31 +213,21 @@ jobs:
           SUFFIX=""
           [ -n "$PRIMMGRAM_API_ID" ] && [ -n "$PRIMMGRAM_API_HASH" ] || SUFFIX="-NO-API-KEYS"
           [ -n "$PRIMMGRAM_KEYSTORE_FILE" ] || SUFFIX="${SUFFIX}-THROWAWAY-KEY"
-          NAME="PrimmGram-${VERSION}-${BUILD_TYPE}-${PRIMMGRAM_ABIS//,/+}-${GITHUB_SHA::7}${SUFFIX}"
-          mkdir -p dist && cp "$APK" "dist/${NAME}.apk"
-          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
-          {
-            echo "## PrimmGram APK"
-            echo "- File: \`${NAME}.apk\` ($(du -h "dist/${NAME}.apk" | cut -f1))"
-            echo "- Build type: ${BUILD_TYPE}, ABIs: ${PRIMMGRAM_ABIS}"
-            echo "- SHA-256: \`$(sha256sum "dist/${NAME}.apk" | cut -d' ' -f1)\`"
-            if [ -z "$PRIMMGRAM_API_ID" ] || [ -z "$PRIMMGRAM_API_HASH" ]; then echo "- ⚠️ Built without API credentials: sign-in will not work."; fi
-            echo "- Signing certificate SHA-256: \`${CERT_SHA256}\`"
-            if [ -z "$PRIMMGRAM_KEYSTORE_FILE" ]; then
-              echo "- ⚠️ Signed with a throwaway key (fork pull request): it cannot update an installed PrimmGram."
-            elif [ "$PINNED" = "$CERT_SHA256" ]; then
-              echo "- ✅ Signed with PrimmGram's permanent key (matches signing/certificate-sha256.txt)."
-            else
-              echo "- ⚠️ Signed with the key from secrets; fingerprint not pinned yet."
-            fi
-            echo ""
-            echo "Download it from the **Artifacts** section of this run (see docs/BUILDING.md)."
-          } >> "$GITHUB_STEP_SUMMARY"
+          test "$VERSION" = 1.0.1
+          test -z "$SUFFIX"
+          cp "$APK" PrimmGram-1.0.1-preview-arm64.apk
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.apk.outputs.name }}
-          path: dist/*.apk
-          retention-days: 30
-          if-no-files-found: error
+      - name: Attach the signed preview only to the unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=PrimmGram-1.0.1-preview-arm64.apk
+          draft=repos/NFT-BOBRS/PrimmGram/releases/493398403
+          test "$(gh api "$draft" --jq 'select(.draft and .tag_name == "v1.0.1-preview-ea9e1d3" and (.assets | length) == 0) | .target_commitish')" = "$(git rev-parse HEAD)"
+          gh release upload v1.0.1-preview-ea9e1d3 "$file" --repo NFT-BOBRS/PrimmGram
+          id="$(gh api "$draft" --jq 'select(.draft) | .assets[] | select(.name == "PrimmGram-1.0.1-preview-arm64.apk" and .state == "uploaded") | .id')"
+          test -n "$id"
+          gh api "repos/NFT-BOBRS/PrimmGram/releases/assets/$id" -H "Accept: application/octet-stream" > verified.apk
+          cmp "$file" verified.apk
+          sha256sum verified.apk
