@@ -120,6 +120,8 @@ public final class Prism extends ReplacementSpan {
         private int cachedWidth, cachedBase, cachedTint;
         private LinearGradient sky;
         private boolean pixel;
+        private final StyleScene scene = new StyleScene();
+        private final StyleFinish finish = new StyleFinish();
 
         public PaletteCard(Context context, String heading, String actionText) {
             super(context);
@@ -150,8 +152,6 @@ public final class Prism extends ReplacementSpan {
         }
 
         @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-            clip.reset();
-            clip.addRoundRect(dp(12), dp(6), w - dp(12), h - dp(6), dp(26), dp(26), Path.Direction.CW);
             fit(w);
         }
 
@@ -179,43 +179,40 @@ public final class Prism extends ReplacementSpan {
                 cachedWidth = w;
                 cachedBase = bg;
                 cachedTint = tint;
-                sky = new LinearGradient(0, 0, w, h, ColorUtils.blendARGB(bg, tint, .09f),
-                        ColorUtils.blendARGB(bg, tint, dark ? .27f : .24f), Shader.TileMode.CLAMP);
+                int surface = ColorUtils.blendARGB(bg,tint,.085f);
+                sky = new LinearGradient(0,0,w,0,
+                        new int[]{surface,surface,ColorUtils.setAlphaComponent(surface,56),ColorUtils.setAlphaComponent(surface,18)},
+                        new float[]{0,.39f,.79f,1}, Shader.TileMode.CLAMP);
             }
             int save = c.save();
-            if (rtl) c.scale(-1, 1, w * .5f, h * .5f);
-            if (pixel) {
-                paint.setColor(ColorUtils.blendARGB(bg,tint,.15f));
-                PixelArt.box(c,paint,dp(12),dp(6),w-dp(12),h-dp(6),dp(5));
-                PixelArt.bevel(c,paint,dp(12),dp(6),w-dp(12),h-dp(6),220,isPressed());
-                if (w >= dp(310)) PixelArt.mark(c,paint,w-dp(108),dp(21),dp(72),tint,
-                        dark ? 0xff67eede : 0xff097f84,ColorUtils.blendARGB(tint,ink,.45f));
-            } else {
-                c.clipPath(clip);
-                paint.setColor(0xffffffff);
-                paint.setShader(sky);
-                c.drawRoundRect(dp(12), dp(6), w-dp(12), h-dp(6), dp(26), dp(26), paint);
-                paint.setShader(null);
-                if (w >= dp(310)) {
-                    float x = w - dp(73), y = h * .5f;
-                    paint.setColor(ColorUtils.setAlphaComponent(tint, 30));
-                    c.drawCircle(x, y, dp(47), paint);
-                    line.setColor(ColorUtils.setAlphaComponent(tint, 48));
-                    for (int i = 0; i < 3; i++) {
-                        c.drawCircle(x, y, dp(48 + i * 10), line);
-                    }
-                    int spin = c.save();
-                    c.rotate(isPressed() ? 4 : 12, x, y);
-                    prism.mark(c, x-dp(36), y-dp(36), dp(72), tint,
-                            ColorUtils.blendARGB(tint, ink, .45f), ColorUtils.blendARGB(tint, bg, .48f));
-                    c.restoreToCount(spin);
-                    paint.setColor(tint);
-                    c.drawCircle(x+dp(32), y-dp(29), dp(4), paint);
-                    c.drawCircle(x-dp(39), y-dp(17), dp(2), paint);
+            if (rtl) c.scale(-1,1,w*.5f,h*.5f);
+            float corner = dp(DesignEngine.isPrism() ? 18 : DesignEngine.isMaterial() ? 26 : 15);
+            clip.rewind();
+            if (pixel) PixelArt.path(clip,dp(12),dp(6),w-dp(12),h-dp(6),dp(5),true,true);
+            else clip.addRoundRect(dp(12),dp(6),w-dp(12),h-dp(6),corner,corner,Path.Direction.CW);
+            c.clipPath(clip);
+            scene.draw(c,DesignEngine.system(),w,h,bg,tint,dark,false);
+            paint.setColor(0xffffffff);
+            paint.setShader(sky);
+            c.drawPath(clip,paint);
+            paint.setShader(null);
+            if (w >= dp(310)) {
+                float x = w-dp(74), y = h*.5f;
+                paint.setColor(ColorUtils.setAlphaComponent(bg,218));
+                if (pixel) PixelArt.box(c,paint,x-dp(40),y-dp(40),x+dp(40),y+dp(40),dp(6));
+                else {
+                    c.drawCircle(x,y,dp(41),paint);
+                    finish.round(c,x-dp(41),y-dp(41),x+dp(41),y+dp(41),dp(41),DesignEngine.system(),210);
                 }
-                line.setColor(ColorUtils.setAlphaComponent(tint, isFocused() ? 255 : DesignEngine.isGlass() ? 105 : 42));
-                c.drawPath(clip, line);
+                int spin = c.save();
+                if (!pixel) c.rotate(isPressed() ? 2 : 10,x,y);
+                prism.mark(c,x-dp(29),y-dp(29),dp(58),tint,
+                        ColorUtils.blendARGB(tint,ink,.45f),ColorUtils.blendARGB(tint,bg,.48f));
+                c.restoreToCount(spin);
             }
+            if (pixel) PixelArt.bevel(c,paint,dp(12),dp(6),w-dp(12),h-dp(6),220,isPressed());
+            line.setColor(ColorUtils.setAlphaComponent(tint,isFocused() ? 255 : 70));
+            c.drawPath(clip,line);
             c.restoreToCount(save);
             float edge = rtl ? w - dp(32) : dp(32);
             title.setColor(ink);
@@ -227,7 +224,11 @@ public final class Prism extends ReplacementSpan {
             float x = rtl ? edge - width : edge;
             paint.setColor(isPressed() || isFocused() ? ColorUtils.blendARGB(bg, tint, .18f) : bg);
             if (pixel) PixelArt.box(c,paint,x,dp(61),x+width,dp(95),dp(3));
-            else c.drawRoundRect(x, dp(61), x + width, dp(95), dp(17), dp(17), paint);
+            else {
+                float radius = com.primmgram.design.StyleGeometry.control(DesignEngine.system(),dp(34),dp(17));
+                c.drawRoundRect(x,dp(61),x+width,dp(95),radius,radius,paint);
+                finish.round(c,x,dp(61),x+width,dp(95),radius,DesignEngine.system(),185);
+            }
             action.setColor(tint);
             action.setTextAlign(Paint.Align.CENTER);
             float cy = dp(78);
@@ -235,8 +236,16 @@ public final class Prism extends ReplacementSpan {
             float tip = rtl ? x + dp(13) : x + width - dp(13);
             float tail = rtl ? tip + dp(4) : tip - dp(4);
             line.setColor(tint);
-            c.drawLine(tail, cy - dp(4), tip, cy, line);
-            c.drawLine(tip, cy, tail, cy + dp(4), line);
+            if (pixel) {
+                paint.setColor(tint);
+                for (int i=-2;i<=2;i++) {
+                    float col = tip+(tail-tip)*Math.abs(i)*.5f;
+                    c.drawRect(col-dp(1),cy+dp(2)*i-dp(1),col+dp(1),cy+dp(2)*i+dp(1),paint);
+                }
+            } else {
+                c.drawLine(tail, cy - dp(4), tip, cy, line);
+                c.drawLine(tip, cy, tail, cy + dp(4), line);
+            }
         }
     }
 }

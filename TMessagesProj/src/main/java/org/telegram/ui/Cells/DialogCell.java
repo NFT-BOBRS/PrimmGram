@@ -191,8 +191,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private int washWidth, washColor;
     private boolean washRtl;
 
+    private com.primmgram.ui.StyleFinish rowLight;
+
     private boolean drawPrimmRow(Canvas canvas) {
-        if (!com.primmgram.design.DesignEngine.isMaterial() || !isDialogCell || isTopic || currentDialogFolderId != 0
+        if (!isDialogCell || isTopic || currentDialogFolderId != 0
                 || getMeasuredWidth() < dp(160) || rightFragmentOpenedProgress >= 1) {
             return false;
         }
@@ -206,6 +208,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         MaterialLayout.Row state = MaterialLayout.row(selected, pinned, unread);
         float lift = 1f - rightFragmentOpenedProgress;
         boolean accented = state != MaterialLayout.Row.PLAIN;
+        boolean classic = !com.primmgram.design.DesignEngine.isMaterial();
+        if (classic && !accented) return false;
         boolean rtl = LocaleController.isRTL;
         int tint = accented ? primary : ink;
         if (com.primmgram.design.DesignEngine.isPixel()) {
@@ -235,12 +239,18 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         }
         primmRowPaint.setColor(ColorUtils.setAlphaComponent(tint, Math.round(state.alpha * lift)));
         float inset = dp(6);
-        float radius = Math.min(dp(com.primmgram.design.DesignEngine.corner(state.cornerDp, 0)), getHeight() / 2f);
+        float corner = com.primmgram.design.DesignEngine.isPrism() ? 15 :
+                com.primmgram.design.DesignEngine.isGlass() ? 28 : state.cornerDp;
+        float radius = Math.min(dp(com.primmgram.design.DesignEngine.corner(corner, 10)), getHeight() / 2f);
         float bottom = AndroidUtilities.lerp(getMeasuredHeight(), getCollapsedHeight(), rightFragmentOpenedProgress);
         float padding = AndroidUtilities.dpf2(2.25f);
         canvas.drawRoundRect(inset, padding, getWidth() - inset, bottom - padding, radius, radius, primmRowPaint);
         primmRowPaint.setShader(null);
-        if (!selected && accented) {
+        if (com.primmgram.design.DesignEngine.isGlass()) {
+            if (rowLight == null) rowLight = new com.primmgram.ui.StyleFinish();
+            rowLight.round(canvas,inset,padding,getWidth()-inset,bottom-padding,radius,
+                    com.primmgram.design.DesignEngine.system(),Math.round((accented ? 107 : 49)*lift));
+        } else if (!selected && accented) {
             primmRowPaint.setStyle(Paint.Style.STROKE);
             primmRowPaint.setStrokeWidth(AndroidUtilities.dpf2(.8f));
             primmRowPaint.setColor(ColorUtils.setAlphaComponent(primary, Math.round((pinned ? 48 : 28) * lift)));

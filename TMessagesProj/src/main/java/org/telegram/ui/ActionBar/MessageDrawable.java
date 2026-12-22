@@ -29,6 +29,9 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.SharedConfig;
 
 import com.primmgram.design.DesignEngine;
+import com.primmgram.design.StyleGeometry;
+import com.primmgram.design.Studio;
+import com.primmgram.ui.BubbleSkin;
 import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.telegram.ui.Components.blur3.utils.NinePatchBuilder;
 
@@ -96,6 +99,7 @@ public class MessageDrawable extends Drawable {
     public static final int TYPE_PREVIEW = 2;
 
     Drawable transitionDrawable;
+    private int transitionGeometry;
     int transitionDrawableColor;
     private int alpha;
     private boolean drawFullBubble;
@@ -365,6 +369,7 @@ public class MessageDrawable extends Drawable {
         } else {
             newRad = dp(SharedConfig.bubbleRadius);
         }
+        newRad = geometryKey(newRad);
         int idx;
         if (isTopNear && isBottomNear) {
             idx = 3;
@@ -451,7 +456,10 @@ public class MessageDrawable extends Drawable {
     }
 
     public Drawable getTransitionDrawable(int color) {
-        if (transitionDrawable == null) {
+        int key = pathKey(dp(SharedConfig.bubbleRadius), 0);
+        if (transitionDrawable == null || transitionGeometry != key) {
+            transitionGeometry = key;
+            transitionDrawableColor = ~color;
             Bitmap bitmap = Bitmap.createBitmap(dp(50), dp(40), Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
 
@@ -488,6 +496,7 @@ public class MessageDrawable extends Drawable {
             return null;
         }
         int newRad = dp(SharedConfig.bubbleRadius);
+        newRad = geometryKey(newRad);
         int idx;
         if (isTopNear && isBottomNear) {
             idx = 3;
@@ -592,18 +601,27 @@ public class MessageDrawable extends Drawable {
         }
     }
 
-    private final Paint studioOverlay = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private LinearGradient studioGradient;
-    private int studioWidth, studioTint;
+    private BubbleSkin skin;
+
+    // Include the active silhouette when reusing stretchable shadows and backgrounds.
+    private int geometryKey(int radius) {
+        return StyleGeometry.cacheKey(DesignEngine.system(), Studio.Option.SHAPE.get(), radius);
+    }
+
+    private int pathKey(int radius, int join) {
+        int sides = (isOut ? 1 : 0) | (isTopNear ? 2 : 0) | (isBottomNear ? 4 : 0) | (botButtonsBottom ? 8 : 0);
+        int key = ((geometryKey(radius) * 257 + join) * 16 + sides) * 8 + currentType;
+        return key * 2 + (overrideRoundRadius != 0 || overrideRounding > 0 ? 1 : 0);
+    }
 
     public void draw(Canvas canvas, Paint paintToUse) {
         if (!isOut && isCompact() && !renderingBackgroundCache) {
             return;
         }
         Rect bounds = getBounds();
-        final int finish = com.primmgram.design.Studio.Option.FILL.get();
+        final int finish = Studio.Option.FILL.get();
         final boolean styled = currentType == TYPE_TEXT && !renderingBackgroundCache && !isCompact()
-                && (DesignEngine.isPixel() || finish != 0 || DesignEngine.isPrism() || com.primmgram.design.Studio.Option.SHAPE.get() != 0);
+                && (DesignEngine.isPixel() || finish != 0 || DesignEngine.isGlass() || Studio.Option.SHAPE.get() != 0);
         if (!styled && paintToUse == null && paint.getStyle() == Paint.Style.FILL && gradientShader == null && overrideRoundRadius == 0 && overrideRounding <= 0) {
             Drawable background = getBackgroundDrawable();
             if (background != null) {
@@ -653,7 +671,7 @@ public class MessageDrawable extends Drawable {
         boolean invalidatePath;
         if (pathDrawCacheParams != null) {
             path = pathDrawCacheParams.path;
-            invalidatePath = pathDrawCacheParams.invalidatePath(bounds, drawFullBottom, drawFullTop);
+            invalidatePath = pathDrawCacheParams.invalidatePath(bounds, drawFullBottom, drawFullTop, pathKey(rad, nearRad));
         } else {
             path = this.path;
             invalidatePath = true;
@@ -662,40 +680,12 @@ public class MessageDrawable extends Drawable {
             generatePath(path, bounds, padding, rad, smallRad, nearRad, top, drawFullBottom, drawFullTop, paintToUse != null);
         }
 
-        if (styled && paintToUse == null && !isSelected) {
-            int original = p.getAlpha();
-            if (finish == 2) p.setAlpha(Math.round(original * .85f));
-            canvas.drawPath(path, p);
-            p.setAlpha(original);
-            int tint = DesignEngine.isPrism() ? 0xff916aff : getColor(Theme.key_windowBackgroundWhiteBlueText);
-            if (finish != 0 || DesignEngine.isPrism()) {
-                if (studioGradient == null || studioWidth != bounds.width() || studioTint != tint) {
-                    studioWidth = bounds.width();
-                    studioTint = tint;
-                    studioGradient = new LinearGradient(0,0,Math.max(1,studioWidth),0,
-                            ColorUtils.setAlphaComponent(tint, 55), 0x04ffffff, Shader.TileMode.MIRROR);
-                }
-                studioOverlay.setShader(studioGradient);
-                studioOverlay.setAlpha(original);
-                canvas.drawPath(path, studioOverlay);
-                if (finish == 2) {
-                    studioOverlay.setShader(null);
-                    studioOverlay.setStyle(Paint.Style.STROKE);
-                    studioOverlay.setColor(0x60ffffff);
-                    studioOverlay.setAlpha(original / 3);
-                    canvas.drawPath(path, studioOverlay);
-                    studioOverlay.setStyle(Paint.Style.FILL);
-                }
-            }
-            if (DesignEngine.isPixel() && overrideRoundRadius == 0 && overrideRounding <= 0) {
-                studioOverlay.setShader(null);
-                int save = canvas.save();
-                canvas.clipPath(path);
-                com.primmgram.ui.PixelArt.bevel(canvas, studioOverlay,
-                        bounds.left + (isOut ? padding : dp(8)), bounds.top + padding,
-                        bounds.right - (isOut ? dp(8) : padding), bounds.bottom - padding, original, false);
-                canvas.restoreToCount(save);
-            }
+        if (styled && paintToUse == null && !isSelected && overrideRoundRadius == 0
+                && overrideRounding <= 0 && p.getStyle() == Paint.Style.FILL) {
+            if (skin == null) skin = new BubbleSkin();
+            skin.draw(canvas, p, path, DesignEngine.system(), finish, getColor(Theme.key_windowBackgroundWhiteBlueText),
+                    bounds.left + (isOut ? padding : dp(8)), bounds.top + padding,
+                    bounds.right - (isOut ? dp(8) : padding), bounds.bottom - padding);
         } else {
             canvas.drawPath(path, p);
         }
@@ -742,7 +732,7 @@ public class MessageDrawable extends Drawable {
         boolean invalidatePath;
         if (pathDrawCacheParams != null) {
             path = pathDrawCacheParams.path;
-            invalidatePath = pathDrawCacheParams.invalidatePath(bounds, drawFullBottom, drawFullTop);
+            invalidatePath = pathDrawCacheParams.invalidatePath(bounds, drawFullBottom, drawFullTop, pathKey(rad, nearRad));
         } else {
             path = this.path;
             invalidatePath = true;
@@ -771,27 +761,18 @@ public class MessageDrawable extends Drawable {
         final float bottomEdge = fullBottom ? bounds.bottom - padding : top - topY + currentBackgroundHeight;
         if (DesignEngine.isPixel() && overrideRoundRadius == 0 && overrideRounding <= 0) {
             com.primmgram.ui.PixelArt.path(path,left,topEdge,right,bottomEdge,
-                    Math.max(1,Math.min(rad/2,dp(4))),fullTop,fullBottom);
+                    StyleGeometry.step(Studio.Option.SHAPE.get(),rad,AndroidUtilities.density),fullTop,fullBottom);
             return;
         }
-        final float senderTop = fullTop ? (isTopNear ? nearRad : rad) : 0;
-        // Tight joins inside a group, softer final corner at the end of a turn.
-        final float senderBottom = fullBottom ? (isBottomNear || botButtonsBottom ? nearRad : Math.min(rad, dp(10))) : 0;
-        final float otherTop = fullTop ? rad : 0;
-        final float otherBottom = fullBottom ? (botButtonsBottom ? nearRad : rad) : 0;
-        final float tl = isOut ? otherTop : senderTop, tr = isOut ? senderTop : otherTop;
-        final float br = isOut ? senderBottom : otherBottom, bl = isOut ? otherBottom : senderBottom;
-        materialRadii[0] = materialRadii[1] = tl;
-        materialRadii[2] = materialRadii[3] = tr;
-        materialRadii[4] = materialRadii[5] = br;
-        materialRadii[6] = materialRadii[7] = bl;
+        StyleGeometry.bubble(materialRadii, DesignEngine.system(), rad, nearRad, AndroidUtilities.density,
+                isOut, isTopNear, isBottomNear, botButtonsBottom, fullTop, fullBottom);
         materialRect.set(left, topEdge, right, bottomEdge);
         path.addRoundRect(materialRect, materialRadii, Path.Direction.CW);
     }
 
     private void generatePath(Path path, Rect bounds, int padding, int rad, int smallRad, int nearRad, int top, boolean drawFullBottom, boolean drawFullTop, boolean customPaint) {
         path.rewind();
-        int shape = com.primmgram.design.Studio.Option.SHAPE.get();
+        int shape = Studio.Option.SHAPE.get();
         if (currentType == TYPE_TEXT && shape != 0 && overrideRoundRadius == 0) {
             rad = dp(shape == 1 ? 7 : 22);
             nearRad = dp(shape == 1 ? 4 : 12);
@@ -988,14 +969,18 @@ public class MessageDrawable extends Drawable {
     public static class PathDrawParams {
         Path path = new Path();
         Rect lastRect = new Rect();
-        boolean lastPixel;
+        private int lastGeometry;
         boolean lastDrawFullTop;
         boolean lastDrawFullBottom;
 
         public boolean invalidatePath(Rect bounds, boolean drawFullBottom, boolean drawFullTop) {
-            boolean pixel = DesignEngine.isPixel();
-            boolean invalidate = lastPixel != pixel || lastRect.isEmpty() || lastRect.top != bounds.top || lastRect.bottom != bounds.bottom || lastRect.right != bounds.right || lastRect.left != bounds.left || lastDrawFullTop != drawFullTop || lastDrawFullBottom != drawFullBottom || !drawFullTop || !drawFullBottom;
-            lastPixel = pixel;
+            return invalidatePath(bounds, drawFullBottom, drawFullTop,
+                    StyleGeometry.cacheKey(DesignEngine.system(), Studio.Option.SHAPE.get(), dp(SharedConfig.bubbleRadius)));
+        }
+
+        private boolean invalidatePath(Rect bounds, boolean drawFullBottom, boolean drawFullTop, int key) {
+            boolean invalidate = lastGeometry != key || lastRect.isEmpty() || lastRect.top != bounds.top || lastRect.bottom != bounds.bottom || lastRect.right != bounds.right || lastRect.left != bounds.left || lastDrawFullTop != drawFullTop || lastDrawFullBottom != drawFullBottom || !drawFullTop || !drawFullBottom;
+            lastGeometry = key;
             lastDrawFullTop = drawFullTop;
             lastDrawFullBottom = drawFullBottom;
             lastRect.set(bounds);

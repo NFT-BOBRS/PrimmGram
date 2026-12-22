@@ -577,6 +577,7 @@ public class Switch extends View implements Theme.Colorable {
         }
     }
 
+    private com.primmgram.ui.StyleFinish materialFinish;
     private final Paint materialStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     /**
@@ -591,16 +592,30 @@ public class Switch extends View implements Theme.Colorable {
         final int on = processColor(Theme.getColor(trackCheckedColorKey, resourcesProvider));
         if (DesignEngine.isPixel()) {
             float step = AndroidUtilities.dp(2);
-            float shift = Math.round((w-h)*p/step)*step;
+            float shift = Math.min(w-h, Math.round((w-h)*p/step)*step);
             paint.setColor(ColorUtils.blendARGB(off,on,p));
             com.primmgram.ui.PixelArt.box(canvas,paint,x,y,x+w,y+h,step);
             com.primmgram.ui.PixelArt.bevel(canvas,paint,x,y,x+w,y+h,240,true);
-            paint.setColor(processColor(Theme.getColor(thumbCheckedColorKey,resourcesProvider)));
+            int thumb = processColor(Theme.getColor(thumbCheckedColorKey,resourcesProvider));
+            paint.setColor(thumb);
             com.primmgram.ui.PixelArt.box(canvas,paint,x+shift+step,y+step,x+shift+h-step,y+h-step,step/2);
+            com.primmgram.ui.PixelArt.bevel(canvas,paint,x+shift+step,y+step,x+shift+h-step,y+h-step,240,false);
+            if (p > .6f) {
+                paint.setColor(on);
+                float left = x+shift+h/2-2*step, mid = y+h/2;
+                for (int i=0;i<5;i++) {
+                    float top = mid + (1-Math.abs(1-i))*step;
+                    canvas.drawRect(left+i*step,top,left+(i+1)*step,top+step,paint);
+                }
+            }
             return;
         }
         drawMaterialTrack(canvas, x, y, w, h, p, off, on);
-        drawMaterialThumb(canvas, x, y, w, h, p, off);
+        if (DesignEngine.isGlass()) {
+            if (materialFinish == null) materialFinish = new com.primmgram.ui.StyleFinish();
+            materialFinish.round(canvas,x,y,x+w,y+h,h/2,DesignEngine.system(),180);
+        }
+        drawMaterialThumb(canvas, x, y, w, h, p, off, on);
     }
 
     private void drawMaterialTrack(Canvas canvas, float x, float y, float w, float h, float p, int off, int on) {
@@ -623,7 +638,7 @@ public class Switch extends View implements Theme.Colorable {
 
     }
 
-    private void drawMaterialThumb(Canvas canvas, float x, float y, float w, float h, float p, int off) {
+    private void drawMaterialThumb(Canvas canvas, float x, float y, float w, float h, float p, int off, int on) {
         final int thumbOn = processColor(Theme.getColor(thumbCheckedColorKey, resourcesProvider));
         // thumb: 5dp radius off, 7.5dp on (Material's 16 and 24dp at this scale)
         final float radius = AndroidUtilities.dpf2(5f + 2.5f * p);
@@ -631,6 +646,17 @@ public class Switch extends View implements Theme.Colorable {
         final float cy = y + h / 2f;
         paint.setColor(ColorUtils.blendARGB(off, thumbOn, p));
         canvas.drawCircle(cx, cy, radius, paint);
+        if (DesignEngine.isGlass()) {
+            materialFinish.round(canvas,cx-radius,cy-radius,cx+radius,cy+radius,radius,DesignEngine.system(),177);
+        }
+        if (p > .5f) {
+            float u = AndroidUtilities.dpf2(1) * (2*p-1);
+            materialStroke.setColor(on);
+            materialStroke.setStrokeCap(Paint.Cap.ROUND);
+            materialStroke.setStrokeWidth(1.65f*u);
+            canvas.drawLine(cx-3.4f*u,cy,cx-u,cy+2.35f*u,materialStroke);
+            canvas.drawLine(cx-u,cy+2.35f*u,cx+3.45f*u,cy-2.4f*u,materialStroke);
+        }
 
         if (rippleDrawable != null) {
             rippleDrawable.setBounds((int) cx - AndroidUtilities.dp(18), (int) cy - AndroidUtilities.dp(18), (int) cx + AndroidUtilities.dp(18), (int) cy + AndroidUtilities.dp(18));

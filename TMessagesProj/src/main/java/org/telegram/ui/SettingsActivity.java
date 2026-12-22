@@ -1478,6 +1478,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             private boolean material;
             private LinearGradient tonal;
             int materialIconColor, pixelFill;
+            private com.primmgram.ui.StyleFinish badge;
 
             public void setColor(int topColor, int bottomColor) {
                 this.topColor = topColor;
@@ -1518,16 +1519,17 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                         return;
                     }
                     paint.setShader(tonal);
-                    float corner = Math.min(b.width(), b.height()) * .34f;
+                    float side = Math.min(b.width(), b.height());
+                    float corner = com.primmgram.design.StyleGeometry.control(DesignEngine.system(), side, side*.37f);
                     canvas.drawRoundRect(b.left, b.top, b.right, b.bottom, corner, corner, paint);
                     if (DesignEngine.isGlass()) {
-                        strokePaint.setStrokeWidth(AndroidUtilities.dpf2(1));
-                        canvas.drawRoundRect(b.left, b.top, b.right, b.bottom, corner, corner, strokePaint);
+                        if (badge == null) badge = new com.primmgram.ui.StyleFinish();
+                        badge.round(canvas,b.left,b.top,b.right,b.bottom,corner,DesignEngine.system(),200);
                     }
                     paint.setShader(gradient);
                     return;
                 }
-                final float r = dp(10);
+                final float r = dp(8);
                 AndroidUtilities.rectTmp.set(getBounds());
                 matrix.reset();
                 matrix.postTranslate(AndroidUtilities.rectTmp.left, AndroidUtilities.rectTmp.top);

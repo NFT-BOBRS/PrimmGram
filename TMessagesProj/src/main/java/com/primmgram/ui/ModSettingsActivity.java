@@ -61,14 +61,14 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         }
         paletteCard.invalidate();
         items.add(UItem.asCustomShadow(paletteCard, 116));
-        items.add(UItem.asButton(50, R.drawable.msg_palette, getString(R.string.PgStudio)));
-        items.add(UItem.asButton(53, R.drawable.msg_secret, getString(R.string.PgGhost)));
-        items.add(UItem.asButton(51, R.drawable.msg_fave, getString(R.string.PgWrapped)));
+        items.add(UItem.asButton(50, R.drawable.primm_studio, getString(R.string.PgStudio)));
+        items.add(UItem.asButton(53, R.drawable.primm_ghost, getString(R.string.PgGhost)));
+        items.add(UItem.asButton(51, R.drawable.primm_wrapped, getString(R.string.PgWrapped)));
         items.add(UItem.asShadow(getString(R.string.PgStudioInfo)));
         items.add(UItem.asHeader(getString(R.string.PrimmDesignTitle)));
         items.add(UItem.asButton(STYLE, R.drawable.primm_settings_design, getString(R.string.PrimmDesignSystem), StylePicker.currentName()));
         int font = Math.max(0, Math.min(FONT_NAMES.length - 1, PrimmGramSettings.chatFont()));
-        items.add(UItem.asButton(FONT_PICKER, R.drawable.msg_text_outlined, getString(R.string.PrimmFont), sample(font)));
+        items.add(UItem.asButton(FONT_PICKER, R.drawable.primm_font, getString(R.string.PrimmFont), sample(font)));
         if (fontsExpanded) {
             for (int i = 0; i < FONT_NAMES.length; i++) {
                 items.add(UItem.asRadio(FONT + i, sample(i)).setChecked(font == i));
@@ -76,7 +76,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         }
         items.add(UItem.asShadow(getString(fontsExpanded ? R.string.PrimmFontInfo : R.string.PrimmModScope)));
 
-        items.add(UItem.asButton(MY_STYLE, R.drawable.msg_edit, getString(R.string.PrimmLabels)));
+        items.add(UItem.asButton(MY_STYLE, R.drawable.primm_signature, getString(R.string.PrimmLabels)));
         items.add(UItem.asShadow(getString(R.string.PrimmLabelsHint)));
 
         items.add(UItem.asHeader(getString(R.string.PrimmEffects)));
@@ -118,7 +118,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
             items.add(UItem.asShadow(getString(R.string.PrimmTrailInfo)));
         }
 
-        items.add(UItem.asButton(52, getString(R.string.PgWidget)));
+        items.add(UItem.asButton(52, R.drawable.primm_widget, getString(R.string.PgWidget)));
         items.add(UItem.asShadow(getString(R.string.PgWidgetHint)));
         items.add(UItem.asHeader(getString(R.string.PrimmModPrivate)));
         items.add(UItem.asSwitchNoIcon(STREAKS, getString(R.string.PrimmModStreaks)).setChecked(PrimmGramSettings.areStreaksEnabled()));

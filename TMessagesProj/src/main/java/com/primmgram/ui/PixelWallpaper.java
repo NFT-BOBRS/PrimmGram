@@ -14,6 +14,11 @@ final class PixelWallpaper {
     private Bitmap sprite;
     private boolean night;
 
+    PixelWallpaper() {
+        // Android Q and newer default to bilinear filtering, even for a Paint with no flags.
+        paint.setFilterBitmap(false);
+    }
+
     void draw(Canvas canvas, int x, int y, int width, int height, boolean dark) {
         int unit = Math.max(1, dp(height <= dp(150) ? 2 : 3));
         int w = Math.max(32, Math.min(256, width / unit));

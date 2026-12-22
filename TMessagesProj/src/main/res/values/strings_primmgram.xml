@@ -201,4 +201,7 @@
     <string name="PgGhostDisable">Disable and empty the bin?</string>
     <string name="PgGhostConfirm">Permanently delete all local copies in the bin for this account?</string>
     <string name="PgGhostCleared">Bin emptied</string>
+    <string name="PgMaterialInfo">Soft shapes, tonal accents and smooth press animations.</string>
+    <string name="PgPrismInfo">Faceted shapes and spectral highlights on bubbles, buttons and tabs.</string>
+    <string name="PgClassicInfo">Compact icons, restrained colors and familiar message tails.</string>
 </resources>

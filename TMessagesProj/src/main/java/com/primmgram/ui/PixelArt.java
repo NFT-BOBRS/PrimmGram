@@ -81,20 +81,26 @@ public final class PixelArt {
     private static final int[] FEED = {0,0xffc,0x804,0xba7,0xba5,0x805,0xbf5,0x805,0xbf5,0x805,0xffe,0};
     private static final int[] PHONE = {0,0x380,0x440,0x840,0x880,0x480,0x240,0x13c,0x082,0x042,0x03c,0};
 
+    // Filled silhouettes keep the negative space of the small details.
+    private static final int[] CHAT_ON = {0,0x3fc,0x7fe,0xfff,0xfff,0x999,0xfff,0x7fe,0x3fc,0x1c0,0x180,0};
+    private static final int[] PERSON_ON = {0x0f0,0x1f8,0x3fc,0x3fc,0x1f8,0x0f0,0,0x3fc,0x7fe,0xfff,0xfff,0x7fe};
+    private static final int[] COG_ON = {0x0f0,0x6f6,0x7fe,0x3fc,0x79e,0xf0f,0xf0f,0x79e,0x3fc,0x7fe,0x6f6,0x0f0};
+    private static final int[] FEED_ON = {0,0xffc,0xffc,0xc5f,0xc5d,0xffd,0xc0d,0xffd,0xc0d,0xffd,0xffe,0};
+    private static final int[] PHONE_ON = {0,0x380,0x7c0,0xfc0,0xf80,0x780,0x3c0,0x1fc,0x0fe,0x07e,0x03c,0};
+
     static void tab(Canvas c, Paint p, PrimmGlyphs.Glyph glyph,float cx,float cy,float size,boolean selected) {
         int[] rows;
         switch (glyph) {
-            case SETTINGS: rows=COG; break;
-            case CONTACTS: rows=PERSON; break;
-            case NEWS: rows=FEED; break;
-            case CALLS: rows=PHONE; break;
-            default: rows=CHAT;
+            case SETTINGS: rows=selected ? COG_ON : COG; break;
+            case CONTACTS: rows=selected ? PERSON_ON : PERSON; break;
+            case NEWS: rows=selected ? FEED_ON : FEED; break;
+            case CALLS: rows=selected ? PHONE_ON : PHONE; break;
+            default: rows=selected ? CHAT_ON : CHAT;
         }
         int unit=Math.max(1,Math.round(size/12));
         int left=Math.round(cx)-6*unit, top=Math.round(cy)-6*unit;
         for (int row=0; row<12; row++) {
             int bits=rows[row];
-            if (selected) bits |= bits >> 1;
             for (int i=0; i<12; i++) {
                 if ((bits & (0x800>>i))==0) continue;
                 int x=left+i*unit, y=top+row*unit;

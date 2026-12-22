@@ -67,7 +67,7 @@ public class StudioActivity extends PrimmSettingsFragment {
         }
         preview.invalidate();
         items.add(UItem.asCustomShadow(preview, 132));
-        items.add(UItem.asButton(STYLE, R.drawable.msg_palette, getString(R.string.PgTheme),StylePicker.currentName()));
+        items.add(UItem.asButton(STYLE, R.drawable.primm_settings_design, getString(R.string.PgTheme),StylePicker.currentName()));
         items.add(UItem.asShadow(getString(R.string.PgPreview)));
         items.add(UItem.asHeader(getString(R.string.PgFav)));
         for (int i=0; i<choices.length; i++) if (pins().getBoolean(choices[i].name(),false)) row(items,i);

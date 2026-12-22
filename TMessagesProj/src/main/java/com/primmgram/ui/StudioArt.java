@@ -6,6 +6,9 @@ import android.graphics.*;
 import android.os.SystemClock;
 import androidx.core.graphics.ColorUtils;
 import com.primmgram.design.DesignEngine;
+import com.primmgram.PrimmGramSettings;
+import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.LocaleController;
 import com.primmgram.design.Studio;
 import org.telegram.ui.ActionBar.Theme;
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -17,7 +20,7 @@ public final class StudioArt {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path wave = new Path();
     private final Matrix matrix = new Matrix();
-    private LinearGradient gradient;
+    private LinearGradient gradient, ribbon;
     private int lastW, lastH, lastBase, lastAccent, lastMode;
 
     public void draw(Canvas c, MotionPolicy.AmbientView host, int mode, boolean preview) {
@@ -35,6 +38,10 @@ public final class StudioArt {
         if (lastW != w || lastH != h || lastBase != base || lastAccent != tint || lastMode != mode) {
             lastW=w; lastH=h; lastBase=base; lastAccent=tint; lastMode=mode;
             int other = mode == 3 ? 0xff16dabe : mode == 2 ? 0xff498cff : 0xffbf69ff;
+            ribbon = new LinearGradient(0,0,w,h*.16f,
+                    mode == 3 ? new int[]{0x001eccff,0x6844d9d4,0x60b18dff,0x005578f9}
+                              : new int[]{ColorUtils.setAlphaComponent(tint,10),ColorUtils.setAlphaComponent(tint,35),0x0953bbd5},
+                    null,Shader.TileMode.MIRROR);
             gradient = new LinearGradient(0, 0, w, h,
                     new int[]{ColorUtils.blendARGB(base,tint,.27f),ColorUtils.blendARGB(base,other,.17f),
                             ColorUtils.blendARGB(base,tint,.09f)},null,Shader.TileMode.MIRROR);
@@ -46,6 +53,7 @@ public final class StudioArt {
         c.drawRect(0,0,w,h,paint);
         paint.setShader(null);
         if (mode >= 2) {
+            paint.setShader(ribbon);
             for (int i=0;i<4;i++) {
                 float y = h*(.18f+i*.17f);
                 float bend = h*.28f*(float)Math.sin(phase+i);
@@ -60,10 +68,12 @@ public final class StudioArt {
                     wave.lineTo(0,h);
                 }
                 wave.close();
-                paint.setColor(mode == 2 ? tint : i%2==0 ? 0xff00d9b9 : 0xff996aff);
-                paint.setAlpha(mode==2 ? 17 : 40);
+                matrix.setTranslate(w*(float)Math.sin(phase+i)*.3f, y);
+                ribbon.setLocalMatrix(matrix);
+                paint.setAlpha(i%2==0 ? 205 : 145);
                 c.drawPath(wave,paint);
             }
+            paint.setShader(null);
         }
         if (animate) host.postInvalidateDelayed(preview ? 32 : 50);
     }
@@ -73,8 +83,10 @@ public final class StudioArt {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path clip = new Path();
         private final RectF box = new RectF();
-        private LinearGradient finish;
-        private int finishWidth, finishColor;
+        private final BubbleSkin bubbles = new BubbleSkin();
+        private com.primmgram.design.DesignSystem previewStyle;
+        private String styleName;
+
         public Preview(Context context) { super(context); }
 
         @Override protected void onDraw(Canvas c) {
@@ -88,42 +100,32 @@ public final class StudioArt {
             c.clipPath(clip);
             c.drawColor(Theme.getColor(Theme.key_windowBackgroundGray));
             art.draw(c,this,Studio.wallpaper().get(),true);
-            p.setTypeface(DesignEngine.isPixel() ? PixelArt.font(true) : null);
-            int tint = DesignEngine.isPrism() ? 0xff916aff : Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
-            if (w > 0 && (finish == null || finishWidth != w || finishColor != tint)) {
-                finishWidth = w;
-                finishColor = tint;
-                finish = new LinearGradient(0, 0, w * .5f, 0, ColorUtils.setAlphaComponent(tint, 55),
-                        0x04ffffff, Shader.TileMode.MIRROR);
+            if (previewStyle != DesignEngine.system()) {
+                previewStyle = DesignEngine.system();
+                int font = PrimmGramSettings.chatFont();
+                p.setTypeface(PrimmGramSettings.typeface(font,false));
+                styleName = StylePicker.currentName();
             }
-            for(int i=0;i<2;i++){
-                int bg=Theme.getColor(i==0?Theme.key_chat_inBubble:Theme.key_chat_outBubble);
-                int fg=Theme.getColor(i==0?Theme.key_chat_messageTextIn:Theme.key_chat_messageTextOut);
-                float x=i==0?dp(23):w*.35f, y=dp(19+i*50);
-                float width=i==0?w*.47f:w*.56f;
-                float radius=SHAPE.get()==1?dp(7):SHAPE.get()==2?dp(21):r;
-                p.setColor(bg);
-                if (FILL.get()==2) p.setAlpha(210);
-                if (DesignEngine.isPixel()) {
-                    PixelArt.box(c,p,x,y,x+width,y+dp(42),dp(3));
-                    PixelArt.bevel(c,p,x,y,x+width,y+dp(42),220,false);
-                } else c.drawRoundRect(x,y,x+width,y+dp(42),radius,radius,p);
-                if (!DesignEngine.isPixel() && (FILL.get()!=0 || DesignEngine.isPrism())) {
-                    p.setShader(finish);
-                    p.setAlpha(255);
-                    c.drawRoundRect(x,y,x+width,y+dp(42),radius,radius,p);
-                    p.setShader(null);
-                    if (FILL.get()==2) {
-                        p.setColor(0x55ffffff);
-                        p.setStyle(Paint.Style.STROKE);
-                        c.drawRoundRect(x,y,x+width,y+dp(42),radius,radius,p);
-                        p.setStyle(Paint.Style.FILL);
-                    }
-                }
-                p.setColor(fg); p.setTextSize(dp(14));
-                String text = i==0 ? "PrimmGram" : StylePicker.currentName();
-                p.setTextSize(Math.max(1,Math.min(dp(14), dp(14)*(width-dp(22))/Math.max(1,p.measureText(text)))));
-                c.drawText(text,x+dp(11),y+dp(26),p);
+            boolean rtl = LocaleController.isRTL;
+            int tint = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
+            float margin = dp(26);
+            for (int i = 0; i < 2; i++) {
+                boolean outgoing = i == 1;
+                String text = outgoing ? styleName : "PrimmGram";
+                p.setTextSize(dp(14));
+                float line = p.measureText(text);
+                float width = Math.min(w - 2*margin, line + dp(34));
+                if (width <= dp(26)) continue;
+                if (line > width - dp(26)) p.setTextSize(dp(14)*(width-dp(26))/line);
+                float x = outgoing != rtl ? w - margin - width : margin;
+                float y = dp(19+i*50);
+                p.setColor(Theme.getColor(outgoing ? Theme.key_chat_outBubble : Theme.key_chat_inBubble));
+                bubbles.preview(c,p,DesignEngine.system(),SHAPE.get(),FILL.get(),tint,
+                        x,y,x+width,y+dp(42),org.telegram.messenger.AndroidUtilities.density,
+                        dp(SharedConfig.bubbleRadius),outgoing != rtl);
+                p.setColor(Theme.getColor(outgoing ? Theme.key_chat_messageTextOut : Theme.key_chat_messageTextIn));
+                p.setTextAlign(rtl ? Paint.Align.RIGHT : Paint.Align.LEFT);
+                c.drawText(text,rtl ? x+width-dp(13) : x+dp(13),y+dp(21)-(p.ascent()+p.descent())/2,p);
             }
             c.restoreToCount(save);
         }

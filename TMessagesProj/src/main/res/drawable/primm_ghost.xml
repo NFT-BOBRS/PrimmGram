@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PrimmGram, GPL v2 or later. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.9"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M4,19 L4,11 A8,8 0,0 1,20 11 L20,19 Q20,21 18,20 L16,18.3 L13,20.3 Q12,21 11,20.3 L8,18.3 L6,20 Q4,21 4,19 Z M9,10 L9,12 M15,10 L15,12" />
+</vector>

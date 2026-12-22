@@ -5,10 +5,8 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -38,7 +36,7 @@ final class SegmentedChoice extends LinearLayout {
     private int selected;
     private float startX, startY;
     private boolean dragging;
-    private LinearGradient sheen;
+    private final StyleFinish finish = new StyleFinish();
 
     SegmentedChoice(Context context, String[] labels, int initial, Utilities.Callback<Integer> commit) {
         super(context);
@@ -127,8 +125,6 @@ final class SegmentedChoice extends LinearLayout {
 
     @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        sheen = new LinearGradient(0, getPaddingTop(), 0, Math.max(getPaddingTop()+1, h-getPaddingBottom()),
-                new int[]{0x49ffffff, 0x04ffffff, 0x18ffffff}, null, Shader.TileMode.CLAMP);
         float room = (w - getPaddingLeft() - getPaddingRight()) / (float) getChildCount() - dp(6);
         float size = dp(getChildCount() > 3 ? 13 : 14);
         android.text.TextPaint measure = new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -151,7 +147,7 @@ final class SegmentedChoice extends LinearLayout {
         boolean glass = DesignEngine.isGlass();
         boolean pixel = DesignEngine.isPixel();
         box.set(getPaddingLeft(), getPaddingTop(), getWidth()-getPaddingRight(), getHeight()-getPaddingBottom());
-        float radius = box.height() * .5f;
+        float radius = com.primmgram.design.StyleGeometry.control(DesignEngine.system(), box.height(), box.height()*.5f);
         paint.setColor(ColorUtils.blendARGB(base, accent, glass ? .11f : .085f));
         if (pixel) PixelArt.box(canvas,paint,box.left,box.top,box.right,box.bottom,dp(3));
         else canvas.drawRoundRect(box, radius, radius, paint);
@@ -164,6 +160,7 @@ final class SegmentedChoice extends LinearLayout {
         box.left = left;
         box.right = left + first.getWidth();
         box.inset(dp(3), dp(3));
+        radius = Math.max(0,radius-dp(3));
         paint.setColor(ColorUtils.blendARGB(base, accent, glass ? .26f : .32f));
         if (pixel) {
             PixelArt.box(canvas,paint,box.left,box.top,box.right,box.bottom,dp(2));
@@ -172,15 +169,11 @@ final class SegmentedChoice extends LinearLayout {
             return;
         }
         canvas.drawRoundRect(box, radius, radius, paint);
-        if (glass) {
-            paint.setShader(sheen);
-            canvas.drawRoundRect(box, radius, radius, paint);
-            paint.setShader(null);
-        }
-        if (glass || hasFocus()) {
+        if (glass) finish.round(canvas,box.left,box.top,box.right,box.bottom,radius,DesignEngine.system(),215);
+        if (hasFocus()) {
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(AndroidUtilities.dpf2(1));
-            paint.setColor(glass ? 0x85ffffff : accent);
+            paint.setColor(accent);
             canvas.drawRoundRect(box, radius, radius, paint);
             paint.setStyle(Paint.Style.FILL);
         }

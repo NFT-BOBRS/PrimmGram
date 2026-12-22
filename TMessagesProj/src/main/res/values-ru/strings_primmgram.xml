@@ -314,4 +314,7 @@
     <string name="PgGhostDisable">Отключить и очистить корзину?</string>
     <string name="PgGhostConfirm">Удалить все локальные копии из корзины этого аккаунта? Восстановить их будет нельзя.</string>
     <string name="PgGhostCleared">Корзина очищена</string>
+    <string name="PgMaterialInfo">Мягкие формы, цветовые акценты и плавные переходы при нажатии.</string>
+    <string name="PgPrismInfo">Грани и цветные блики на сообщениях, кнопках и панели вкладок.</string>
+    <string name="PgClassicInfo">Компактные значки, спокойные цвета и привычные хвостики сообщений.</string>
 </resources>

@@ -669,6 +669,8 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         indicatorSpring.start();
     }
 
+    private com.primmgram.ui.StyleFinish indicatorFinish;
+
     private void drawMaterialIndicator(Canvas canvas, float cx, float progress, int color) {
         final float alpha = MathUtils.clamp(progress, 0, 1);
         // the indicator grows out from the icon's centre, as Material's does
@@ -680,7 +682,17 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         float radius = height * lerp(.32f, .50f, alpha);
         if (DesignEngine.isPixel()) {
             com.primmgram.ui.PixelArt.box(canvas, indicatorPaint, tmpRectF.left,tmpRectF.top,tmpRectF.right,tmpRectF.bottom,dp(3));
-        } else canvas.drawRoundRect(tmpRectF, radius, radius, indicatorPaint);
+            com.primmgram.ui.PixelArt.bevel(canvas,indicatorPaint,tmpRectF.left,tmpRectF.top,tmpRectF.right,tmpRectF.bottom,
+                    Math.round(alpha*170),false);
+        } else {
+            radius = com.primmgram.design.StyleGeometry.control(DesignEngine.system(),height,radius);
+            canvas.drawRoundRect(tmpRectF, radius, radius, indicatorPaint);
+            if (DesignEngine.isGlass()) {
+                if (indicatorFinish == null) indicatorFinish = new com.primmgram.ui.StyleFinish();
+                indicatorFinish.round(canvas,tmpRectF.left,tmpRectF.top,tmpRectF.right,tmpRectF.bottom,
+                        radius,DesignEngine.system(),Math.round(alpha*174));
+            }
+        }
     }
 
     /** The indicator's colour: Material's secondary container, or a tint of the selected colour with the theme's own colours. */

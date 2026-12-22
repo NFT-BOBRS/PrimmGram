@@ -10,6 +10,9 @@ import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Outline;
 import android.graphics.Paint;
+import android.graphics.Path;
+import com.primmgram.design.DesignEngine;
+import static org.telegram.messenger.AndroidUtilities.dp;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -29,6 +32,9 @@ import androidx.annotation.Nullable;
 public class SurfaceDrawable extends Drawable {
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path shape = new Path();
+    private final float[] corners = new float[8];
+    private StyleFinish light;
     private Paint shadowPaint;
     private float shadowRadius, shadowDy;
     private int shadowColor;
@@ -81,13 +87,20 @@ public class SurfaceDrawable extends Drawable {
     public void draw(@NonNull Canvas canvas) {
         final Rect b = getBounds();
         rect.set(b.left + padding.left, b.top + padding.top, b.right - padding.right, b.bottom - padding.bottom);
-        final float r = Math.min(radius, Math.min(rect.width(), rect.height()) / 2f);
-        if (shadowPaint != null && alpha > 0) {
-            drawShadow(canvas, r);
+        if (alpha == 0 || rect.isEmpty()) return;
+        float r = Math.max(0,Math.min(radius, Math.min(rect.width(), rect.height()) / 2f));
+        shape.rewind();
+        if (DesignEngine.isPixel()) {
+            PixelArt.path(shape,rect.left,rect.top,rect.right,rect.bottom,dp(4),true,!topCornersOnly);
+        } else {
+            for (int i=0;i<8;i++) corners[i] = topCornersOnly && i>=4 ? 0 : r;
+            shape.addRoundRect(rect,corners,Path.Direction.CW);
         }
-        canvas.drawRoundRect(rect, r, r, paint);
-        if (topCornersOnly && rect.height() > r) {
-            canvas.drawRect(rect.left, rect.bottom - r, rect.right, rect.bottom, paint);
+        if (shadowPaint != null) drawShadow(canvas,r);
+        canvas.drawPath(shape,paint);
+        if (DesignEngine.isGlass()) {
+            if (light == null) light = new StyleFinish();
+            light.draw(canvas,shape,rect.left,rect.top,rect.right,rect.bottom,DesignEngine.system(),alpha/2);
         }
     }
 
@@ -97,10 +110,7 @@ public class SurfaceDrawable extends Drawable {
             shadowPaint.setColor(0xff000000);
             shadowPaint.setAlpha(Math.max(1, a));
             shadowPaint.setShadowLayer(shadowRadius, 0, shadowDy, (a << 24) | (shadowColor & 0xffffff));
-            canvas.drawRoundRect(rect, r, r, shadowPaint);
-            if (topCornersOnly && rect.height() > r) {
-                canvas.drawRect(rect.left, rect.bottom - r, rect.right, rect.bottom, shadowPaint);
-            }
+            canvas.drawPath(shape,shadowPaint);
         } else {
             // hardware canvases before Android 9 draw no shadow layers: a few widening translucent outlines instead
             shadowPaint.clearShadowLayer();

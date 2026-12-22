@@ -8,12 +8,10 @@ package com.primmgram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.os.Build;
 import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -45,6 +43,18 @@ public class ExpressiveButton extends TextView {
     private final Paint statePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final SpringValue press = new SpringValue(MotionTokens.EXPRESSIVE_FAST_SPATIAL, 0);
+    private final android.graphics.Path outline = new android.graphics.Path();
+
+    private void drawShape(Canvas c, float radius, Paint paint) {
+        if (DesignEngine.isPixel()) {
+            outline.rewind();
+            PixelArt.path(outline,rect.left,rect.top,rect.right,rect.bottom,dp(3),true,true);
+            c.drawPath(outline,paint);
+        } else {
+            c.drawRoundRect(rect,radius,radius,paint);
+        }
+    }
+
     private Style style;
     private int labelColor;
 
@@ -92,12 +102,12 @@ public class ExpressiveButton extends TextView {
         fillPaint.setColor(container);
         strokePaint.setColor(DesignEngine.color(ColorRole.OUTLINE_VARIANT));
         labelColor = label;
-        if (DesignEngine.hasCustomButtons()) {
+        if (DesignEngine.hasCustomButtons() && (style == Style.FILLED || style == Style.TONAL)) {
             int tint = isEnabled() ? container : ColorUtils.setAlphaComponent(label, 31);
             if (getBackground() instanceof GlassButtonDrawable) {
                 ((GlassButtonDrawable) getBackground()).setFillColor(tint);
             } else {
-                setBackground(new GlassButtonDrawable(tint, 0));
+                setBackground(new GlassButtonDrawable(tint, ColorUtils.setAlphaComponent(label, 31)));
             }
         } else if (getBackground() instanceof GlassButtonDrawable) {
             setBackground(null);
@@ -122,15 +132,11 @@ public class ExpressiveButton extends TextView {
         return dp(16);
     }
 
-    private static boolean animationsEnabled() {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled();
-    }
-
     @Override
     protected void drawableStateChanged() {
         super.drawableStateChanged();
-        if (press != null && !DesignEngine.hasCustomButtons()) {
-            press.setTarget(isPressed() ? 1f : 0f, SystemClock.elapsedRealtime(), animationsEnabled());
+        if (press != null && !(getBackground() instanceof GlassButtonDrawable)) {
+            press.setTarget(isPressed() || isFocused() ? 1f : 0f, SystemClock.elapsedRealtime(), MotionPolicy.animationsEnabled());
             invalidate();
         }
     }
@@ -143,26 +149,26 @@ public class ExpressiveButton extends TextView {
         }
         final float p = press.update(SystemClock.elapsedRealtime());
         final float h = getHeight();
-        final float round = h / 2f;
-        final float radius = round + (pressedRadius(h) - round) * Math.max(0f, Math.min(1.2f, p));
+        final float round = com.primmgram.design.StyleGeometry.control(DesignEngine.system(), h, h / 2f);
+        final float radius = round + (Math.min(round, pressedRadius(h)) - round) * Math.max(0f, Math.min(1.2f, p));
         rect.set(0, 0, getWidth(), h);
         final boolean enabled = isEnabled();
         if (style == Style.FILLED || style == Style.TONAL) {
             if (!enabled) {
                 fillPaint.setAlpha(31);
             }
-            canvas.drawRoundRect(rect, radius, radius, fillPaint);
+            drawShape(canvas, radius, fillPaint);
             fillPaint.setAlpha(255);
         } else if (style == Style.OUTLINED) {
             final float inset = strokePaint.getStrokeWidth() / 2f;
             rect.inset(inset, inset);
-            canvas.drawRoundRect(rect, radius, radius, strokePaint);
+            drawShape(canvas, radius, strokePaint);
             rect.set(0, 0, getWidth(), h);
         }
         if (enabled && p > 0.01f) {
             // Material's pressed state layer: 10% of the label colour
             statePaint.setColor(ColorUtils.setAlphaComponent(labelColor, (int) (25 * Math.min(1f, p))));
-            canvas.drawRoundRect(rect, radius, radius, statePaint);
+            drawShape(canvas, radius, statePaint);
         }
         super.draw(canvas);
         if (press.isRunning()) {

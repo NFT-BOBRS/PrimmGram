@@ -19,6 +19,8 @@ import android.os.SystemClock;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.primmgram.design.DesignEngine;
+import com.primmgram.design.DesignSystem;
 import com.primmgram.design.MotionTokens;
 import com.primmgram.design.SpringValue;
 
@@ -38,14 +40,20 @@ public class PrimmTabIconDrawable extends Drawable {
     private final PrimmGlyphs.Glyph glyph;
     private final Path outlinePath = new Path();
     private final Path detailsPath = new Path();
+    private final Path facet = new Path();
     private final Path filledPath = new Path();
     private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final SpringValue selection = new SpringValue(com.primmgram.design.DesignEngine.motion().scaled(MotionTokens.EXPRESSIVE_FAST_SPATIAL), 0f);
+    private final SpringValue selection = new SpringValue(DesignEngine.motion().scaled(MotionTokens.EXPRESSIVE_FAST_SPATIAL), 0f);
     private int alpha = 255;
 
     public PrimmTabIconDrawable(PrimmGlyphs.Glyph glyph) {
         this.glyph = glyph;
+        facet.moveTo(0,0);
+        facet.lineTo(22,0);
+        facet.lineTo(6,24);
+        facet.lineTo(0,24);
+        facet.close();
         PrimmGlyphs.outline(glyph, outlinePath, 0);
         PrimmGlyphs.outlineDetails(glyph, detailsPath);
         PrimmGlyphs.filled(glyph, filledPath, 0);
@@ -77,7 +85,8 @@ public class PrimmTabIconDrawable extends Drawable {
         final float p = selection.update(SystemClock.elapsedRealtime());
         int mode = com.primmgram.design.Studio.Option.ICON.get();
         final float clamped = mode == 1 ? 0 : mode == 2 ? 1 : Math.max(0f, Math.min(1f, p));
-        if (com.primmgram.design.DesignEngine.isPixel()) {
+        DesignSystem style = DesignEngine.system();
+        if (style == DesignSystem.PIXEL) {
             fillPaint.setAlpha(alpha);
             PixelArt.tab(canvas,fillPaint,glyph,b.exactCenterX(),b.exactCenterY(),
                     Math.min(b.width(),b.height())*.86f,clamped>=.5f);
@@ -85,14 +94,19 @@ public class PrimmTabIconDrawable extends Drawable {
             return;
         }
         // swells mid-way; the spring's overshoot (p > 1) gives a short squash before it settles
-        final float swell = 1f + 0.28f * p * (1f - p);
+        boolean classic = style == DesignSystem.CLASSIC;
+        boolean glass = style == DesignSystem.LIQUID_GLASS;
+        boolean prism = style == DesignSystem.PRISM;
+        strokePaint.setStrokeWidth(classic ? 1.7f : glass ? 1.65f : prism ? 2 : STROKE);
+        strokePaint.setStrokeJoin(prism ? Paint.Join.BEVEL : Paint.Join.ROUND);
+        final float swell = classic ? .93f : 1f + (glass ? .18f : .28f) * p * (1f - p);
         final float unit = Math.min(b.width(), b.height()) / UNITS;
 
         final int save = canvas.save();
         canvas.translate(b.exactCenterX(), b.exactCenterY());
         canvas.scale(unit * swell, unit * swell);
         canvas.translate(-UNITS / 2f, -UNITS / 2f);
-        if (glyph == PrimmGlyphs.Glyph.SETTINGS) {
+        if (!classic && glyph == PrimmGlyphs.Glyph.SETTINGS) {
             // six lobes: a 60 degree turn lands on the same shape
             canvas.rotate(60f * p, UNITS / 2f, UNITS / 2f);
         }
@@ -108,8 +122,14 @@ public class PrimmTabIconDrawable extends Drawable {
             }
         }
         if (fillAlpha > 0) {
-            fillPaint.setAlpha(fillAlpha);
+            fillPaint.setAlpha(prism || glass ? fillAlpha * 2 / 3 : fillAlpha);
             canvas.drawPath(filledPath, fillPaint);
+            if (prism || glass) {
+                if (prism) canvas.clipPath(facet);
+                else canvas.clipRect(0,0,24,10.5f);
+                fillPaint.setAlpha(fillAlpha);
+                canvas.drawPath(filledPath,fillPaint);
+            }
         }
         canvas.restoreToCount(save);
 
