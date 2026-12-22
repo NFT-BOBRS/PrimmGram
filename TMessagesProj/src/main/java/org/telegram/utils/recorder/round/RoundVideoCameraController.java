@@ -2239,14 +2239,18 @@ final class RoundVideoCameraController {
         if (frameRatePolicyResolved) return;
         frameRatePolicyResolved = true;
         if (requestedFrameRate != RoundVideoSession.FrameRate.FPS_60) return;
-        force30Fps = true;
-        if (CaptureSettings.powerLimited() || !CaptureSettings.hasFastEncoder(outputSize, outputSize)) return;
+        // resolveFrameRate also reads force30Fps. Only force fallback after a failed probe.
+        if (CaptureSettings.powerLimited() || !CaptureSettings.hasFastEncoder(outputSize, outputSize)) {
+            force30Fps = true;
+            return;
+        }
         boolean front, back;
         try {
             // The encoder must survive a lens switch in the same clip.
             front = supports60FpsForFacing(RoundVideoSession.CameraFacing.FRONT);
             back = supports60FpsForFacing(RoundVideoSession.CameraFacing.BACK);
         } catch (CameraAccessException | RuntimeException unavailable) {
+            force30Fps = true;
             diagnostics.log("60 fps probe failed, using 30 fps");
             return;
         }
