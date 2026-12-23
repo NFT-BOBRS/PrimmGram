@@ -265,6 +265,11 @@ public class CameraController implements MediaRecorder.OnInfoListener {
     }
 
     public void close(final CameraSession session, final CountDownLatch countDownLatch, final Runnable beforeDestroyRunnable, final Runnable afterDestroyRunnable) {
+        if (session.destroyed) {
+            if (countDownLatch != null) countDownLatch.countDown();
+            if (afterDestroyRunnable != null) AndroidUtilities.runOnUIThread(afterDestroyRunnable);
+            return;
+        }
         session.destroy();
         threadPool.execute(() -> {
             if (beforeDestroyRunnable != null) {
@@ -689,6 +694,15 @@ public class CameraController implements MediaRecorder.OnInfoListener {
                 try {
                     if (sessionObject instanceof CameraSession) {
                         CameraSession session = (CameraSession) sessionObject;
+                        if (session.destroyed) {
+                            AndroidUtilities.runOnUIThread(() -> {
+                                if (recordingCurrentCameraView != cameraView || onVideoTakeCallback != callback) return;
+                                recordingCurrentCameraView = null;
+                                onVideoTakeCallback = null;
+                                if (callback != null) callback.onFinishVideoRecording(null,0);
+                            });
+                            return;
+                        }
                         final CameraInfo info = session.cameraInfo;
                         final Camera camera = info.camera;
                         if (camera != null) {
@@ -703,7 +717,13 @@ public class CameraController implements MediaRecorder.OnInfoListener {
                         session.onStartRecord();
                     }
                     AndroidUtilities.runOnUIThread(() -> {
-                        cameraView.startRecording(path, () -> finishRecordingVideo(createThumbnail));
+                        if (recordingCurrentCameraView != cameraView || onVideoTakeCallback != callback) return;
+                        if (!cameraView.startRecording(path, () -> finishRecordingVideo(createThumbnail))) {
+                            recordingCurrentCameraView = null;
+                            onVideoTakeCallback = null;
+                            if (callback != null) callback.onFinishVideoRecording(null,0);
+                            return;
+                        }
                         if (onVideoStartRecord != null) {
                             onVideoStartRecord.run();
                         }

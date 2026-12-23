@@ -76,6 +76,7 @@ public class RenderView extends TextureView {
                 }
                 internal = new CanvasInternal(surface, blurManager);
                 internal.setBufferSize(width, height);
+                internal.start();
                 updateTransform();
 
                 post(() -> {
@@ -111,8 +112,10 @@ public class RenderView extends TextureView {
                     return true;
                 }
                 if (!shuttingDown) {
+                    CanvasInternal closing = internal;
                     painting.onPause(() -> {
-                        internal.shutdown();
+                        if (internal != closing) return;
+                        closing.shutdown();
                         internal = null;
                     });
                 }
@@ -348,18 +351,17 @@ public class RenderView extends TextureView {
         private final BlurringShader.BlurManager blurManager;
 
         public CanvasInternal(SurfaceTexture surface, BlurringShader.BlurManager blurManager) {
-            super("CanvasInternal");
+            super("CanvasInternal", false);
             this.blurManager = blurManager;
             surfaceTexture = surface;
         }
 
         @Override
         public void run() {
-            if (bitmap == null || bitmap.isRecycled()) {
-                return;
+            // The queue must become ready even when the editor closed during startup.
+            if (bitmap != null && !bitmap.isRecycled()) {
+                initialized = initGL();
             }
-
-            initialized = initGL();
             super.run();
         }
 

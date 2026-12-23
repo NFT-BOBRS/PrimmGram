@@ -19,7 +19,6 @@ import org.telegram.utils.glass.GlassEngine;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
 
 import me.vkryl.core.BitwiseUtils;
 
@@ -383,9 +382,8 @@ public class LiteMode {
         }
         if (onPowerSaverAppliedListeners != null) {
             AndroidUtilities.runOnUIThread(() -> {
-                Iterator<Utilities.Callback<Boolean>> i = onPowerSaverAppliedListeners.iterator();
-                while (i.hasNext()) {
-                    Utilities.Callback<Boolean> callback = i.next();
+                // A callback may detach its window and unregister during this dispatch.
+                for (Utilities.Callback<Boolean> callback : new ArrayList<>(onPowerSaverAppliedListeners)) {
                     if (callback != null) {
                         callback.run(powerSaverApplied);
                     }

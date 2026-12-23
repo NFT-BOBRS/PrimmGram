@@ -338,6 +338,7 @@ public class ApplicationLoader extends Application {
             applicationContext = getApplicationContext();
         }
 
+        com.primmgram.LocalDiagnostics.install(applicationContext);
         NativeLoader.initNativeLibs(ApplicationLoader.applicationContext);
 
         try {

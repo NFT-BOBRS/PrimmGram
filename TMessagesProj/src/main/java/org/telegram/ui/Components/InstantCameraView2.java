@@ -96,7 +96,11 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
     private long scheduledStart;
     private final Runnable clockTick = new Runnable() {
         public void run() {
-            if (session == null || !opened || !isAttachedToWindow()) return;
+            if (session == null || !opened) return;
+            if (!isAttachedToWindow() || getWindowVisibility() != VISIBLE) {
+                if (scheduledStart != 0) cancel(false);
+                return;
+            }
             if (scheduledStart != 0) {
                 long remaining = scheduledStart - SystemClock.elapsedRealtime();
                 if (remaining > 0) {
@@ -736,6 +740,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
 
     @Override
     protected void onDetachedFromWindow() {
+        if (scheduledStart != 0) cancel(false);
+        stopClock();
         super.onDetachedFromWindow();
         setScreenFlashEnabled(false);
     }
@@ -751,6 +757,10 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
      * is kept as a paused preview, and preview playback stops.
      */
     private void pauseForHiddenWindow() {
+        if (scheduledStart != 0) {
+            cancel(false);
+            return;
+        }
         if (session == null || stateInfo == null) return;
         if (stateInfo.getState() == RoundVideoSession.State.RECORDING) {
             pauseForPreview();

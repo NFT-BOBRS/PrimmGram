@@ -122,7 +122,10 @@ final class FastCamera {
 
     @SuppressLint("MissingPermission") // The existing attachment/story screen owns the permission request.
     private void open(CameraManager manager, String id) {
-        if (closed || owner.destroyed) return;
+        if (closed || owner.destroyed) {
+            release();
+            return;
+        }
         handler.postDelayed(timeout,3500);
         try {
             manager.openCamera(id,new CameraDevice.StateCallback() {
@@ -410,7 +413,7 @@ final class FastCamera {
 
     void focus(Rect rect) {
         handler.post(() -> {
-            if (closed || session == null || paused) return;
+            if (closed || owner.destroyed || session == null || paused) return;
             controls.focus = -1;
             focus = rect;
             refresh();
@@ -448,7 +451,7 @@ final class FastCamera {
 
     void take(Camera.PictureCallback callback) {
         handler.post(() -> {
-            if (closed || session == null || picture != null || paused) {
+            if (closed || owner.destroyed || session == null || picture != null || paused || direct != null) {
                 AndroidUtilities.runOnUIThread(() -> callback.onPictureTaken(null,null));
                 return;
             }

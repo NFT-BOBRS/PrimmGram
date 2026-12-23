@@ -192,6 +192,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     }
 
     public boolean startRecording(File path, Runnable onFinished) {
+        if (cameraThread == null || cameraThread.detached || cameraSession[0] == null) return false;
         cameraSessionRecording = cameraSession[0];
         onRecordingFinishRunnable = onFinished;
         CameraSession owner = cameraSessionRecording == null ? null : cameraSessionRecording.camera1Session;
@@ -313,12 +314,15 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     }
 
     private void enableDualInternal() {
+        final CameraGLThread source = cameraThread;
+        if (source == null || source.detached) return;
         if (cameraSession[1] != null) {
             if (closingDualCamera) {
                 return;
             }
             closingDualCamera = true;
             cameraSession[1].destroy(false, null, () -> {
+                if (source != cameraThread || source.detached) return;
                 closingDualCamera = false;
                 enableDualInternal();
             });
@@ -335,9 +339,10 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 cameraThread.sendMessage(handler.obtainMessage(cameraThread.BLUR_CAMERA1), 0);
             }
             cameraSession[0].destroy(false, null, () -> {
+                if (source != cameraThread || source.detached) return;
                 initFirstCameraAfterSecond = true;
                 updateCameraInfoSize(1);
-                if (handler != null) {
+                if (handler != null && info[1] != null) {
                     cameraThread.sendMessage(handler.obtainMessage(cameraThread.DO_DUAL_START, info[1].cameraId, 0, dualMatrix), 0);
                 }
                 addToDualWait(1200L);
@@ -347,7 +352,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         }
         updateCameraInfoSize(1);
         final Handler handler = cameraThread.getHandler();
-        if (handler != null) {
+        if (handler != null && info[1] != null) {
             cameraThread.sendMessage(handler.obtainMessage(cameraThread.DO_DUAL_START, info[1].cameraId, 0, dualMatrix), 0);
         }
         addToDualWait(800L);
@@ -358,7 +363,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     }
 
     public void toggleDual(boolean force) {
-        if (directCamera != null) return;
+        final CameraGLThread source = cameraThread;
+        if (directCamera != null || source == null || source.detached) return;
         if (!force && (flipping || closingDualCamera || (System.currentTimeMillis() < toggleDualUntil || dual != dualCameraAppeared) && !dual)) {
             return;
         }
@@ -388,6 +394,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                     cameraSessionRecording = null;
                 }
                 cameraSession[1].destroy(false, null, () -> {
+                    if (source != cameraThread || source.detached) return;
                     if (cameraSession[0] != null) {
                         cameraSession[0].camera1Session.singleLens = true;
                         cameraSession[0].camera1Session.setSmoothPreview(fpsLimit <= 0);
@@ -644,7 +651,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
     private Integer shape;
     public void dualToggleShape() {
-        if (flipping || !dual) {
+        if (cameraThread == null || flipping || !dual) {
             return;
         }
         Handler handler = cameraThread.getHandler();
@@ -668,7 +675,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     private long lastDualSwitchTime;
 
     public void switchCamera() {
-        if (directCamera != null) return;
+        final CameraGLThread source = cameraThread;
+        if (directCamera != null || source == null || source.detached || cameraSession[0] == null) return;
         if (flipping || System.currentTimeMillis() < toggleDualUntil && !dualCameraAppeared) {
             return;
         }
@@ -707,6 +715,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 cameraSessionRecording = null;
             }
             cameraSession[0].destroy(false, null, () -> {
+                if (source != cameraThread || source.detached) return;
                 inited = false;
                 synchronized (layoutLock) {
                     firstFrameRendered = false;
@@ -720,6 +729,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     }
 
     public void resetCamera() {
+        final CameraGLThread source = cameraThread;
+        if (source == null || source.detached || directCamera != null) return;
         if (cameraSession[0] != null) {
             if (cameraSessionRecording == cameraSession[0]) {
                 cameraSessionRecording = null;
@@ -729,6 +740,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 cameraThread.sendMessage(handler.obtainMessage(cameraThread.BLUR_CAMERA1), 0);
             }
             cameraSession[0].destroy(false, null, () -> {
+                if (source != cameraThread || source.detached) return;
                 inited = false;
                 synchronized (layoutLock) {
                     firstFrameRendered = false;
@@ -744,10 +756,11 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         return previewSize[0];
     }
 
-    protected CameraGLThread cameraThread;
+    protected volatile CameraGLThread cameraThread;
     @Override
     public void onSurfaceTextureAvailable(SurfaceTexture surface, int width, int height) {
         updateCameraInfoSize(0);
+        updateProPanel();
         if (dual) {
             updateCameraInfoSize(1);
         }
@@ -760,6 +773,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 FileLog.d("CameraView " + "start create thread");
             }
             cameraThread = new CameraGLThread(surface);
+            cameraThread.startRendering();
             if (blurTextureView != null) {
                 cameraThread.setBlurSurfaceTexture(blurTextureView.getSurfaceTexture());
             }
@@ -884,17 +898,21 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
     @Override
     public boolean onSurfaceTextureDestroyed(SurfaceTexture surfaceTexture) {
-        if (cameraThread != null) {
-            cameraThread.shutdown(0);
-            cameraThread.postRunnable(() -> this.cameraThread = null);
+        CameraGLThread closing = cameraThread;
+        if (closing == null || closing.surfaceTexture != surfaceTexture) return true;
+        cameraThread = null;
+        closing.shutdown(0);
+        for (int i=0;i<cameraSession.length;i++) {
+            CameraSessionWrapper old = cameraSession[i];
+            cameraSession[i] = null;
+            if (old != null) old.destroy(true,null,null);
         }
-        if (cameraSession[0] != null) {
-            cameraSession[0].destroy(true, null, null);
-        }
-        if (cameraSession[1] != null) {
-            cameraSession[1].destroy(true, null, null);
-        }
-        return false;
+        cameraSessionRecording = null;
+        closingDualCamera = false;
+        flipping = false;
+        inited = false;
+        firstFrameRendered = firstFrame2Rendered = false;
+        return false; // The rendering thread releases its surface after EGL shutdown.
     }
 
     @Override
@@ -1083,6 +1101,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     }
 
     public void destroy(boolean async, final Runnable beforeDestroyRunnable) {
+        CameraGLThread source = cameraThread;
+        if (source != null) source.detached = true;
         for (int i = 0; i < 2; ++i) {
             if (cameraSession[i] != null) {
                 cameraSession[i].destroy(async, beforeDestroyRunnable, null);
@@ -1286,7 +1306,6 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     }
 
     private final int[][] cameraTexture = new int[2][1];
-    private VideoRecorder videoEncoder;
 
     private volatile float pixelW, pixelH;
     private volatile float pixelDualW, pixelDualH;
@@ -1294,6 +1313,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     private volatile float shapeValue;
 
     public class CameraGLThread extends DispatchQueue {
+        private volatile VideoRecorder videoEncoder;
+        private volatile boolean detached;
 
         private final static int EGL_CONTEXT_CLIENT_VERSION = 0x3098;
         private final static int EGL_OPENGL_ES2_BIT = 4;
@@ -1371,7 +1392,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         };
 
         public CameraGLThread(SurfaceTexture surface) {
-            super("CameraGLThread");
+            super("CameraGLThread",false);
             surfaceTexture = surface;
             initDual = dual;
             initDualReverse = !isFrontface;
@@ -1557,14 +1578,14 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
             if (initDual) {
                 if (initDualReverse) {
-                    createCamera(cameraSurface[1], 1);
-                    createCamera(cameraSurface[0], 0);
+                    createCamera(this,cameraSurface[1], 1);
+                    createCamera(this,cameraSurface[0], 0);
                 } else {
-                    createCamera(cameraSurface[0], 0);
-                    createCamera(cameraSurface[1], 1);
+                    createCamera(this,cameraSurface[0], 0);
+                    createCamera(this,cameraSurface[1], 1);
                 }
             } else {
-                createCamera(cameraSurface[0], 0);
+                createCamera(this,cameraSurface[0], 0);
             }
 
             Matrix simpleMatrix = new Matrix();
@@ -1641,6 +1662,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         }
 
         private void updTex(SurfaceTexture surfaceTexture) {
+            if (detached || cameraThread != this) return;
             if (surfaceTexture == cameraSurface[0]) {
                 if (!ignoreCamera1Upd && System.currentTimeMillis() > camera1AppearedUntil) {
                     camera1Appeared = true;
@@ -1660,7 +1682,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
         public void reinitForNewCamera() {
             Handler handler = getHandler();
-            if (handler != null) {
+            if (handler != null && !detached && info[0] != null) {
                 sendMessage(handler.obtainMessage(DO_REINIT_MESSAGE, info[0].cameraId), 0);
             }
         }
@@ -1790,7 +1812,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 return;
             }
 
-            if (recording && videoEncoder != null && (updateTexImage1 || updateTexImage2)) {
+            if (recording && videoEncoder != null && cameraSurface[0] != null && (updateTexImage1 || updateTexImage2)) {
                 videoEncoder.frameAvailable(cameraSurface[0], cameraId1, System.nanoTime());
             }
 
@@ -1970,31 +1992,37 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 if (!firstFrameRendered && !waitingForCamera1) {
                     firstFrameRendered = true;
                     AndroidUtilities.runOnUIThread(() -> {
-                        onFirstFrameRendered(0);
+                        if (cameraThread == this && !detached) onFirstFrameRendered(0);
                     });
                 }
                 if (!firstFrame2Rendered && dualAppeared) {
                     firstFrame2Rendered = true;
                     AndroidUtilities.runOnUIThread(() -> {
-                        onFirstFrameRendered(1);
+                        if (cameraThread == this && !detached) onFirstFrameRendered(1);
                     });
                 }
             }
         }
 
-        @Override
-        public void run() {
-            initied = initGL();
-            if (blurSurfaceTexture != null) {
-                blurInited = initBlurGL();
-            }
-            super.run();
+        // Publish the fully constructed renderer before starting its looper. Queue
+        // GL setup so shutdown can always be posted, even during the first frame.
+        private void startRendering() {
+            start();
+            postRunnable(() -> {
+                if (cameraThread != this || detached) return;
+                try {
+                    initied = initGL();
+                } catch (IllegalArgumentException | IllegalStateException surfaceLost) {
+                    FileLog.e(surfaceLost);
+                    finish();
+                }
+            });
         }
 
         @Override
         public void handleMessage(Message inputMessage) {
             int what = inputMessage.what;
-
+            if ((detached || !initied) && what != DO_SHUTDOWN_MESSAGE && what != DO_STOP_RECORDING) return;
             switch (what) {
                 case DO_RENDER_MESSAGE:
                     onDraw(inputMessage.arg1, inputMessage.arg2, inputMessage.obj == updateTexBoth || inputMessage.obj == updateTex1, inputMessage.obj == updateTexBoth || inputMessage.obj == updateTex2);
@@ -2002,9 +2030,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 case DO_SHUTDOWN_MESSAGE:
                     finishBlur();
                     finish();
-                    if (recording) {
-                        videoEncoder.stopRecording(inputMessage.arg1);
-                    }
+                    if (recording && videoEncoder != null) videoEncoder.stopRecording(inputMessage.arg1);
+                    surfaceTexture.release();
                     Looper looper = Looper.myLooper();
                     if (looper != null) {
                         looper.quit();
@@ -2051,7 +2078,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                         camera1AppearedUntil = System.currentTimeMillis() + 60L;
                         ignoreCamera1Upd = false;
                     }
-                    createCamera(cameraSurface[i], i);
+                    createCamera(this,cameraSurface[i], i);
 
                     updateScale(i);
 
@@ -2100,13 +2127,13 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                     break;
                 }
                 case DO_START_RECORDING: {
-                    if (!initied) {
-                        return;
-                    }
+                    CameraSessionWrapper starting = currentSession[0];
+                    if (!initied || recording || starting == null || starting.camera1Session == null
+                            || starting.camera1Session.destroyed) return;
                     recordFile = (File) inputMessage.obj;
                     videoEncoder = new VideoRecorder();
                     recording = true;
-                    videoEncoder.startRecording(recordFile,  EGL14.eglGetCurrentContext());
+                    videoEncoder.startRecording(recordFile, EGL14.eglGetCurrentContext(), starting.camera1Session);
                     break;
                 }
                 case DO_STOP_RECORDING: {
@@ -2269,6 +2296,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
 
         public void shutdown(int send) {
+            detached = true;
             Handler handler = getHandler();
             if (handler != null) {
                 sendMessage(handler.obtainMessage(DO_SHUTDOWN_MESSAGE, send, 0), 0);
@@ -2370,10 +2398,11 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         return shader;
     }
 
-    private void createCamera(final SurfaceTexture surfaceTexture, int i) {
+    private void createCamera(CameraGLThread source, final SurfaceTexture surfaceTexture, int i) {
         AndroidUtilities.runOnUIThread(() -> {
             CameraGLThread cameraThread = this.cameraThread;
-            if (cameraThread == null) {
+            if (source != cameraThread || source.detached || source.cameraSurface[i] != surfaceTexture
+                    || i == 1 && !dual) {
                 return;
             }
             if (BuildVars.LOGS_ENABLED) {
@@ -2383,10 +2412,14 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
             if (previewSize[i] == null) {
                 updateCameraInfoSize(i);
             }
-            if (previewSize[i] == null) {
+            if (previewSize[i] == null || pictureSize[i] == null || info[i] == null
+                    || Build.VERSION.SDK_INT >= 26 && surfaceTexture.isReleased()) return;
+            try {
+                surfaceTexture.setDefaultBufferSize(previewSize[i].getWidth(), previewSize[i].getHeight());
+            } catch (IllegalStateException released) {
+                FileLog.e(released);
                 return;
             }
-            surfaceTexture.setDefaultBufferSize(previewSize[i].getWidth(), previewSize[i].getHeight());
             CameraSession session = new CameraSession(info[i], previewSize[i], pictureSize[i], ImageFormat.JPEG, false);
             session.captureMode = captureMode(i);
             session.singleLens = !dual;
@@ -2399,7 +2432,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
             CameraController.getInstance().open(session, surfaceTexture, () -> {
                 if (session.destroyed || cameraSession[i] != wrapper || this.cameraThread != cameraThread) return;
                 if (i == 0 && cameraThread.recording && !session.isVideo) {
-                    VideoRecorder recorder = videoEncoder;
+                    VideoRecorder recorder = cameraThread.videoEncoder;
                     session.onStartRecord(recorder != null && recorder.frameRate == 60);
                 }
                 if (cameraSession[i] != null) {
@@ -2608,14 +2641,14 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         };
         private String outputMimeType;
 
-        public void startRecording(File outputFile, android.opengl.EGLContext sharedContext) {
-            Size pictureSize = previewSize[0];
-            recordingSession = cameraSession[0].camera1Session;
+        public void startRecording(File outputFile, android.opengl.EGLContext sharedContext, CameraSession source) {
+            Size pictureSize = source.previewSize;
+            recordingSession = source;
             enhanced = recordingSession.captureMode != CapturePolicy.COMPATIBLE && !dual;
             frameRate = enhanced ? recordingSession.recordingFps : 30;
             videoFile = outputFile;
 
-            if (cameraSession[0].getWorldAngle() == 90 || cameraSession[0].getWorldAngle() == 270) {
+            if (source.getWorldAngle() == 90 || source.getWorldAngle() == 270) {
                 videoWidth = pictureSize.getWidth();
                 videoHeight = pictureSize.getHeight();
             } else {

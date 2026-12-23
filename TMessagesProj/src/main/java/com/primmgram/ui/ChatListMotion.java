@@ -78,6 +78,7 @@ public final class ChatListMotion implements Runnable {
     }
 
     private void apply(int value) {
+        value = Math.max(-12, Math.min(12, value));
         if (step == value || Build.VERSION.SDK_INT < 31) return;
         step = value;
         if (effects == null) effects = new RowEffects();
@@ -121,7 +122,7 @@ public final class ChatListMotion implements Runnable {
                     try {
                         if (shader == null) shader = new TrailShader();
                         cache[index] = shader.create(distance);
-                    } catch (IllegalArgumentException unsupported) {
+                    } catch (RuntimeException unsupported) {
                         fallback = true;
                     }
                 }

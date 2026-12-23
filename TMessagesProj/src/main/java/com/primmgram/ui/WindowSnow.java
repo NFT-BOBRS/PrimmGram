@@ -94,6 +94,16 @@ public final class WindowSnow extends View implements View.OnAttachStateChangeLi
     }
 
     private void refresh() {
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            host.post(this::refresh);
+            return;
+        }
+        if (registered && (observer == null || !observer.isAlive())) {
+            observer = host.getViewTreeObserver();
+            watching = false;
+            if (!observer.isAlive()) return;
+            observer.addOnWindowFocusChangeListener(focusChanged);
+        }
         if (!registered || focusLost || !PrimmGramSettings.snowEnabled() || LiteMode.isPowerSaverApplied()) {
             stopWatching();
             return;

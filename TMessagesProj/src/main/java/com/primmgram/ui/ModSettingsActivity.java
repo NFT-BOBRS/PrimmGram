@@ -84,6 +84,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         items.add(segments(54, new String[]{getString(R.string.PgCameraSafe), "30 FPS", "60 FPS"},
                 CaptureSettings.requested(), CaptureSettings::set));
         items.add(UItem.asButton(56, org.telegram.messenger.camera.ProOptions.tr("Эффекты, таймер и отправка", "Effects, timer and sending")));
+        items.add(UItem.asButton(58, org.telegram.messenger.camera.ProOptions.tr("Диагностика сбоев", "Crash diagnostics")));
         items.add(UItem.asButton(57, org.telegram.messenger.camera.ProOptions.tr("Что нового в 1.1", "What’s new in 1.1")));
         items.add(UItem.asButton(55, getString(R.string.RoundVideoSettings)));
         items.add(UItem.asShadow(getString(R.string.PgCameraInfo)));
@@ -148,6 +149,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
             case 56: org.telegram.messenger.camera.ProPanel.settings(getContext()); return;
+            case 58: com.primmgram.LocalDiagnostics.show(this); return;
             case 57: CameraNews.show(this, true); return;
             case 55: presentFragment(new org.telegram.ui.RoundVideoSettingsActivity()); return;
             case 53: presentFragment(new GhostSettingsActivity(currentAccount)); return;
