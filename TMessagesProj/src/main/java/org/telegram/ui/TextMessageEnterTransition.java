@@ -484,6 +484,18 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
 
         float p2 = CubicBezierInterpolator.EASE_OUT_QUINT.getInterpolation(this.progress);
         float progressX = CubicBezierInterpolator.EASE_OUT.getInterpolation(p2);
+        if (!aiHandoff && (android.os.Build.VERSION.SDK_INT < 26 || android.animation.ValueAnimator.areAnimatorsEnabled())) {
+            int style = org.telegram.messenger.camera.ProOptions.Key.SEND.get();
+            if (style == 1) {
+                float arc = (float) Math.sin(this.progress * Math.PI);
+                fromX += dp(42) * arc;
+                fromY -= dp(72) * arc;
+            } else if (style == 2) {
+                float bounce = (float) Math.sin(this.progress * Math.PI * 2);
+                fromY -= dp(55) * bounce;
+                fromX -= dp(16) * bounce;
+            }
+        }
 
         float toX = messageViewX + textX;
         float toY = messageViewY + textY;

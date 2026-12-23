@@ -207,6 +207,7 @@ final class RoundVideoCameraController {
     private boolean firstFrameRecoveryAttempted;
     private boolean frameRatePolicyResolved;
     private boolean force30Fps;
+    final org.telegram.messenger.camera.ProPolicy.Meter meter = new org.telegram.messenger.camera.ProPolicy.Meter();
     private int encoderFrameRate;
     private CameraSelection frontSelection;
     private CameraSelection backSelection;
@@ -1761,6 +1762,7 @@ final class RoundVideoCameraController {
                     verifyTorchResult(request, result);
                     Long timestampNs = result.get(CaptureResult.SENSOR_TIMESTAMP);
                     if (timestampNs == null || timestampNs <= captureFpsLastTimestampNs) return;
+                    meter.add(timestampNs,System.nanoTime());
                     long callbackNs = SystemClock.elapsedRealtimeNanos();
                     if (captureFpsFirstTimestampNs == 0L) {
                         captureFpsFirstTimestampNs = timestampNs;
@@ -2927,6 +2929,9 @@ final class RoundVideoCameraController {
     ) {
         if (cameraResolution == RoundVideoSession.CameraResolution.LOW) {
             return outputResolution.getSize();
+        }
+        if (outputResolution.getSize() >= 720) {
+            return cameraResolution == RoundVideoSession.CameraResolution.HIGH ? 1080 : outputResolution.getSize();
         }
         if (outputResolution == RoundVideoSession.OutputResolution.P480) {
             return cameraResolution == RoundVideoSession.CameraResolution.HIGH ? 960 : 720;

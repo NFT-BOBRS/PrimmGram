@@ -35,7 +35,7 @@ public final class RoundVideoSession {
     /** Square resolution written by the video encoder. */
     public enum OutputResolution {
         /** 480 x 480 output. */
-        P480(480),
+        P480(480), P720(720), P1080(1080),
         /** 360 x 360 output. */
         P360(360);
 
@@ -524,6 +524,7 @@ public final class RoundVideoSession {
             runnable -> new Thread(runnable, "RoundVideoOutput")
     );
     private final RoundVideoCameraController cameraController;
+    public float measuredFps() { return cameraController.meter.fps(System.nanoTime()); }
     private final RoundVideoDiagnostics diagnostics;
     private final OutputResolution outputResolution;
     private final int videoBitrate;

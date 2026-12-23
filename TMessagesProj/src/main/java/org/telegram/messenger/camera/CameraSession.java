@@ -54,6 +54,8 @@ public class CameraSession {
     private boolean isRound;
     volatile boolean destroyed;
     volatile FastCamera fastCamera;
+    final ProPolicy.Meter meter = new ProPolicy.Meter();
+    volatile String output = "";
     volatile int captureMode;
     volatile int recordingFps = 30;
     volatile boolean singleLens = true;
@@ -523,7 +525,7 @@ public class CameraSession {
 
     void onStartRecord(boolean allowFast) {
         isVideo = true;
-        recordingFps = allowFast && singleLens && captureMode == CapturePolicy.SMOOTH &&
+        recordingFps = allowFast && (fastCamera == null || fastCamera.supportsFast()) && singleLens && captureMode == CapturePolicy.SMOOTH &&
                 CaptureSettings.mode(false) == CapturePolicy.SMOOTH ? 60 : 30;
         if (captureMode != CapturePolicy.COMPATIBLE) {
             useTorch = Camera.Parameters.FLASH_MODE_ON.equals(currentFlashMode);
@@ -583,6 +585,8 @@ public class CameraSession {
 
     public void setZoom(float value) {
         currentZoom = Math.max(0, Math.min(1, value));
+        FastCamera modern = fastCamera;
+        if (modern != null) modern.controls.ratio = ProPolicy.zoom(currentZoom, modern.controls.maxZoom);
         if (isVideo && Camera.Parameters.FLASH_MODE_ON.equals(currentFlashMode)) {
             useTorch = true;
         }
@@ -620,6 +624,7 @@ public class CameraSession {
     }
 
     public void stopVideoRecording() {
+        output = "";
         recordingFps = 30;
         isVideo = false;
         useTorch = false;

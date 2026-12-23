@@ -52,6 +52,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
     private MediaCodec videoCodec;
     private MediaCodec audioCodec;
     private AudioRecord audioRecord;
+    private android.media.audiofx.NoiseSuppressor suppressor;
     private Surface videoInputSurface;
     private Thread videoDrainThread;
     private Thread audioThread;
@@ -340,6 +341,16 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
         audioRecord = new AudioRecord(MediaRecorder.AudioSource.CAMCORDER, AUDIO_SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, audioBufferSize);
         if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) throw new IllegalStateException("Unable to initialize AudioRecord");
+        if (org.telegram.messenger.camera.ProOptions.Key.ROUND_NOISE.on()) {
+            try {
+                if (android.media.audiofx.NoiseSuppressor.isAvailable()) {
+                    suppressor = android.media.audiofx.NoiseSuppressor.create(audioRecord.getAudioSessionId());
+                    if (suppressor != null) suppressor.setEnabled(true);
+                }
+            } catch (RuntimeException unavailable) {
+                diagnostics.error("Noise suppression unavailable", unavailable);
+            }
+        }
     }
 
     private void drainVideo() {
@@ -775,6 +786,10 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
         started = false;
         audioReadyListener = null;
         videoReadyListener = null;
+        if (suppressor != null) {
+            try { suppressor.release(); } catch (RuntimeException ignored) {}
+            suppressor = null;
+        }
         if (audioRecord != null) { audioRecord.release(); audioRecord = null; }
         if (videoInputSurface != null) { videoInputSurface.release(); videoInputSurface = null; }
         releaseCodec(videoCodec);

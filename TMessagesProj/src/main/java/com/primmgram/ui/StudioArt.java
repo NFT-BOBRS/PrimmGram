@@ -26,8 +26,12 @@ public final class StudioArt {
     public void draw(Canvas c, MotionPolicy.AmbientView host, int mode, boolean preview) {
         int w = host.getWidth(), h = host.getHeight();
         if (w == 0 || h == 0 || mode <= 0) return;
+        boolean depth = org.telegram.messenger.camera.ProOptions.Key.DEPTH.on() && host.canAnimate();
+        float drift = depth ? (float) Math.sin((SystemClock.uptimeMillis()%16000) * Math.PI/8000) : 0;
         if (mode == 4) {
+            if (depth) { c.save(); c.scale(1.055f,1.055f,w*.5f,h*.5f); c.translate(drift*w*.023f,0); }
             landscape.draw(c,0,0,w,h,Theme.isCurrentThemeDark());
+            if (depth) { c.restore(); host.postInvalidateDelayed(50); }
             return;
         }
         int base = Theme.getColor(Theme.key_windowBackgroundWhite);
@@ -46,7 +50,7 @@ public final class StudioArt {
                     new int[]{ColorUtils.blendARGB(base,tint,.27f),ColorUtils.blendARGB(base,other,.17f),
                             ColorUtils.blendARGB(base,tint,.09f)},null,Shader.TileMode.MIRROR);
         }
-        matrix.setTranslate(w*.38f*(float)Math.sin(phase),h*.17f*(float)Math.cos(phase));
+        matrix.setTranslate(w*(.38f*(float)Math.sin(phase)-drift*.14f),h*.17f*(float)Math.cos(phase));
         gradient.setLocalMatrix(matrix);
         paint.setShader(gradient);
         paint.setAlpha(255);
@@ -55,7 +59,7 @@ public final class StudioArt {
         if (mode >= 2) {
             paint.setShader(ribbon);
             for (int i=0;i<4;i++) {
-                float y = h*(.18f+i*.17f);
+                float y = h*(.18f+i*.17f + drift*(i-1.5f)*.045f);
                 float bend = h*.28f*(float)Math.sin(phase+i);
                 wave.rewind();
                 wave.moveTo(0,y);

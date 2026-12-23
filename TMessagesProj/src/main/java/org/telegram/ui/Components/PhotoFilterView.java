@@ -1219,6 +1219,46 @@ public class PhotoFilterView extends FrameLayout implements FilterShaders.Filter
         }
     }
 
+    private View presetStrip(Context context) {
+        android.widget.HorizontalScrollView strip = new android.widget.HorizontalScrollView(context);
+        strip.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(context);
+        strip.addView(row);
+        String[] names = {org.telegram.messenger.camera.ProOptions.tr("Сброс","Reset"),
+                "Lumi", "Amber", "Frost", "Noir", "Film"};
+        // Enhance, contrast, warmth, saturation, shadows, highlights, fade, vignette and grain.
+        int[][] recipes = {{0,0,0,0,0,0,0,0,0}, {24,8,2,10,14,-16,0,0,0},
+                {18,12,25,9,10,-16,6,12,0}, {15,14,-19,-9,12,-22,4,8,0},
+                {12,25,0,-100,9,-14,5,21,10}, {14,13,9,-16,12,-20,22,18,16}};
+        int[] colors = {0xff383a46,0xff366254,0xff87482b,0xff355478,0xff25252d,0xff604269};
+        for (int i=0; i<names.length; i++) {
+            final int[] recipe = recipes[i];
+            TextView t = new TextView(context);
+            t.setText(names[i]);
+            t.setTextColor(0xffffffff);
+            t.setGravity(Gravity.CENTER);
+            t.setTextSize(14);
+            android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
+            bg.setColor(colors[i]);
+            bg.setCornerRadius(AndroidUtilities.dp(21));
+            bg.setStroke(AndroidUtilities.dp(1),0x44ffffff);
+            t.setBackground(bg);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(AndroidUtilities.dp(82),AndroidUtilities.dp(42));
+            lp.setMargins(AndroidUtilities.dp(6),AndroidUtilities.dp(6),0,AndroidUtilities.dp(6));
+            row.addView(t,lp);
+            t.setOnClickListener(v -> {
+                enhanceValue=recipe[0]; contrastValue=recipe[1]; warmthValue=recipe[2];
+                saturationValue=recipe[3]; shadowsValue=recipe[4]; highlightsValue=recipe[5];
+                fadeValue=recipe[6]; vignetteValue=recipe[7]; grainValue=grainTool<0 ? 0 : recipe[8];
+                updateFiltersEmpty();
+                if (eglThread!=null) eglThread.requestRender(true);
+                if (recyclerListView.getAdapter()!=null) recyclerListView.getAdapter().notifyDataSetChanged();
+                v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+            });
+        }
+        return strip;
+    }
+
     public class ToolsAdapter extends RecyclerListView.SelectionAdapter {
 
         private Context mContext;
@@ -1229,7 +1269,7 @@ public class PhotoFilterView extends FrameLayout implements FilterShaders.Filter
 
         @Override
         public int getItemCount() {
-            return rowsCount;
+            return rowsCount+1;
         }
 
         @Override
@@ -1240,6 +1280,7 @@ public class PhotoFilterView extends FrameLayout implements FilterShaders.Filter
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup viewGroup, int i) {
             View view;
+            if (i == 2) return new RecyclerListView.Holder(presetStrip(mContext));
             if (i == 0) {
                 PhotoEditToolCell cell = new PhotoEditToolCell(mContext, resourcesProvider);
                 view = cell;
@@ -1346,6 +1387,7 @@ public class PhotoFilterView extends FrameLayout implements FilterShaders.Filter
 
         @Override
         public int getItemViewType(int position) {
+            if (position == rowsCount) return 2;
             if (position == tintShadowsTool || position == tintHighlightsTool) {
                 return 1;
             }

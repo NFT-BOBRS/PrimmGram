@@ -82,6 +82,19 @@ vec4 program() {
   else
     return mix(texture2D(sTexture, uv), makeblur(), blur) * vec4(1., 1., 1., dalpha);
 }
+uniform float portrait;
 void main() {
-  gl_FragColor = dual < .5 ? texture2D(sTexture, uv) : program();
+  vec4 color = dual < .5 ? texture2D(sTexture, uv) : program();
+  if (portrait > 0. && dual < .5) {
+    vec2 p = (uv - .5) * vec2(1.0, 1.22);
+    float edge = smoothstep(.19, .46, length(p));
+    vec2 d = portrait * .0028 * edge * vec2(1., 1.5);
+    vec3 sum = color.rgb * 2.;
+    sum += texture2D(sTexture, uv+d).rgb + texture2D(sTexture, uv-d).rgb;
+    sum += texture2D(sTexture, uv+vec2(-d.x,d.y)).rgb + texture2D(sTexture, uv+vec2(d.x,-d.y)).rgb;
+    sum += texture2D(sTexture, uv+vec2(0.,d.y)).rgb + texture2D(sTexture, uv-vec2(0.,d.y)).rgb;
+    sum += texture2D(sTexture, uv+vec2(d.x,0.)).rgb + texture2D(sTexture, uv-vec2(d.x,0.)).rgb;
+    color.rgb = mix(color.rgb, sum*.1, edge);
+  }
+  gl_FragColor = color;
 }

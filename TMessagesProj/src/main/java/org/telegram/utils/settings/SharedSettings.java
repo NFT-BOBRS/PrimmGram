@@ -46,8 +46,12 @@ public final class SharedSettings {
     }
 
     public static int preferredRoundVideoBitrate() {
-        if (!SettingsPreferences.get().contains("round_video_video_bitrate")
-                && preferredRoundVideoFrameRate() == RoundVideoSession.FrameRate.FPS_60) return 2_000_000;
+        if (!SettingsPreferences.get().contains("round_video_video_bitrate")) {
+            int side = roundVideoOutputResolution.get().getSize();
+            if (side >= 1080) return 8_000_000;
+            if (side >= 720) return 4_000_000;
+            if (preferredRoundVideoFrameRate() == RoundVideoSession.FrameRate.FPS_60) return 2_000_000;
+        }
         return roundVideoVideoBitrate.get();
     }
 

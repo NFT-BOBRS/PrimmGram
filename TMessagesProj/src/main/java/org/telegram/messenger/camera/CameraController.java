@@ -413,6 +413,7 @@ public class CameraController implements MediaRecorder.OnInfoListener {
                         if (callback != null) callback.run(-1);
                         return;
                     }
+                    int portrait = session.captureMode == CapturePolicy.COMPATIBLE ? 0 : ProOptions.Key.PORTRAIT.get();
                     Bitmap bitmap = null;
                     int orientation = 0;
                     int size = (int) (AndroidUtilities.getPhotoSize() / AndroidUtilities.density);
@@ -428,20 +429,23 @@ public class CameraController implements MediaRecorder.OnInfoListener {
                         options.inJustDecodeBounds = false;
                         //    options.inSampleSize = (int) scaleFactor;
                         options.inPurgeable = true;
+                        options.inMutable = portrait > 0;
                         bitmap = BitmapFactory.decodeByteArray(data, 0, data.length, options);
                     } catch (Throwable e) {
                         FileLog.e(e);
                     }
                     try {
                         orientation = getOrientation(data);
-                        if (info.frontCamera != 0 && flipFront) {
+                        boolean mirror = info.frontCamera != 0 && flipFront;
+                        if (mirror || portrait > 0 && bitmap != null) {
                             try {
+                                PortraitPhoto.apply(bitmap, portrait);
                                 Matrix matrix = new Matrix();
-                                if (!ignoreOrientation && orientation != -1) {
+                                if ((!ignoreOrientation || portrait > 0) && orientation != -1) {
                                     matrix.setRotate(orientation);
                                 }
                                 orientation = 0;
-                                matrix.postScale(-1, 1);
+                                if (mirror) matrix.postScale(-1, 1);
                                 int width = bitmap.getWidth();
                                 int height = bitmap.getHeight();
                                 Bitmap scaled = Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, true);
@@ -797,8 +801,10 @@ public class CameraController implements MediaRecorder.OnInfoListener {
         }
         final File cacheFile;
         Bitmap bitmap = null;
-        if (createThumbnail) {
+        if (createThumbnail && duration > 0) {
             bitmap = SendMessagesHelper.createVideoThumbnail(recordedFile, MediaStore.Video.Thumbnails.MINI_KIND);
+        }
+        if (bitmap != null) {
             if (mirrorRecorderVideo) {
                 Bitmap b = Bitmap.createBitmap(bitmap.getWidth(), bitmap.getHeight(), Bitmap.Config.ARGB_8888);
                 Canvas canvas = new Canvas(b);

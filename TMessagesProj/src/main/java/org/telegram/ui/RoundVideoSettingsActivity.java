@@ -49,7 +49,7 @@ public class RoundVideoSettingsActivity extends BaseFragment {
             750_000,
             1_000_000,
             1_200_000,
-            2_000_000
+            2_000_000, 4_000_000, 8_000_000
     };
 
     private RecyclerListView listView;
@@ -106,10 +106,10 @@ public class RoundVideoSettingsActivity extends BaseFragment {
         if (position == ROW_OUTPUT_RESOLUTION) {
             showChoice(
                     R.string.RoundVideoOutputResolution,
-                    new CharSequence[]{"480p", "360p"},
-                    index -> SharedSettings.roundVideoOutputResolution.set(index == 0
-                            ? RoundVideoSession.OutputResolution.P480
-                            : RoundVideoSession.OutputResolution.P360)
+                    new CharSequence[]{"360p", "480p", "720p", "1080p"},
+                    index -> SharedSettings.roundVideoOutputResolution.set(new RoundVideoSession.OutputResolution[]{
+                            RoundVideoSession.OutputResolution.P360, RoundVideoSession.OutputResolution.P480,
+                            RoundVideoSession.OutputResolution.P720, RoundVideoSession.OutputResolution.P1080}[index])
             );
         } else if (position == ROW_CAMERA_RESOLUTION) {
             showChoice(

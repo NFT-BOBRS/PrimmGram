@@ -9,6 +9,7 @@ import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
+import org.telegram.messenger.camera.ProOptions;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -91,6 +92,39 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
 
     private RoundVideoSession session;
     private RoundVideoSession.OutputResolution activeOutputResolution;
+    private android.widget.TextView countdown, zoomSteps, roundStats;
+    private long scheduledStart;
+    private final Runnable clockTick = new Runnable() {
+        public void run() {
+            if (session == null || !opened || !isAttachedToWindow()) return;
+            if (scheduledStart != 0) {
+                long remaining = scheduledStart - SystemClock.elapsedRealtime();
+                if (remaining > 0) {
+                    countdown.setText(String.valueOf((remaining+999)/1000));
+                    countdown.setScaleX(.7f);
+                    countdown.setScaleY(.7f);
+                    countdown.animate().scaleX(1).scaleY(1).setDuration(210).start();
+                    postDelayed(this, Math.min(remaining, 1000));
+                    return;
+                }
+                scheduledStart = 0;
+                countdown.setVisibility(GONE);
+                MediaController.getInstance().requestRecordAudioFocus(true);
+                session.start();
+            }
+            if (ProOptions.Key.DIAGNOSTICS.on() && session != null && isRecordingState()) {
+                roundStats.setVisibility(VISIBLE);
+                roundStats.setText(activeOutputResolution.getSize()+"p · "+ProOptions.rate(session.measuredFps())+" FPS");
+            } else roundStats.setVisibility(GONE);
+            if (ProOptions.Key.DIAGNOSTICS.on()) postDelayed(this, 750);
+        }
+    };
+    private void stopClock() {
+        removeCallbacks(clockTick);
+        scheduledStart = 0;
+        countdown.setVisibility(GONE);
+        roundStats.setVisibility(GONE);
+    }
     private RoundVideoSession.StateInfo stateInfo;
     private RoundVideoSession.CameraCapabilities capabilities;
     private TelegramRoundVideoUpload upload;
@@ -207,6 +241,20 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                 LayoutHelper.MATCH_PARENT,
                 Gravity.FILL
         ));
+        countdown = new android.widget.TextView(context);
+        countdown.setGravity(Gravity.CENTER);
+        countdown.setTextColor(0xffffffff);
+        countdown.setTextSize(52);
+        countdown.setShadowLayer(dp(8),0,0,0xcc000000);
+        countdown.setVisibility(GONE);
+        previewContainer.addView(countdown, LayoutHelper.createFrame(-1,-1,Gravity.CENTER));
+        roundStats = new android.widget.TextView(context);
+        roundStats.setGravity(Gravity.CENTER);
+        roundStats.setTextColor(0xffffffff);
+        roundStats.setShadowLayer(dp(4),0,0,0xff000000);
+        roundStats.setTextSize(12);
+        roundStats.setVisibility(GONE);
+        previewContainer.addView(roundStats, LayoutHelper.createFrame(-2,24,Gravity.CENTER_HORIZONTAL|Gravity.BOTTOM,0,0,0,30));
         progressView.addView(previewContainer, LayoutHelper.createFrame(
                 LayoutHelper.MATCH_PARENT,
                 LayoutHelper.MATCH_PARENT,
@@ -252,6 +300,32 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         );
         buttonsLayout.addView(switchCameraButton, LayoutHelper.createLinear(44, 44));
         switchCameraButton.setOnClickListener(view -> switchCamera());
+        zoomSteps = new android.widget.TextView(context);
+        zoomSteps.setText("1×");
+        zoomSteps.setTextSize(14);
+        zoomSteps.setTextColor(0xffffffff);
+        zoomSteps.setShadowLayer(dp(3),0,0,0x99000000);
+        zoomSteps.setGravity(Gravity.CENTER);
+        buttonsLayout.addView(zoomSteps,LayoutHelper.createLinear(44,44));
+        zoomSteps.setOnClickListener(v -> {
+            if (session == null || capabilities == null || stateInfo == null || !stateInfo.canControlCamera()) return;
+            float max = capabilities.getMaximumZoomRatio();
+            if (max <= 1) return;
+            int next = 1;
+            for (int step : new int[]{2,3,5,10}) {
+                if (step <= max && step > 1+zoomProgress*(max-1)+.05f) { next=step; break; }
+            }
+            v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+            if (zoomResetAnimator != null) zoomResetAnimator.cancel();
+            zoomSteps.setText(next+"×");
+            zoomResetAnimator = ValueAnimator.ofFloat(zoomProgress,(next-1)/(max-1));
+            zoomResetAnimator.setDuration(240);
+            zoomResetAnimator.addUpdateListener(a -> {
+                zoomProgress=(float)a.getAnimatedValue();
+                if (session != null) session.setZoom(zoomProgress);
+            });
+            zoomResetAnimator.start();
+        });
 
         flashButton = new FlashViews.ImageViewInvertable(context);
         flashButton.setScaleType(ImageView.ScaleType.CENTER);
@@ -329,6 +403,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
 
     @Override
     public void destroy(boolean async) {
+        stopClock();
         setRecordingUiFrameClockActive(false);
         cancelCameraFlipAnimation();
         if (zoomResetAnimator != null) zoomResetAnimator.cancel();
@@ -390,6 +465,18 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         showInitialPlaceholder();
         upload = new TelegramRoundVideoUpload(currentAccount, secretChat);
         activeOutputResolution = SharedSettings.roundVideoOutputResolution.get();
+        if (activeOutputResolution.getSize() > 480) {
+            int side = activeOutputResolution.getSize();
+            int available = 480;
+            if (!org.telegram.messenger.camera.CaptureSettings.powerLimited()) {
+                if (ProOptions.encoder(side,side,30,false)) available = side;
+                else if (side > 720 && ProOptions.encoder(720,720,30,false)) available = 720;
+            }
+            int target = org.telegram.messenger.camera.ProPolicy.resolution(side,available);
+            if (target < side) activeOutputResolution = target == 720
+                    ? RoundVideoSession.OutputResolution.P720 : RoundVideoSession.OutputResolution.P480;
+        }
+        zoomSteps.setText("1×");
         session = new RoundVideoSession.Builder(getContext(), textureView)
                 .setOutputDirectory(new File(ApplicationLoader.getFilesDirFixed(), "cache"))
                 .setInitialFacing(SharedSettings.roundVideoLastCamera.get())
@@ -403,9 +490,17 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                 .setOutputListener(upload)
                 .setScreenFlashController(this::setScreenFlashEnabled)
                 .build();
-        MediaController.getInstance().requestRecordAudioFocus(true);
-        session.start();
+        stateInfo = session.getStateInfo();
+        int delay = fromPaused ? 0 : new int[]{0,3,5,10}[Math.min(3,ProOptions.Key.TIMER.get())];
+        scheduledStart = SystemClock.elapsedRealtime()+delay*1000L;
+        countdown.setVisibility(delay==0 ? GONE : VISIBLE);
         startAnimation(true, fromPaused);
+        if (delay == 0) {
+            scheduledStart = 0;
+            MediaController.getInstance().requestRecordAudioFocus(true);
+            session.start();
+            if (ProOptions.Key.DIAGNOSTICS.on()) post(clockTick);
+        } else post(clockTick);
     }
 
     @Override
@@ -447,8 +542,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                 ObjectAnimator.ofFloat(muteImageView, View.ALPHA, muted && open ? 1f : 0f),
                 translationYAnimator
         );
-        visibilityAnimator.setDuration(180L);
-        visibilityAnimator.setInterpolator(new DecelerateInterpolator());
+        visibilityAnimator.setDuration(open ? 265L : 195L);
+        visibilityAnimator.setInterpolator(open ? new android.view.animation.OvershootInterpolator(.48f) : new DecelerateInterpolator());
         if (!open) {
             visibilityAnimator.addListener(new AnimatorListenerAdapter() {
                 @Override
@@ -504,6 +599,10 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
             long stars
     ) {
         if (session == null || stateInfo == null) return;
+        if (scheduledStart != 0) {
+            cancel(false);
+            return;
+        }
         if (state == 3) {
             pauseForPreview();
             return;
@@ -560,6 +659,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         // A send that is already finishing is not cancelled by a late back press or gesture.
         if (isSendFinishing()) return;
         // Refused once the result was delivered: the recording is being sent.
+        stopClock();
         if (session == null || !session.cancel()) return;
         pendingSend = null;
         postRecordStopped(byGesture ? 0 : 6);
@@ -997,6 +1097,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                         ? RoundVideoSession.CameraFacing.BACK
                         : RoundVideoSession.CameraFacing.FRONT;
         if (session.setCameraFacing(facing)) {
+            zoomSteps.setText("1×");
             switchCameraDrawable.setCurrentFrame(0);
             switchCameraDrawable.start();
         }
@@ -1137,6 +1238,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
     private void animateZoomReset() {
         if (session == null) return;
         if (zoomResetAnimator != null) zoomResetAnimator.cancel();
+        zoomSteps.setText("1×");
         zoomResetAnimator = ValueAnimator.ofFloat(zoomProgress, 0f);
         zoomResetAnimator.setDuration(350L);
         zoomResetAnimator.addUpdateListener(animation -> {

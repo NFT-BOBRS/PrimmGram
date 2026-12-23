@@ -78,6 +78,22 @@ final class RoundVideoOverlayRenderer {
             "texture2D(sTexture, vTextureCoord).a);\n" +
             "}\n";
 
+    private static final String PORTRAIT =
+            "uniform vec2 pgEffect;\n" +
+            "vec3 pgPortrait(vec2 uv) {\n" +
+            "    vec3 rgb = texture2D(sTexture, uv).rgb;\n" +
+            "    float edge = smoothstep(.16, .43, distance(uv,vec2(.5)));\n" +
+            "    if (pgEffect.x > .0) {\n" +
+            "        vec2 d = vec2(.0035 * edge * pgEffect.x,0.);\n" +
+            "        vec3 soft = texture2D(sTexture, uv+d).rgb + texture2D(sTexture, uv-d).rgb;\n" +
+            "        soft += texture2D(sTexture, uv+d.yx).rgb + texture2D(sTexture, uv-d.yx).rgb;\n" +
+            "        soft += texture2D(sTexture, uv+d+d.yx).rgb + texture2D(sTexture, uv-d-d.yx).rgb;\n" +
+            "        soft += texture2D(sTexture, uv+d-d.yx).rgb + texture2D(sTexture, uv-d+d.yx).rgb;\n" +
+            "        rgb = mix(rgb, soft*.125, edge*.9);\n" +
+            "    }\n" +
+            "    return rgb + (1.-rgb)*rgb*(1.-edge)*pgEffect.y*.21;\n" +
+            "}\n";
+
     private static final String MIX_FRAGMENT_SHADER =
             "#extension GL_OES_EGL_image_external : require\n" +
             "precision mediump float;\n" +
@@ -86,8 +102,9 @@ final class RoundVideoOverlayRenderer {
             "uniform samplerExternalOES sTexture;\n" +
             "uniform sampler2D bTexture;\n" +
             "uniform sampler2D mTexture;\n" +
+            PORTRAIT +
             "void main() {\n" +
-            "    vec3 sharp = texture2D(sTexture, vTextureCoord).rgb;\n" +
+            "    vec3 sharp = pgPortrait(vTextureCoord);\n" +
             "    vec3 blurred = texture2D(bTexture, vScreenTextureCoord).rgb * 0.25;\n" +
             "    float mask = texture2D(mTexture, vScreenTextureCoord).a;\n" +
             "    gl_FragColor = vec4(mix(blurred, sharp, mask), 1.0);\n" +
@@ -110,8 +127,9 @@ final class RoundVideoOverlayRenderer {
             "precision mediump float;\n" +
             "varying vec2 vTextureCoord;\n" +
             "uniform samplerExternalOES sTexture;\n" +
+            PORTRAIT +
             "void main() {\n" +
-            "    gl_FragColor = texture2D(sTexture, vTextureCoord);\n" +
+            "    gl_FragColor = vec4(pgPortrait(vTextureCoord),1.);\n" +
             "}\n";
 
     private static final String COPY_FRAGMENT_SHADER =
@@ -788,6 +806,11 @@ final class RoundVideoOverlayRenderer {
 
     private void bindCameraProgram(CameraProgram program, float[] textureMatrix) {
         GLES20.glUseProgram(program.program);
+        if (program == cameraProgram || program == mixProgram) {
+            GLES20.glUniform2f(GLES20.glGetUniformLocation(program.program, "pgEffect"),
+                    org.telegram.messenger.camera.ProOptions.Key.ROUND_BLUR.get(),
+                    org.telegram.messenger.camera.ProOptions.Key.ROUND_LIGHT.get());
+        }
         vertexBuffer.position(VERTEX_NORMAL);
         GLES20.glVertexAttribPointer(
                 program.positionHandle,

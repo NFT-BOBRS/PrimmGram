@@ -164,23 +164,71 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     }
 
     Runnable onRecordingFinishRunnable;
+    private volatile FastCamera directCamera;
+    private ProPanel proPanel;
+    private boolean stoppingDirect;
+    public boolean proHit(android.view.MotionEvent e) {
+        if (proPanel == null || !proPanel.isShown()) return false;
+        int[] xy = new int[2];
+        proPanel.getLocationOnScreen(xy);
+        float x = e.getRawX()-xy[0], y = e.getRawY()-xy[1];
+        return x>=0 && y>=0 && x<proPanel.getWidth() && y<proPanel.getHeight();
+    }
+
+    private void updateProPanel() {
+        if (proPanel == null && enhancedCapture()) {
+            proPanel = new ProPanel(this);
+            addView(proPanel, LayoutHelper.createFrame(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 94, 0, 0));
+        }
+        if (proPanel != null) proPanel.setVisibility(fpsLimit<=0 && !dual ? VISIBLE : GONE);
+    }
+
+    private void applyPortrait(int program) {
+        CameraSessionWrapper active = cameraSession[0];
+        int level = proPanel != null && !dual && directCamera==null && fpsLimit<=0 && active!=null
+                && active.camera1Session != null && active.camera1Session.captureMode != CapturePolicy.COMPATIBLE ?
+                ProOptions.Key.PORTRAIT.get() : 0;
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(program, "portrait"), level);
+    }
 
     public boolean startRecording(File path, Runnable onFinished) {
         cameraSessionRecording = cameraSession[0];
         onRecordingFinishRunnable = onFinished;
-        cameraThread.startRecording(path);
+        CameraSession owner = cameraSessionRecording == null ? null : cameraSessionRecording.camera1Session;
+        FastCamera modern = owner == null ? null : owner.fastCamera;
+        if (modern != null && !dual && (modern.hdr && ProOptions.Key.HDR.on() || modern.uhd && ProOptions.Key.UHD.on())) {
+            directCamera = modern;
+            stoppingDirect = false;
+            Runnable finish = () -> {
+                directCamera = null;
+                if (!owner.destroyed) owner.stopVideoRecording();
+                onFinished.run();
+            };
+            modern.recordDirect(path, finish, () -> {
+                if (stoppingDirect || owner.destroyed || cameraThread == null) {
+                    finish.run();
+                    return;
+                }
+                directCamera = null;
+                android.widget.Toast.makeText(getContext(), ProOptions.tr("Переключено на обычное видео","Using standard video"), android.widget.Toast.LENGTH_SHORT).show();
+                cameraThread.startRecording(path);
+            });
+        } else if (cameraThread != null) cameraThread.startRecording(path);
         return true;
     }
 
     public void stopRecording() {
-        cameraThread.stopRecording();
+        if (directCamera != null) {
+            stoppingDirect = true;
+            directCamera.stopDirect();
+        } else if (cameraThread != null) cameraThread.stopRecording();
     }
 
     ValueAnimator flipAnimator;
     boolean flipHalfReached;
     boolean flipping = false;
 
-    private int fpsLimit = -1;
+    private volatile int fpsLimit = -1;
     long nextFrameTimeNs;
 
     public void startSwitchingAnimation() {
@@ -310,6 +358,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     }
 
     public void toggleDual(boolean force) {
+        if (directCamera != null) return;
         if (!force && (flipping || closingDualCamera || (System.currentTimeMillis() < toggleDualUntil || dual != dualCameraAppeared) && !dual)) {
             return;
         }
@@ -321,6 +370,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
             primary.limitTo30();
         }
         dual = !dual;
+        updateProPanel();
         if (dual) {
             if (cameraSession[0] != null) {
                 cameraSession[0].setCurrentFlashMode(Camera.Parameters.FLASH_MODE_OFF);
@@ -329,6 +379,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         } else {
             if (cameraSession[1] == null || !cameraSession[1].isInitiated()) {
                 dual = !dual;
+                updateProPanel();
                 return;
             }
             if (cameraSession[1] != null) {
@@ -494,6 +545,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         measurementsCount = 0;
+        updateProPanel();
     }
 
     private int lastWidth = -1, lastHeight = -1;
@@ -616,6 +668,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     private long lastDualSwitchTime;
 
     public void switchCamera() {
+        if (directCamera != null) return;
         if (flipping || System.currentTimeMillis() < toggleDualUntil && !dualCameraAppeared) {
             return;
         }
@@ -1698,6 +1751,9 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 try {
                     if (cameraSurface[0] != null && cameraId1 >= 0) {
                         cameraSurface[0].updateTexImage();
+                        if (currentSession[0] != null && currentSession[0].camera1Session != null) {
+                            currentSession[0].camera1Session.meter.add(cameraSurface[0].getTimestamp(), System.nanoTime());
+                        }
                     }
                 } catch (Throwable e) {
                     FileLog.e(e);
@@ -1777,6 +1833,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 }
 
                 GLES20.glUseProgram(drawProgram);
+                applyPortrait(drawProgram);
                 GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
                 GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, cameraTexture[i][0]);
                 if (drawnCameraTexture == -1) {
@@ -2804,6 +2861,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 }
 
                 GLES20.glUseProgram(drawProgram);
+                applyPortrait(drawProgram);
                 GLES20.glVertexAttribPointer(positionHandle, 3, GLES20.GL_FLOAT, false, 12, vertexBuffer);
                 GLES20.glEnableVertexAttribArray(positionHandle);
                 GLES20.glVertexAttribPointer(textureHandle, 2, GLES20.GL_FLOAT, false, 8, textureBuffer);
@@ -3017,6 +3075,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                         surface = videoEncoder.createInputSurface();
                         videoEncoder.start();
                         frameRate = fps;
+                        recordingSession.output = videoWidth+"×"+videoHeight+(hevc ? " · HEVC" : " · AVC");
                         if (BuildVars.LOGS_ENABLED) FileLog.d("PrimmGram capture " + format);
                         return;
                     } catch (Exception rejected) {
@@ -3436,6 +3495,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
     public void setFpsLimit(int fpsLimit) {
         this.fpsLimit = fpsLimit;
+        if (isAttachedToWindow()) updateProPanel();
         if (cameraSession[0] != null) {
             cameraSession[0].camera1Session.setSmoothPreview(!dual && fpsLimit <= 0);
         }

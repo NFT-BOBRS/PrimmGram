@@ -1366,7 +1366,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 };
                 AndroidUtilities.lockOrientation(baseFragment.getParentActivity());
                 CameraController.getInstance().recordVideo(cameraView.getCameraSessionObject(), outputFile, parentAlert.avatarPicker != 0, (thumbPath, duration) -> {
-                    if (outputFile == null || parentAlert.destroyed || cameraView == null) {
+                    if (outputFile == null || outputFile.length() == 0 || duration <= 0 || parentAlert.destroyed || cameraView == null) {
                         return;
                     }
                     mediaFromExternalCamera = false;
@@ -2034,7 +2034,13 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         fastScrollAlphaAnimator.start();
     }
 
+    private boolean touchingPro;
+
     private boolean processTouchEvent(MotionEvent event) {
+        if (event != null && event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            touchingPro = cameraView != null && cameraView.proHit(event);
+        }
+        if (touchingPro) return false;
         if (event == null) {
             return false;
         }
@@ -3772,6 +3778,21 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             }
         }
         return count;
+    }
+
+    boolean preferOriginalPhotos() {
+        if (!org.telegram.messenger.camera.ProOptions.Key.ORIGINAL.on() || !documentsEnabled
+                || parentAlert.editingMessageObject != null || parentAlert.avatarPicker != 0
+                || !(parentAlert.baseFragment instanceof ChatActivity) || getStarsPrice() > 0
+                || selectedPhotos.isEmpty()) return false;
+        for (Object value : selectedPhotos.values()) {
+            if (!(value instanceof MediaController.PhotoEntry)) return false;
+            MediaController.PhotoEntry p = (MediaController.PhotoEntry) value;
+            if (p.isVideo || p.isLivePhoto() || p.editedInfo != null || p.hasSpoiler || p.ttl != 0
+                    || p.isPainted || p.isFiltered || p.isCropped || p.cropState != null
+                    || p.imagePath != null || p.paintPath != null || p.filterPath != null) return false;
+        }
+        return true;
     }
 
     public int getSelectedPhotosHighQualityCount() {

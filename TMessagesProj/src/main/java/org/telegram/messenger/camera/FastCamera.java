@@ -42,6 +42,11 @@ final class FastCamera {
     private final CameraSession owner;
     private final Handler handler = Worker.handler;
     private final CameraCharacteristics info;
+    final ProControls controls;
+    final boolean uhd, hdr;
+    private volatile ProVideo direct;
+    private Runnable onFinish, onReject;
+    private final Runnable directTimeout = this::rejectDirect;
     private final Range<Integer> normal, fast;
     private final Runnable ready, fallback;
     private final SurfaceTexture texture;
@@ -71,7 +76,7 @@ final class FastCamera {
     }
 
     static boolean tryOpen(CameraSession owner, SurfaceTexture texture, Runnable ready, Runnable fallback) {
-        if (Build.VERSION.SDK_INT < 28 || owner.captureMode != CapturePolicy.SMOOTH || owner.destroyed) return false;
+        if (Build.VERSION.SDK_INT < 28 || owner.captureMode == CapturePolicy.COMPATIBLE || owner.destroyed) return false;
         try {
             CameraManager manager = (CameraManager) ApplicationLoader.applicationContext.getSystemService(Context.CAMERA_SERVICE);
             String id = String.valueOf(owner.cameraInfo.cameraId);
@@ -83,14 +88,14 @@ final class FastCamera {
                     CameraCharacteristics.LENS_FACING_FRONT : CameraCharacteristics.LENS_FACING_BACK)) return false;
             Range<Integer>[] rates = info.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES);
             Range<Integer> fast = range(rates,60), normal = range(rates,30);
-            if (fast == null || normal == null) return false;
+            if (normal == null) return false;
             StreamConfigurationMap map = info.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
             android.util.Size size = new android.util.Size(owner.previewSize.getWidth(),owner.previewSize.getHeight());
             android.util.Size photo = new android.util.Size(owner.pictureSize.getWidth(),owner.pictureSize.getHeight());
             if (map == null || !Arrays.asList(map.getOutputSizes(SurfaceTexture.class)).contains(size)
-                    || !Arrays.asList(map.getOutputSizes(ImageFormat.JPEG)).contains(photo)
-                    || !CapturePolicy.canDeliver(map.getOutputMinFrameDuration(SurfaceTexture.class,size),60)
-                    || !CaptureSettings.hasFastEncoder(size.getHeight(),size.getWidth())) return false;
+                    || !Arrays.asList(map.getOutputSizes(ImageFormat.JPEG)).contains(photo)) return false;
+            if (fast != null && (!CapturePolicy.canDeliver(map.getOutputMinFrameDuration(SurfaceTexture.class,size),60)
+                    || !CaptureSettings.hasFastEncoder(size.getHeight(),size.getWidth()))) fast=null;
             FastCamera camera = new FastCamera(owner,info,texture,normal,fast,ready,fallback);
             owner.fastCamera = camera;
             camera.handler.post(() -> camera.open(manager,id));
@@ -105,6 +110,9 @@ final class FastCamera {
                        Range<Integer> normal, Range<Integer> fast, Runnable ready, Runnable fallback) {
         this.owner = owner;
         this.info = info;
+        controls = new ProControls(info);
+        uhd = ProVideo.supports(info,3840,2160,30,false);
+        hdr = ProVideo.supports(info,1920,1080,30,true);
         this.texture = texture;
         this.normal = normal;
         this.fast = fast;
@@ -160,9 +168,18 @@ final class FastCamera {
                 }
                 finishPicture(jpeg);
             },handler);
+            restorePreview();
+        } catch (RuntimeException e) {
+            fail(e);
+        }
+    }
+
+    private void restorePreview() {
+        if (closed || owner.destroyed) return;
+        try {
             device.createCaptureSession(Arrays.asList(surface,stills.getSurface()),new CameraCaptureSession.StateCallback() {
                 @Override public void onConfigured(CameraCaptureSession current) {
-                    if (closed || owner.destroyed) {
+                    if (closed || owner.destroyed || direct != null) {
                         current.close();
                         return;
                     }
@@ -198,6 +215,7 @@ final class FastCamera {
         CaptureRequest.Builder b = device.createCaptureRequest(still ? CameraDevice.TEMPLATE_STILL_CAPTURE :
                 video ? CameraDevice.TEMPLATE_RECORD : CameraDevice.TEMPLATE_PREVIEW);
         b.addTarget(still ? stills.getSurface() : surface);
+        if (!still && direct != null && session != null) b.addTarget(direct.target);
         if (!still) b.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, high ? fast : normal);
         int af = focus != null ? CaptureRequest.CONTROL_AF_MODE_AUTO :
                 video ? CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_VIDEO : CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE;
@@ -205,12 +223,6 @@ final class FastCamera {
         Rect sensor = info.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
         if (sensor != null) {
             Rect crop = new Rect(sensor);
-            Float max = info.get(CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM);
-            if (max != null && max > 1 && owner.currentZoom > 0) {
-                float zoom = (float) Math.pow(max,Math.min(1,owner.currentZoom));
-                crop.inset((int)(crop.width()*(1-1/zoom)/2),(int)(crop.height()*(1-1/zoom)/2));
-                b.set(CaptureRequest.SCALER_CROP_REGION,crop);
-            }
             if (focus != null) {
                 int x = crop.left + (focus.centerX()+1000)*crop.width()/2000;
                 int y = crop.top + (focus.centerY()+1000)*crop.height()/2000;
@@ -240,6 +252,7 @@ final class FastCamera {
                 b.set(CaptureRequest.CONTROL_AE_MODE,CaptureRequest.CONTROL_AE_MODE_ON_AUTO_FLASH);
             }
         }
+        controls.apply(b,video,still,high);
         if (still) {
             b.set(CaptureRequest.JPEG_ORIENTATION,owner.jpegRotation());
             b.set(CaptureRequest.JPEG_QUALITY,(byte)96);
@@ -251,10 +264,13 @@ final class FastCamera {
         private int failures, powerCheck;
         @Override public void onCaptureCompleted(CameraCaptureSession s,CaptureRequest r,TotalCaptureResult result) {
             if (closed || owner.destroyed) return;
+            if (s != session) return;
+            controls.observe(result);
             failures = 0;
             if (++powerCheck >= 120) {
                 powerCheck = 0;
-                if (!owner.isVideo && !reduced && owner.smoothPreview
+                if (direct != null && owner.recordingFps == 60 && CaptureSettings.powerLimited()) owner.limitTo30();
+                if (fast != null && !owner.isVideo && !reduced && owner.smoothPreview
                         && fast.equals(r.get(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE))
                         && CaptureSettings.powerLimited()) {
                     owner.smoothPreview = false;
@@ -269,19 +285,26 @@ final class FastCamera {
         }
 
         @Override public void onCaptureFailed(CameraCaptureSession s,CaptureRequest r,CaptureFailure failure) {
-            if (closed || paused || failure.getReason() == CaptureFailure.REASON_FLUSHED || ++failures < 3) return;
+            if (closed || paused || s != session || failure.getReason() == CaptureFailure.REASON_FLUSHED || ++failures < 3) return;
             failures = 0;
-            if (!reduced && fast.equals(r.get(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE))) {
+            if (fast != null && !reduced && fast.equals(r.get(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE))) {
                 reduced = true;
                 owner.recordingFps = 30;
+                refresh();
+            } else if (!controls.tuningRejected) {
+                controls.tuningRejected = true;
                 refresh();
             } else fail(new IllegalStateException("Camera2 repeatedly dropped frames"));
         }
     };
 
+    boolean supportsFast() {
+        return fast != null && !reduced && !ProOptions.Key.NIGHT.on();
+    }
+
     private boolean wantsFastStream() {
-        return !reduced && owner.singleLens && (owner.isVideo ? owner.recordingFps == 60
-                : owner.smoothPreview && !CaptureSettings.powerLimited());
+        return supportsFast() && owner.singleLens && (owner.isVideo ? owner.recordingFps == 60
+                : owner.smoothPreview && owner.captureMode == CapturePolicy.SMOOTH && !CaptureSettings.powerLimited());
     }
 
     private void refresh() {
@@ -294,8 +317,91 @@ final class FastCamera {
                 reduced = true;
                 owner.recordingFps = 30;
                 refresh();
+            } else if (!controls.tuningRejected) {
+                controls.tuningRejected = true;
+                refresh();
             } else fail(e);
         }
+    }
+
+    void recordDirect(java.io.File path, Runnable finish, Runnable reject) {
+        handler.post(() -> {
+            if (closed || paused || owner.destroyed || device == null || session == null || direct != null) {
+                AndroidUtilities.runOnUIThread(reject);
+                return;
+            }
+            boolean large = uhd && ProOptions.Key.UHD.on();
+            boolean hlg = hdr && ProOptions.Key.HDR.on();
+            int w = large ? 3840 : 1920, h = large ? 2160 : 1080;
+            if (hlg && large && !ProVideo.supports(info,w,h,30,true)) hlg = false;
+            if ((!large && !hlg) || CaptureSettings.powerLimited()) {
+                AndroidUtilities.runOnUIThread(reject);
+                return;
+            }
+            int rate = owner.recordingFps == 60 && ProVideo.supports(info,w,h,60,hlg) ? 60 : 30;
+            owner.recordingFps = rate;
+            onFinish = finish;
+            onReject = reject;
+            final ProVideo video = direct = new ProVideo(w,h,rate,hlg);
+            try {
+                video.prepare(path,owner.jpegRotation());
+                session.close();
+                session = null;
+                handler.postDelayed(directTimeout,4000);
+                video.connect(device,surface,handler,new CameraCaptureSession.StateCallback() {
+                    @Override public void onConfigured(CameraCaptureSession current) {
+                        if (closed || direct != video || owner.destroyed) {
+                            current.close();
+                            return;
+                        }
+                        handler.removeCallbacks(directTimeout);
+                        session = current;
+                        try {
+                            current.setRepeatingRequest(request(false,wantsFastStream()).build(),frames,handler);
+                            video.start();
+                            owner.output = w+"×"+h+(video.hdr ? " · HEVC HLG10" : " · AVC");
+                        } catch (CameraAccessException | RuntimeException e) {
+                            FileLog.e(e);
+                            rejectDirect();
+                        }
+                    }
+                    @Override public void onConfigureFailed(CameraCaptureSession current) {
+                        current.close();
+                        if (direct == video) rejectDirect();
+                    }
+                });
+            } catch (Exception e) {
+                FileLog.e(e);
+                rejectDirect();
+            }
+        });
+    }
+
+    void stopDirect() { handler.post(this::endDirect); }
+
+    private void rejectDirect() {
+        if (direct == null || direct.started) return;
+        Runnable reject = onReject;
+        clearDirect();
+        AndroidUtilities.runOnUIThread(reject);
+    }
+
+    private void clearDirect() {
+        handler.removeCallbacks(directTimeout);
+        if (session != null) session.close();
+        session = null;
+        ProVideo video = direct;
+        direct = null;
+        onReject = onFinish = null;
+        video.release();
+        restorePreview();
+    }
+
+    private void endDirect() {
+        if (direct == null) return;
+        Runnable finish = onFinish;
+        clearDirect();
+        AndroidUtilities.runOnUIThread(finish);
     }
 
     void update() {
@@ -305,6 +411,7 @@ final class FastCamera {
     void focus(Rect rect) {
         handler.post(() -> {
             if (closed || session == null || paused) return;
+            controls.focus = -1;
             focus = rect;
             refresh();
             try {
@@ -382,6 +489,7 @@ final class FastCamera {
     private void release() {
         if (closed) return;
         closed = true;
+        if (direct != null) endDirect();
         handler.removeCallbacks(timeout);
         handler.removeCallbacks(resetFocus);
         finishPicture(null);

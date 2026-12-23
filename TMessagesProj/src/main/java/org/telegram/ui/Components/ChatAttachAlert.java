@@ -4443,9 +4443,10 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             delegate.didPressedButton(7, true, notify, scheduleDate, scheduleRepeatPeriod, effectId, invertMedia, false, 0);
             return true;
         } else {
+            boolean originals = photoLayout != null && currentAttachLayout == photoLayout && photoLayout.preferOriginalPhotos();
             return AlertsCreator.ensurePaidMessageConfirmation(currentAccount, getDialogId(), (currentAttachLayout == null ? 1 : currentAttachLayout.getSelectedItemsCount()) + getAdditionalMessagesCount(), payStars -> {
                 setButtonPressed(true);
-                delegate.didPressedButton(7, true, notify, scheduleDate, scheduleRepeatPeriod, effectId, invertMedia, false, payStars);
+                delegate.didPressedButton(7, true, notify, scheduleDate, scheduleRepeatPeriod, effectId, invertMedia, originals, payStars);
             });
         }
     }
