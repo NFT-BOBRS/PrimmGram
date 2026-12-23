@@ -2,7 +2,7 @@ package com.primmgram;
 
 import android.app.Activity;
 import android.app.ActivityManager;
-import android.app.AlertDialog;
+import org.telegram.ui.ActionBar.AlertDialog;
 import android.app.ApplicationExitInfo;
 import android.content.Context;
 import android.os.Build;
@@ -84,7 +84,7 @@ public final class LocalDiagnostics {
                 AlertDialog.Builder ui=new AlertDialog.Builder(a).setTitle(tr("Диагностика сбоев","Crash diagnostics"))
                         .setMessage(report+"\n\n"+tr("Данные остаются на устройстве. Системная история Android хранится отдельно.",
                                 "Reports stay on this device. Android keeps its own exit history."))
-                        .setPositiveButton(android.R.string.ok,null);
+                        .setPositiveButton(a.getString(android.R.string.ok),null);
                 if (last!=null && last.getBaseFile().exists()) {
                     ui.setNegativeButton(tr("Удалить запись","Delete report"),(dialog,which)->last.delete());
                 }

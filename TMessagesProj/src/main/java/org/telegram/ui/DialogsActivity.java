@@ -7122,9 +7122,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
-        if (!onlySelect && initialDialogsType == DIALOGS_TYPE_DEFAULT && folderId == 0 && searchString == null) {
-            AndroidUtilities.runOnUIThread(() -> com.primmgram.ui.CameraNews.show(this, false), 950);
-        }
         AndroidUtilities.cancelRunOnUIThread(primmListTick);
         primmListTick.run();
         refreshChatMotion();

@@ -83,10 +83,8 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         items.add(UItem.asHeader(getString(R.string.PgCamera)));
         items.add(segments(54, new String[]{getString(R.string.PgCameraSafe), "30 FPS", "60 FPS"},
                 CaptureSettings.requested(), CaptureSettings::set));
-        items.add(UItem.asButton(56, org.telegram.messenger.camera.ProOptions.tr("Эффекты, таймер и отправка", "Effects, timer and sending")));
-        items.add(UItem.asButton(58, org.telegram.messenger.camera.ProOptions.tr("Диагностика сбоев", "Crash diagnostics")));
-        items.add(UItem.asButton(57, org.telegram.messenger.camera.ProOptions.tr("Что нового в 1.1", "What’s new in 1.1")));
-        items.add(UItem.asButton(55, getString(R.string.RoundVideoSettings)));
+        items.add(UItem.asButton(56, R.drawable.primm_timer, getString(R.string.PgVideoMedia)));
+        items.add(UItem.asButton(55, R.drawable.primm_record, getString(R.string.PgRoundQuality)));
         items.add(UItem.asShadow(getString(R.string.PgCameraInfo)));
 
         items.add(UItem.asHeader(getString(R.string.PrimmEffects)));
@@ -143,14 +141,17 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         items.add(UItem.asHeader(getString(R.string.PrimmModTabs)));
         items.add(UItem.asSwitchNoIcon(NEWS, getString(R.string.PrimmModNews)).setChecked(news).setEnabled(available || news));
         items.add(UItem.asShadow(getString(available ? R.string.PrimmModNewsInfo : R.string.PrimmModNewsUnavailable)));
+
+        items.add(UItem.asHeader(getString(R.string.PgSupport)));
+        items.add(UItem.asButton(58, R.drawable.primm_health, getString(R.string.PgCrashLog)));
+        items.add(UItem.asShadow(null));
     }
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
-            case 56: org.telegram.messenger.camera.ProPanel.settings(getContext()); return;
+            case 56: presentFragment(new CameraEffectsActivity()); return;
             case 58: com.primmgram.LocalDiagnostics.show(this); return;
-            case 57: CameraNews.show(this, true); return;
             case 55: presentFragment(new org.telegram.ui.RoundVideoSettingsActivity()); return;
             case 53: presentFragment(new GhostSettingsActivity(currentAccount)); return;
             case 52: StreakWidget.pin(this); return;

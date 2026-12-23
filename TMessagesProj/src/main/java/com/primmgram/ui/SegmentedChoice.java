@@ -28,7 +28,7 @@ import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
 
 /** A discrete setting with native, individually accessible choices and a sliding highlight. */
-final class SegmentedChoice extends LinearLayout {
+public final class SegmentedChoice extends LinearLayout {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
     private final SpringValue position;
@@ -37,6 +37,13 @@ final class SegmentedChoice extends LinearLayout {
     private float startX, startY;
     private boolean dragging;
     private final StyleFinish finish = new StyleFinish();
+
+    /** Standalone controls in the camera use the same selection state as list-backed settings. */
+    public static SegmentedChoice create(Context context, String[] labels, int initial, Utilities.Callback<Integer> commit) {
+        SegmentedChoice choice = new SegmentedChoice(context, labels, initial, commit);
+        choice.refresh(initial);
+        return choice;
+    }
 
     SegmentedChoice(Context context, String[] labels, int initial, Utilities.Callback<Integer> commit) {
         super(context);

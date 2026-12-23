@@ -1,16 +1,22 @@
 package org.telegram.messenger.camera;
 
 import android.animation.ValueAnimator;
-import android.app.AlertDialog;
+import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Cells.TextCheckCell;
+import org.telegram.ui.Cells.TextSettingsCell;
+import com.primmgram.ui.PixelArt;
+import com.primmgram.ui.SegmentedChoice;
+import static org.telegram.messenger.AndroidUtilities.dp;
 import android.content.Context;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
-import android.widget.*;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.Locale;
 import com.primmgram.design.DesignEngine;
@@ -55,7 +61,7 @@ public final class ProPanel extends LinearLayout {
         t.setGravity(Gravity.CENTER);
         t.setTextColor(pixel ? 0xffc7ffa0 : style==DesignSystem.MATERIAL3_EXPRESSIVE ? 0xffe6dcff : Color.WHITE);
         t.setTextSize(12);
-        t.setTypeface(pixel ? Typeface.MONOSPACE : Typeface.DEFAULT, Typeface.BOLD);
+        t.setTypeface(PixelArt.heading());
         t.setText(label);
         t.setMaxLines(2);
         t.setPadding(px(12),0,px(12),0);
@@ -139,7 +145,7 @@ public final class ProPanel extends LinearLayout {
                 +(c==null ? "" : "\n"+tr("Стабилизация","Stabilization")+"  "+(c.stabilized ? tr("Вкл","On") : "—")));
         panel.toggle(tr("Счётчик FPS","Preview FPS"),DIAGNOSTICS,null);
         if (!s.isVideo && !camera.isDual()) {
-            panel.choice(tr("Качество","Quality"),new String[]{tr("Базовый","Basic"),"30 FPS","60 FPS"},CaptureSettings.requested(),n -> {
+            panel.segments(tr("Качество","Quality"),new String[]{tr("Базовый","Basic"),"30 FPS","60 FPS"},CaptureSettings.requested(),n -> {
                 if (current()!=s || s.isVideo) return;
                 CaptureSettings.set(n);
                 panel.dialog.dismiss();
@@ -148,12 +154,12 @@ public final class ProPanel extends LinearLayout {
             if (f!=null && f.uhd) panel.toggle("4K UHD",UHD,null);
             if (f!=null && f.hdr) panel.toggle("HDR · HLG 10-bit",HDR,null);
             if (f!=null && (f.uhd||f.hdr)) panel.note(tr("4K и HDR используют один поток камеры без портретного фильтра. При несовместимости запись вернётся к SDR.","4K and HDR use one camera stream without portrait effects. Unsupported combinations fall back to SDR."));
-            if (s.captureMode != CapturePolicy.COMPATIBLE) panel.choice(tr("Портрет · мягкие края","Portrait · soft edges"),levels(),PORTRAIT.get(),PORTRAIT::set);
+            if (s.captureMode != CapturePolicy.COMPATIBLE) panel.segments(tr("Портрет · мягкие края","Portrait · soft edges"),levels(),PORTRAIT.get(),PORTRAIT::set);
         }
         if (f!=null) {
             if (c.tuningRejected) panel.note(tr("Камера отклонила параметры. Включено авто.","Controls rejected. Using automatic settings."));
             if (c.videoStabilization || c.optical) panel.toggle(tr("Стабилизация","Stabilization"),STABILIZE,f::update);
-            if (c.night && !s.isVideo) panel.toggle(tr("Ночная съёмка · до 30 FPS","Night · up to 30 FPS"),NIGHT,f::update);
+            if (c.night && !s.isVideo) panel.toggle(tr("Ночь · до 30 FPS","Night · up to 30 FPS"),NIGHT,f::update);
             if (c.manual) {
                 panel.choice("ISO",new String[]{"Auto","100","200","400","800","1600","3200"},
                         index(new int[]{0,100,200,400,800,1600,3200},c.iso),i->{c.iso=new int[]{0,100,200,400,800,1600,3200}[i]; f.update();});
@@ -180,60 +186,82 @@ public final class ProPanel extends LinearLayout {
         return 0;
     }
     private static String[] levels() { return new String[]{tr("Выкл","Off"),"1","2","3"}; }
-    public static void settings(Context context) {
-        Sheet p=new Sheet(context);
-        p.note(tr("Кружки","Video messages"));
-        p.choice(tr("Таймер","Timer"),new String[]{tr("Выкл","Off"),"3 s","5 s","10 s"},TIMER.get(),TIMER::set);
-        p.choice(tr("Размытие краёв","Edge blur"),levels(),ROUND_BLUR.get(),ROUND_BLUR::set);
-        p.choice(tr("Подсветка лица","Center light"),levels(),ROUND_LIGHT.get(),ROUND_LIGHT::set);
-        p.toggle(tr("Подавление шума микрофона","Microphone noise suppression"),ROUND_NOISE,null);
-        p.note(tr("Чаты и медиа","Chats and media"));
-        p.toggle(tr("Фото без сжатия по умолчанию","Original photos by default"),ORIGINAL,null);
-        p.note(tr("Неотредактированные фото отправляются файлами и могут содержать координаты съёмки.","Original files may contain location metadata."));
-        p.toggle(tr("Глубина обоев студии","Studio wallpaper depth"),DEPTH,null);
-        p.choice(tr("Анимация отправки","Send animation"),new String[]{tr("Обычная","Default"),tr("Полёт","Flight"),tr("Пружина","Spring")},SEND.get(),SEND::set);
-        p.show("PrimmGram 1.1");
-    }
     private interface Choice { void set(int i); }
+
+    /** The themed dialog already provides scrolling and a fixed action area. */
     private static final class Sheet {
         final Context context;
-        final ScrollView scroll;
         final LinearLayout body;
         AlertDialog dialog;
+
         Sheet(Context context) {
-            this.context=context;
-            scroll=new ScrollView(context);
-            body=new LinearLayout(context);
+            this.context = context;
+            body = new LinearLayout(context);
             body.setOrientation(VERTICAL);
-            int pad=Math.round(context.getResources().getDisplayMetrics().density*20);
-            body.setPadding(pad,pad/2,pad,pad/2);
-            scroll.addView(body);
         }
+
+        private TextView text(String label, boolean heading) {
+            TextView t = new TextView(context);
+            t.setText(label);
+            t.setTextSize(heading ? 15 : 14);
+            t.setTextColor(Theme.getColor(heading ? Theme.key_dialogTextBlue : Theme.key_dialogTextBlack));
+            if (heading) t.setTypeface(PixelArt.heading());
+            else if (DesignEngine.isPixel()) t.setTypeface(PixelArt.font(false));
+            t.setPadding(dp(22), dp(8), dp(22), dp(8));
+            body.addView(t, -1, -2);
+            return t;
+        }
+
         void note(String label) {
-            TextView t=new TextView(context);
-            t.setText(label);t.setTextSize(14);t.setPadding(0,14,0,14);
-            body.addView(t,-1,-2);
+            text(label, false);
         }
-        void toggle(String label,ProOptions.Key option,Runnable changed) {
-            Switch t=new Switch(context);
-            t.setText(label);t.setChecked(option.on());
-            t.setMinHeight(Math.round(52*context.getResources().getDisplayMetrics().density));
-            t.setOnCheckedChangeListener((v,on)->{option.set(on ? 1 : 0);if(changed!=null)changed.run();});
-            body.addView(t,-1,-2);
+
+        void segments(String label, String[] values, int selected, Choice listener) {
+            text(label, true);
+            body.addView(SegmentedChoice.create(context, values, selected, listener::set), -1, dp(64));
         }
-        void button(String text,Runnable action) {
-            Button b=new Button(context);
-            b.setText(text);b.setAllCaps(false);b.setOnClickListener(v->action.run());body.addView(b,-1,-2);
+
+        private void selectable(View row, Runnable action) {
+            row.setBackground(Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector), Theme.RIPPLE_MASK_ALL));
+            row.setFocusable(true);
+            row.setOnClickListener(v -> action.run());
         }
-        void choice(String label,String[] values,int selected,Choice listener) {
-            Button b=new Button(context);b.setAllCaps(false);
-            b.setText(label+"  ·  "+values[Math.max(0,Math.min(selected,values.length-1))]);
-            b.setOnClickListener(v->new AlertDialog.Builder(context).setTitle(label)
-                    .setItems(values,(d,i)->{b.setText(label+"  ·  "+values[i]);listener.set(i);}).show());
-            body.addView(b,-1,-2);
+
+        void toggle(String label, ProOptions.Key option, Runnable changed) {
+            TextCheckCell row = new TextCheckCell(context, 22, true);
+            row.setTextAndCheck(label, option.on(), false);
+            selectable(row, () -> {
+                boolean on = !row.isChecked();
+                row.setChecked(on);
+                option.set(on ? 1 : 0);
+                if (changed != null) changed.run();
+            });
+            body.addView(row, -1, -2);
         }
+
+        void button(String label, Runnable action) {
+            TextView row = text(label, true);
+            row.setMinHeight(dp(48));
+            row.setGravity(Gravity.CENTER);
+            selectable(row, action);
+        }
+
+        void choice(String label, String[] values, int selected, Choice listener) {
+            TextSettingsCell row = new TextSettingsCell(context, 22);
+            row.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
+            row.setTextValueColor(Theme.getColor(Theme.key_dialogTextBlue));
+            row.setTextAndValue(label, values[Math.max(0, Math.min(selected, values.length - 1))], true);
+            selectable(row, () -> new AlertDialog.Builder(context).setTitle(label)
+                    .setItems(values, (d, i) -> {
+                        row.setTextAndValue(label, values[i], true);
+                        listener.set(i);
+                    }).show());
+            body.addView(row, -1, -2);
+        }
+
         void show(String title) {
-            dialog=new AlertDialog.Builder(context).setTitle(title).setView(scroll).setPositiveButton(android.R.string.ok,null).show();
+            dialog = new AlertDialog.Builder(context).setTitle(title).setView(body)
+                    .setPositiveButton(tr("Готово", "Done"), null).show();
         }
     }
 }
