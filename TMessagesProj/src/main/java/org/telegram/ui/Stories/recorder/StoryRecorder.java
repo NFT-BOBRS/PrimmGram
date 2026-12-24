@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-22: full camera controls in stories; empty recordings are rejected.
 package org.telegram.ui.Stories.recorder;
 
 import static org.telegram.messenger.AndroidUtilities.dp;

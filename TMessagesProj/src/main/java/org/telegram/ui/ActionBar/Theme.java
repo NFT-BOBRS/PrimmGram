@@ -7,6 +7,8 @@
  *
  * Modified for PrimmGram (unofficial client), 2026-12-15: colours of built-in themes can come from the
  * PrimmGram design engine (com.primmgram.design), consulted in getColor.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-20: glass, Prism and Pixel buttons; chat fonts.
  */
 
 package org.telegram.ui.ActionBar;

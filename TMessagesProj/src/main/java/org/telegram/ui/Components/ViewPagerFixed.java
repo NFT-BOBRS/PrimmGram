@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16: Material page duration; ambient motion pauses while paging.
 package org.telegram.ui.Components;
 
 import static org.telegram.messenger.AndroidUtilities.dp;

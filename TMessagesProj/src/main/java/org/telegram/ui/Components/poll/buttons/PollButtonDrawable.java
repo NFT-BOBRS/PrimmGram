@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16: Material poll corners.
 package org.telegram.ui.Components.poll.buttons;
 
 import static org.telegram.messenger.AndroidUtilities.dp;

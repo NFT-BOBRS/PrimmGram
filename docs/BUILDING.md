@@ -53,12 +53,25 @@ Details, backups and fingerprint checks: [SIGNING.md](SIGNING.md).
 
 ### Firebase (optional, push notifications)
 
-Without Firebase the app still receives messages while Telegram's keep-alive connection runs
-(Settings → Notifications → Keep-Alive Service / Background Connection). To try FCM push, create
-a Firebase project, add Android apps `com.primmgram.messenger` and `com.primmgram.messenger.dev`,
-and store the downloaded `google-services.json` in `PRIMMGRAM_GOOGLE_SERVICES_JSON`.
-Whether Telegram's servers deliver pushes through a third-party Firebase project has not been
-verified yet.
+Without Firebase, PrimmGram keeps its own connection: a foreground service with a quiet permanent
+notification, on by default once an account is signed in (Mod settings → Notifications). It costs some
+battery, and some manufacturers stop it unless the battery restriction is removed there.
+
+To use push instead:
+
+1. Create your own Firebase project and add the Android app `com.primmgram.messenger` (and
+   `com.primmgram.messenger.dev` for debug builds with the suffix).
+2. Store the downloaded `google-services.json` in the `PRIMMGRAM_GOOGLE_SERVICES_JSON` secret.
+3. Give Telegram the server credentials of that project in the settings of your app at
+   <https://my.telegram.org>. Telegram sends pushes only for apps whose credentials it has
+   ([documentation](https://core.telegram.org/api/push-updates)). Never put these server credentials
+   in the repository or in the APK.
+
+A build with `google-services.json` turns the foreground service off by default. Do step 3 first:
+without it neither path would deliver messages. Push delivery has not been verified yet.
+
+To check the connection on a phone: sign in, swipe the app away, wait 10 minutes with the screen off,
+send a message from another account. Repeat after a reboot without opening the app.
 
 ## Build locally
 

@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-23: power saver listeners may unregister while they are being called.
 package org.telegram.messenger;
 
 import android.content.BroadcastReceiver;

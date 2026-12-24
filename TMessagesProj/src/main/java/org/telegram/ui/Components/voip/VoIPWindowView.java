@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16: window snow.
 package org.telegram.ui.Components.voip;
 
 import android.animation.Animator;

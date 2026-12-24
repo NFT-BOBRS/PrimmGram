@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-23: rebuilt on PrimmGram settings components with 720p, 1080p and 60 fps choices.
 package org.telegram.ui;
 
 import android.view.View;

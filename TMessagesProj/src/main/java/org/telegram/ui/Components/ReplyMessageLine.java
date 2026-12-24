@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16: Material reply corners.
 package org.telegram.ui.Components;
 
 import static org.telegram.messenger.AndroidUtilities.dp;

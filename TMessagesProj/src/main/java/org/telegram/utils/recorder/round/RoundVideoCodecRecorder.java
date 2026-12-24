@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-23: optional noise suppression.
 package org.telegram.utils.recorder.round;
 
 import android.media.AudioFormat;

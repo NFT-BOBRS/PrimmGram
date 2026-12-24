@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16: Material tile corners.
 package org.telegram.ui.Cells;
 
 import static org.telegram.messenger.AndroidUtilities.dp;

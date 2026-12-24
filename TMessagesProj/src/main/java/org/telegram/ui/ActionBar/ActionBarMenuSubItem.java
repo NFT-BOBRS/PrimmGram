@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16: Material text size, weight and inner corners.
 // Modified for PrimmGram (unofficial client), 2026-12-15: menu-row ripples follow Material menu corners.
 
 package org.telegram.ui.ActionBar;

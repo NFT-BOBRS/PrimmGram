@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-17: PrimmGram title in place of the Telegram logo.
 package org.telegram.ui.Stories;
 
 import static org.telegram.messenger.AndroidUtilities.dp;

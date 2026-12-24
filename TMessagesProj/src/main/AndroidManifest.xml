@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified for PrimmGram (unofficial client), 2026-12-14 to 2026-12-24: contact types, launcher icons, streak widget, keep-alive service. See docs/UPSTREAM_CHANGES.md. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           xmlns:tools="http://schemas.android.com/tools"
     android:installLocation="auto">

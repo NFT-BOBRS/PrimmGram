@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-24: opens Camera2 when selected and falls back to Camera1; portrait filter; waits for Camera2 to close.
  */
 
 package org.telegram.messenger.camera;

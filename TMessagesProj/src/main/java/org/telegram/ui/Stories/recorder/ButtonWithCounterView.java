@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-17 to 2026-12-20: Liquid Glass, Prism and Pixel buttons.
 // Modified for PrimmGram (unofficial client), 2026-12-15: fully rounded buttons with Material 3 Expressive.
 
 package org.telegram.ui.Stories.recorder;

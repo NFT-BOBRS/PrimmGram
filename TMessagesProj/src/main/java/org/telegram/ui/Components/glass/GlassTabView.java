@@ -3,6 +3,8 @@
  * Material's active indicator (a pill behind the icon that springs open) in place of the full-tab tint,
  * and PrimmGram's own glyphs (PrimmTabIconDrawable, outline to filled on a spring) in place of the
  * Telegram Lottie icons for Chats, Contacts, Settings, News and Calls.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-22: tab glyphs, fonts and hidden labels for every style.
  */
 
 package org.telegram.ui.Components.glass;

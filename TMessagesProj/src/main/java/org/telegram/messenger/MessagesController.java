@@ -6,6 +6,8 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-14: the News main tab is opt-in (newsTabShown).
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-18: ghost mode suppresses online status, typing and read receipts; streak events.
  */
 
 package org.telegram.messenger;

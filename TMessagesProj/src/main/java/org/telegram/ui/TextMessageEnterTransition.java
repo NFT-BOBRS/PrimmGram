@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-23: optional message sending effects.
 package org.telegram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;

@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-22: grouped sections, mod settings card, profile style, current song and scroll title.
 // Modified for PrimmGram (unofficial client), 2026-12-15: dedicated mod settings;
 // Material list items in Settings (tonal round icon containers, Material row heights).
 

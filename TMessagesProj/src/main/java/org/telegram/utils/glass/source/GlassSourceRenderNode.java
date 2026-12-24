@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-18: blur strength follows the Studio setting.
 package org.telegram.utils.glass.source;
 
 import android.graphics.Canvas;

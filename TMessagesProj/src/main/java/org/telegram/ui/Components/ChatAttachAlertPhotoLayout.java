@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2020.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-23: full camera controls in chats; optional sending of original photos.
  */
 
 package org.telegram.ui.Components;

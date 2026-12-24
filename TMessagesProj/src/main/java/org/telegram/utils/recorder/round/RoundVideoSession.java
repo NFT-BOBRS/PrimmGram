@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-23: 720p and 1080p output; measured frame rate.
 package org.telegram.utils.recorder.round;
 
 import android.content.Context;

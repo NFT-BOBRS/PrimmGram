@@ -2,7 +2,47 @@
 
 PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 (GPL v2 or later).
 
-## Unreleased: Material 3 Expressive redesign
+## 1.1 (7427), 2026-12-24
+
+Tested: the code compiles and the unit tests pass. **The camera and notification changes below have
+not been tested on a phone yet.**
+
+### Fixed
+- Camera: when a phone rejected the new camera mode, the app kept retrying it and the preview stayed
+  black. It now switches to the previous camera method and remembers this until the app restarts or
+  another mode is chosen.
+- Camera: a lens is fully released before the next one opens.
+- Notifications: PrimmGram's builds have no Firebase push, and Telegram's keep-alive service and
+  background connection were off, so messages could wait until the app was opened. Both are now on by
+  default in such builds, and the service runs in the foreground with a quiet permanent notification.
+  The user's own choice is kept.
+- The keep-alive switches in Telegram's notification settings now show and store the value that is
+  really used when several accounts are signed in.
+
+### Added
+- Mod settings → Notifications: background connection and battery restriction. The section is hidden
+  in builds with Firebase push.
+
+### Changed
+- 60 FPS is no longer the default. On Android 12 and newer the default is 30 FPS, on low-end phones
+  and older versions it is the basic mode. A mode the user has already chosen stays.
+
+## 1.1 previews (7424 to 7426), 2026-12-22 and 2026-12-23
+- Camera in chats and stories: 30 and 60 FPS modes, PRO panel (ISO, shutter, white balance, focus,
+  stabilisation), direct 4K and HLG recording on supported phones, portrait edge blur.
+- Round videos: timer, zoom steps, 720p and 1080p, noise suppression, edge blur and face light.
+- Photo filter presets, optional sending of original photos, message sending effects.
+- Local crash diagnostics. Nothing is sent automatically.
+
+## 1.0 and 1.0.1, 2026-12-20 to 2026-12-22
+- Five styles: Material 3 Expressive, Classic, Liquid Glass, Prism and Pixel 8-bit.
+- Mod settings, Studio (shapes, wallpapers, tab order, theme codes), chat fonts, snow and weather,
+  four extra launcher icons.
+- Opt-in ghost mode with a local bin for deleted incoming private text. Secret chats, media and
+  self-destructing messages are excluded.
+- Opt-in mutual streaks with a widget, monthly Wrapped, name colours and badges.
+
+## Before 1.0: Material 3 Expressive redesign
 
 Tested: the code compiles, 20 design unit tests pass, and the GitHub Actions APK build is signed
 with the permanent key and its certificate is checked against the pinned fingerprint. **Not yet

@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-22: 60 fps and a higher bitrate for camera recordings.
 package org.telegram.ui.Stories.recorder;
 
 import android.graphics.Bitmap;

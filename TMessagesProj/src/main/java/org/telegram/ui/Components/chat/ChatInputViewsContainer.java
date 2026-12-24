@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-17: style-dependent composer shape.
 package org.telegram.ui.Components.chat;
 
 import static org.telegram.messenger.AndroidUtilities.dp;

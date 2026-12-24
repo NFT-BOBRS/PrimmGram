@@ -1,5 +1,21 @@
 # PrimmGram development log
 
+## 2026-12-24: Review of 1.1
+
+**Done**
+- Read the 1.1 changes and fixed what the review found: the Camera2 fallback loop, the camera release
+  order, the 60 FPS default, and notifications in builds without Firebase.
+- Added dated change notices to every upstream file changed since the creative pass, and brought
+  UPSTREAM_CHANGES and CHANGELOG up to date.
+
+**Verified**
+- Java compiles, app resources and manifest build, unit tests pass.
+
+**Not verified yet**
+- Everything that needs a phone: camera modes, the fallback itself, 4K and HLG, round videos,
+  delivery of messages while the app is closed, behaviour after a reboot and under the battery
+  managers of different manufacturers. Steps are in CAMERA.md and BUILDING.md.
+
 ## 2026-12-15: Identity and motion (creative pass)
 
 **Done**

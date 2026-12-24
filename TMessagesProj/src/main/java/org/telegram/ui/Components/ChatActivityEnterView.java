@@ -6,6 +6,8 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram: Material send and voice buttons (rounded squares at rest).
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-20: style-dependent composer corners and send button; chat font.
  */
 
 package org.telegram.ui.Components;

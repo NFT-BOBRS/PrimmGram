@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-23: renderer start and shutdown no longer race.
 package org.telegram.ui.Components.Paint;
 
 import android.content.Context;

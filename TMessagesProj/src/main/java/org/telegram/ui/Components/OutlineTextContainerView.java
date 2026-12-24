@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16: filled Material text fields.
 package org.telegram.ui.Components;
 
 import android.content.Context;

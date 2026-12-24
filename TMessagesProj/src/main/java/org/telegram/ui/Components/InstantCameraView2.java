@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-23: round video timer, zoom steps, frame counter and capture mode fallbacks.
 package org.telegram.ui.Components;
 
 import static org.telegram.messenger.AndroidUtilities.dp;

@@ -1,4 +1,5 @@
 #extension GL_OES_EGL_image_external : require
+// Modified for PrimmGram (unofficial client), 2026-12-23: optional portrait edge blur.
 
 precision lowp float;
 

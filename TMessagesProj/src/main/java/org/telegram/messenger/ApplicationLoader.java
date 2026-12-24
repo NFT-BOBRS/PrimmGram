@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-24: installs local crash diagnostics and window snow; keep-alive service on by default without Firebase.
  */
 
 package org.telegram.messenger;

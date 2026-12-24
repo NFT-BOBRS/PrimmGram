@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-23: optional edge blur and face light.
 package org.telegram.utils.recorder.round;
 
 import android.graphics.Bitmap;

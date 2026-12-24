@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-17: Material surfaces; name colours and badges.
  */
 
 package org.telegram.ui;

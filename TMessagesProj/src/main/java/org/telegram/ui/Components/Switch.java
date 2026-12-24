@@ -6,6 +6,8 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram: Material 3 switch under Material 3 Expressive (see drawMaterial).
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-22: Material switches with icons; Pixel style switch.
  */
 
 package org.telegram.ui.Components;

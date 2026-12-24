@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-20: style-dependent surfaces and corners.
 package org.telegram.ui.ActionBar;
 
 import static org.telegram.messenger.AndroidUtilities.dp;

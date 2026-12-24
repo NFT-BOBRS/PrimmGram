@@ -7,6 +7,8 @@
  *
  * Modified for PrimmGram (unofficial client), 2026-12-15: with Material 3 Expressive, dialogs take
  * Material's extra-large shape (28dp corners) and a headline-size title.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-17: style-dependent dialog buttons; window snow.
  */
 
 package org.telegram.ui.ActionBar;

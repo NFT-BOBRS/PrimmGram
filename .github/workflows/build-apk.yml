@@ -140,6 +140,8 @@ jobs:
               printf '%s' "$GOOGLE_SERVICES_JSON" > TMessagesProj_App/google-services.json
             fi
             echo "Using PrimmGram's google-services.json from secrets."
+          else
+            echo "::notice::PRIMMGRAM_GOOGLE_SERVICES_JSON is not set: no Firebase push. The APK uses its background connection for notifications. See docs/BUILDING.md."
           fi
           if [ -z "$PRIMMGRAM_API_ID" ] || [ -z "$PRIMMGRAM_API_HASH" ]; then
             echo "::warning::PRIMMGRAM_API_ID / PRIMMGRAM_API_HASH secrets are not set: the APK builds but cannot sign in to Telegram. See docs/API_CREDENTIALS.md."

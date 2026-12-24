@@ -1,6 +1,8 @@
 /*
  * Modified for PrimmGram: under Material colours the search field is a Material search bar
  * (surface-container-high pill, on-surface-variant icons and hint).
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-17: style-dependent search field size, corners and colours.
  */
 package org.telegram.ui.Components;
 

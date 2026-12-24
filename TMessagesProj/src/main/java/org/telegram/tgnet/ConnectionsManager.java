@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-24: background connection on by default without Firebase.
 package org.telegram.tgnet;
 
 import android.annotation.SuppressLint;

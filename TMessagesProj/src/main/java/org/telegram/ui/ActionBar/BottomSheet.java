@@ -6,6 +6,8 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram: Material sheet surface (28dp top corners) under Material 3 Expressive.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16: window snow; ambient motion pauses during sheet animations.
  */
 
 package org.telegram.ui.ActionBar;

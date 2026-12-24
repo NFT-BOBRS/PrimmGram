@@ -9,6 +9,8 @@
  * centred above it (see also FragmentSearchField, FragmentFloatingButton). The header is
  * scroll-responsive: flat and opaque at the top of the list, tonal with the frosted blur showing
  * once content scrolls under it (drawMaterialHeader).
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-23: PrimmGram title, list motion, streak updates and extended compose button.
  */
 
 package org.telegram.ui;

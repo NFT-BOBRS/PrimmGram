@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-23: PRO panel, 30/60 fps and direct 4K/HDR recording, encoder fallbacks, safer renderer lifecycle.
  */
 
 package org.telegram.messenger.camera;

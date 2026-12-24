@@ -1,6 +1,8 @@
 /*
  * Modified for PrimmGram: under Material the profile's action buttons form a connected button
  * group (3dp apart, large outer corners, small corners between buttons).
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-17: Liquid Glass action buttons.
  */
 package org.telegram.ui.Components;
 

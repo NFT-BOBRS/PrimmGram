@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-20: Material, Liquid Glass, Prism and Pixel surfaces.
 package org.telegram.ui.Components.blur3.drawable;
 
 import static org.telegram.messenger.AndroidUtilities.dp;

@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-23: round video frame rate and bitrate defaults follow the camera mode.
 package org.telegram.utils.settings;
 
 import org.telegram.messenger.camera.CapturePolicy;

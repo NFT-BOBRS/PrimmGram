@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16: can list only PrimmGram launcher icons.
 package org.telegram.ui.Cells;
 
 import android.animation.ValueAnimator;

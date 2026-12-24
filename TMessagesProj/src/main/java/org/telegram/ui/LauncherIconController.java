@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-16: PrimmGram launcher icons; the new icon is enabled before the old one is disabled.
 package org.telegram.ui;
 
 import android.content.ComponentName;

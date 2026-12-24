@@ -1,6 +1,8 @@
 /*
  * Modified for PrimmGram: with the Material 3 Expressive design system the main floating button is
  * a Material FAB (rounded square, primary container colours, elevation level 3).
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-17: extended button label that collapses on scroll; glass press motion.
  */
 package org.telegram.ui.Components;
 

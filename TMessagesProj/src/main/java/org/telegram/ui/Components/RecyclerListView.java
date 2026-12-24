@@ -6,6 +6,8 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram: optional selector insets (Material's inset, rounded pressed state).
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16: tonal rows in flat lists; ambient motion pauses while scrolling.
  */
 
 package org.telegram.ui.Components;

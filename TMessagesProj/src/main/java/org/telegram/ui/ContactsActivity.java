@@ -6,6 +6,8 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram: Material list pressed state and 56dp FAB under Material.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16: extended button label that collapses on scroll.
  */
 
 package org.telegram.ui;

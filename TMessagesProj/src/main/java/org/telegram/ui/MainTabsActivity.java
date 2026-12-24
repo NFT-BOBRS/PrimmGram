@@ -3,6 +3,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Modified for PrimmGram (unofficial client), 2026-12-14: PrimmGram tab labels; the News tab is opt-in.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-18: Studio tab order, labels and double-tap shortcut; mod settings; streak widget.
  */
 
 package org.telegram.ui;

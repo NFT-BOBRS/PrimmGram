@@ -1,6 +1,8 @@
 /*
  * Modified for PrimmGram: under the Material 3 Expressive design system text bubbles have no tail
  * (see generateMaterialPath).
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-17 to 2026-12-22: bubble shapes and fills for each style and Studio setting.
  */
 package org.telegram.ui.ActionBar;
 

@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-23: 60 fps capability checks, 720p and 1080p capture, frame counter.
 package org.telegram.utils.recorder.round;
 
 import org.telegram.messenger.camera.CapturePolicy;

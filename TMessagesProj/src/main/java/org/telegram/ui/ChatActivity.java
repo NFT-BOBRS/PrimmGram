@@ -6,6 +6,8 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-14: News channel controls follow the opt-in News tab.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-20: ghost bin, streaks, per-chat wallpaper and expressive bubbles.
  */
 
 package org.telegram.ui;
