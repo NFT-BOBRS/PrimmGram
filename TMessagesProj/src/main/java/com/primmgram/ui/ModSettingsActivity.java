@@ -6,6 +6,7 @@
 
 package com.primmgram.ui;
 
+import com.primmgram.KeepAlive;
 import org.telegram.messenger.camera.CaptureSettings;
 import static org.telegram.messenger.LocaleController.getString;
 
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 /** PrimmGram controls shared by accounts on this device. */
 public class ModSettingsActivity extends PrimmSettingsFragment {
     private static final int STYLE = 1, TITLE = 3, SCROLL = 4;
+    private static final int BACKGROUND = 60, BATTERY = 61;
     private static final int STREAKS = 5, COUNTERS = 6, NEWS = 7, SNOW = 8, SNOW_LEVEL = 10, TRAIL_LEVEL = 11, FONT = 20;
     private AppIconsSelectorCell icons;
     private Prism.PaletteCard paletteCard;
@@ -142,6 +144,14 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         items.add(UItem.asSwitchNoIcon(NEWS, getString(R.string.PrimmModNews)).setChecked(news).setEnabled(available || news));
         items.add(UItem.asShadow(getString(available ? R.string.PrimmModNewsInfo : R.string.PrimmModNewsUnavailable)));
 
+        if (!KeepAlive.hasPush()) {
+            items.add(UItem.asHeader(getString(R.string.PgBackgroundHeader)));
+            items.add(UItem.asSwitchNoIcon(BACKGROUND, getString(R.string.PgBackground)).setChecked(KeepAlive.enabled()));
+            items.add(UItem.asButton(BATTERY, getString(R.string.PgBattery), getString(
+                    KeepAlive.batteryUnrestricted(getContext()) ? R.string.PgBatteryFree : R.string.PgBatteryLimited)));
+            items.add(UItem.asShadow(getString(R.string.PgBackgroundInfo)));
+        }
+
         items.add(UItem.asHeader(getString(R.string.PgSupport)));
         items.add(UItem.asButton(58, R.drawable.primm_health, getString(R.string.PgCrashLog)));
         items.add(UItem.asShadow(null));
@@ -151,6 +161,8 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
             case 56: presentFragment(new CameraEffectsActivity()); return;
+            case BATTERY: KeepAlive.openBatterySettings(getContext()); return;
+            case BACKGROUND: KeepAlive.setEnabled(!KeepAlive.enabled()); break;
             case 58: com.primmgram.LocalDiagnostics.show(this); return;
             case 55: presentFragment(new org.telegram.ui.RoundVideoSettingsActivity()); return;
             case 53: presentFragment(new GhostSettingsActivity(currentAccount)); return;

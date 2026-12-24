@@ -402,16 +402,9 @@ public class ApplicationLoader extends Application {
     });
 
     public static void startPushService() {
-        SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
-        boolean enabled;
-        if (preferences.contains("pushService")) {
-            enabled = preferences.getBoolean("pushService", true);
-        } else {
-            enabled = MessagesController.getMainSettings(UserConfig.selectedAccount).getBoolean("keepAliveService", false);
-        }
-        if (enabled) {
+        if (com.primmgram.KeepAlive.shouldRun()) {
             try {
-                applicationContext.startService(new Intent(applicationContext, NotificationsService.class));
+                com.primmgram.KeepAlive.start(applicationContext);
             } catch (Throwable ignore) {
 
             }
@@ -439,7 +432,7 @@ public class ApplicationLoader extends Application {
 
     private void initPushServices() {
         AndroidUtilities.runOnUIThread(() -> {
-            if (getPushProvider().hasServices()) {
+            if (com.primmgram.KeepAlive.hasPush()) {
                 getPushProvider().onRequestPushToken();
             } else {
                 if (BuildVars.LOGS_ENABLED) {

@@ -349,4 +349,12 @@
     <string name="PgCamera">Камера в чатах и историях</string>
     <string name="PgCameraSafe">Базовый</string>
     <string name="PgCameraInfo">Съёмка до Full HD и 60 FPS на совместимых камерах. При двойной съёмке, нагреве или экономии заряда частота снижается до 30 FPS. Чтобы применить изменения, откройте камеру заново.</string>
+    <string name="PgBackgroundHeader">Уведомления</string>
+    <string name="PgBackground">Фоновое соединение</string>
+    <string name="PgBackgroundActive">PrimmGram на связи</string>
+    <string name="PgBackgroundWhere">Отключить: Настройки мода → Уведомления</string>
+    <string name="PgBattery">Расход батареи</string>
+    <string name="PgBatteryFree">Без ограничений</string>
+    <string name="PgBatteryLimited">Ограничен</string>
+    <string name="PgBackgroundInfo">В этой сборке нет push-уведомлений. Чтобы сообщения приходили при закрытом приложении, PrimmGram держит соединение и показывает постоянное уведомление. Если сообщения всё равно опаздывают, снимите ограничение батареи.</string>
 </resources>

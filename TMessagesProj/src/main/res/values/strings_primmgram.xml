@@ -236,4 +236,12 @@
     <string name="PgCamera">Camera in chats and stories</string>
     <string name="PgCameraSafe">Basic</string>
     <string name="PgCameraInfo">Record up to Full HD at 60 FPS on supported cameras. Dual capture, battery saver and heat can limit recording to 30 FPS. Reopen the camera to apply changes.</string>
+    <string name="PgBackgroundHeader">Notifications</string>
+    <string name="PgBackground">Background connection</string>
+    <string name="PgBackgroundActive">PrimmGram is connected</string>
+    <string name="PgBackgroundWhere">Turn off: Mod settings → Notifications</string>
+    <string name="PgBattery">Battery use</string>
+    <string name="PgBatteryFree">Unrestricted</string>
+    <string name="PgBatteryLimited">Restricted</string>
+    <string name="PgBackgroundInfo">This build has no push notifications. To receive messages while the app is closed, PrimmGram stays connected and shows a permanent notification. If messages still arrive late, remove the battery restriction.</string>
 </resources>

@@ -18,11 +18,16 @@ public class NotificationsService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        com.primmgram.KeepAlive.promote(this);
         ApplicationLoader.postInitApplication();
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (!com.primmgram.KeepAlive.promote(this)) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         return START_STICKY;
     }
 

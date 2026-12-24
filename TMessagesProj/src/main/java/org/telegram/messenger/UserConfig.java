@@ -265,6 +265,7 @@ public class UserConfig extends BaseController {
             currentUser = user;
             clientUserId = user.id;
             checkPremiumSelf(oldUser, user);
+            if (oldUser == null) com.primmgram.KeepAlive.accountChanged();
         }
     }
 
@@ -467,6 +468,7 @@ public class UserConfig extends BaseController {
         currentUser = null;
         clientUserId = 0;
         com.primmgram.ui.StreakWidget.refresh();
+        com.primmgram.KeepAlive.accountChanged();
         registeredForPush = false;
         contactsSavedCount = 0;
         lastSendMessageId = -210000;
