@@ -145,6 +145,7 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (clickGlass(item)) return;
         switch (item.id) {
             case ID_LIGHT:
                 ThemeMode.set(ThemeMode.LIGHT);

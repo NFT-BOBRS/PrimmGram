@@ -182,6 +182,7 @@ public class StudioActivity extends PrimmSettingsFragment {
     }
 
     @Override protected void onClick(UItem item,View view,int pos,float x,float y) {
+        if (clickGlass(item)) return;
         int i=item.id-OPTIONS;
         if (i>=0 && i<choices.length) {
             if(lists[i]==0) change(choices[i],1-choices[i].get());

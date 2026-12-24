@@ -5,7 +5,7 @@
  *
  * Copyright Nikolai Kudashov, 2013-2018.
  *
- * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-24: installs local crash diagnostics and window snow; keep-alive service on by default without Firebase.
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-24: installs local crash diagnostics and window snow; keep-alive service on by default without Firebase; refraction on once for glass styles.
  */
 
 package org.telegram.messenger;
@@ -349,6 +349,12 @@ public class ApplicationLoader extends Application {
             throw new RuntimeException("can't load native libraries " +  Build.CPU_ABI + " lookup folder " + NativeLoader.getAbiFolder());
         }
         new ForegroundDetector(this) {
+            @Override
+            public void onActivityCreated(Activity activity, android.os.Bundle savedInstanceState) {
+                super.onActivityCreated(activity, savedInstanceState);
+                com.primmgram.design.GlassPower.prepare();
+            }
+
             @Override
             public void onActivityStarted(Activity activity) {
                 boolean wasInBackground = isBackground();

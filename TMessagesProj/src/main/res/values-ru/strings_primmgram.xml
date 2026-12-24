@@ -256,6 +256,7 @@
     <string name="PgSpeed">Скорость анимаций</string>
     <string name="PgSpeeds">Медленно,Обычно,Быстро</string>
     <string name="PgBlur">Размытие панелей</string>
+    <string name="PgGlassLight">Преломление света</string>
     <string name="PgGlassBend">Изгиб у края</string>
     <string name="PgGlassRainbow">Радуга по краю</string>
     <string name="PgBlurHint">Размытие зависит от устройства и режима энергосбережения. Для отдельных чатов выберите обои в меню чата.</string>

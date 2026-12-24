@@ -10,6 +10,7 @@ import android.util.SparseArray;
 import android.view.View;
 
 import com.primmgram.design.DesignEngine;
+import com.primmgram.design.GlassPower;
 
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
@@ -93,12 +94,23 @@ public abstract class PrimmSettingsFragment extends UniversalFragment {
         return UItem.asCustom(control, PrimmSlider.height(title != null)).setId(id);
     }
 
-    private static final int GLASS_STEP = 5, GLASS_BEND = 210, GLASS_RAINBOW = 211;
+    private static final int GLASS_STEP = 5, GLASS_BEND = 210, GLASS_RAINBOW = 211, GLASS_LIGHT = 212;
 
     /** The edge of Liquid Glass, for the screens that show the glass settings. */
     protected void addGlassEdge(java.util.ArrayList<UItem> items) {
+        if (!GlassPower.available()) return;
+        items.add(UItem.asSwitchNoIcon(GLASS_LIGHT, org.telegram.messenger.LocaleController.getString(R.string.PgGlassLight)).setChecked(GlassPower.isOn()));
+        if (!GlassPower.isOn()) return;
         addGlassEdge(items, GLASS_BEND, R.string.PgGlassBend, com.primmgram.design.Studio.Option.BEND);
         addGlassEdge(items, GLASS_RAINBOW, R.string.PgGlassRainbow, com.primmgram.design.Studio.Option.RAINBOW);
+    }
+
+    protected boolean clickGlass(UItem item) {
+        if (item.id != GLASS_LIGHT) return false;
+        GlassPower.set(!GlassPower.isOn());
+        DesignEngine.invalidate();
+        listView.adapter.update(true);
+        return true;
     }
 
     private void addGlassEdge(java.util.ArrayList<UItem> items, int id, int title, com.primmgram.design.Studio.Option option) {

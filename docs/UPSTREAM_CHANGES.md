@@ -133,7 +133,7 @@ where a file has no Classic variant of its own.
 | File | Dates | Change |
 |---|---|---|
 | `TMessagesProj/src/main/java/androidx/recyclerview/widget/RecyclerView.java` | 2026-12-16 | Subclasses can tune fling friction |
-| `TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java` | 2026-12-16 to 2026-12-24 | Installs local crash diagnostics and window snow; keep-alive service on by default without Firebase |
+| `TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java` | 2026-12-16 to 2026-12-24 | Installs local crash diagnostics and window snow; keep-alive service on by default without Firebase; refraction on once for glass styles |
 | `TMessagesProj/src/main/java/org/telegram/messenger/LiteMode.java` | 2026-12-23 | Power saver listeners may unregister while they are being called |
 | `TMessagesProj/src/main/java/org/telegram/messenger/LocationController.java` | 2026-12-18 | Live location is not marked as read in ghost mode |
 | `TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java` | 2026-12-16 | Text layout is rebuilt when the chat font changes |
@@ -275,6 +275,7 @@ All changes in this table were made on 2026-12-24.
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,
-`TogglePicker`, `GlassLens`, `TabSelector`; `com/primmgram/design/SoftSpring`;
+`TogglePicker`, `GlassLens`, `TabSelector`; `com/primmgram/design/SoftSpring`,
+`GlassPower`;
 `res/raw/primm_glass_shader.agsl`; `assets/primm_plugins/*`; their unit tests; `tools/test_plugins.js`;
 `docs/PLUGINS.md`.

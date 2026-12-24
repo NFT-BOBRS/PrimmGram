@@ -143,6 +143,7 @@
     <string name="PgSpeed">Motion speed</string>
     <string name="PgSpeeds">Slow,Normal,Fast</string>
     <string name="PgBlur">Panel blur</string>
+    <string name="PgGlassLight">Light refraction</string>
     <string name="PgGlassBend">Edge bend</string>
     <string name="PgGlassRainbow">Rainbow edge</string>
     <string name="PgBlurHint">Blur depends on device and power settings. Individual wallpapers are available in the chat menu.</string>

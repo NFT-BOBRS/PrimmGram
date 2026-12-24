@@ -11,12 +11,17 @@ on a phone yet.**
 ### Added
 - Liquid Glass and Prism: a new lens for glass surfaces. The middle stays clear and the edge bends
   the background, with a thin rainbow and a line of light on the rim. The full effect needs Android 13
-  or later and “Liquid Glass” switched on in the power settings.
+  or later and a phone that is not in Telegram's lowest performance class.
 - Bottom bar: one selection that slides between the tabs. In the glass styles it lifts off the bar
   and becomes a lens over the icons. A finger can drag it from tab to tab. Without the full effect,
   the lens only magnifies.
 - iPhone switches and sliders show the track through the same lens while they are held.
-- Studio and Appearance: “Edge bend” and “Rainbow edge” sliders.
+- Studio and Appearance: a “Light refraction” switch with “Edge bend” and “Rainbow edge” sliders.
+
+### Fixed
+- The glass styles showed no refraction unless “Liquid Glass” was switched on in Telegram's power
+  settings, where it is off by default. A glass style now turns it on once, together with blur. A
+  later choice of the user is kept.
 
 ### Changed
 - Screens, sheets, dialogs, menus, tab pages and pressed buttons move on springs. Screens still cover

@@ -197,6 +197,7 @@ public final class DesignEngine {
         glassLevel = -1;
         shapes = null;
         motion = null;
+        GlassPower.prepare();
         AndroidUtilities.runOnUIThread(() -> {
             if ((previous == DesignSystem.PIXEL) != isPixel()) {
                 Theme.applyPrimmChatFont();
