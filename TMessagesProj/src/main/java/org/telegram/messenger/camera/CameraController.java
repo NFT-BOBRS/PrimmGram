@@ -270,11 +270,15 @@ public class CameraController implements MediaRecorder.OnInfoListener {
             if (afterDestroyRunnable != null) AndroidUtilities.runOnUIThread(afterDestroyRunnable);
             return;
         }
+        final FastCamera closing = session.fastCamera;
         session.destroy();
         threadPool.execute(() -> {
             if (beforeDestroyRunnable != null) {
                 beforeDestroyRunnable.run();
             }
+            // An open that was queued before this close may have created it in the meantime.
+            final FastCamera modern = closing != null ? closing : session.fastCamera;
+            if (modern != null) modern.awaitClosed();
             if (session.cameraInfo.camera != null) {
                 try {
                     session.cameraInfo.camera.stopPreview();
@@ -628,6 +632,7 @@ public class CameraController implements MediaRecorder.OnInfoListener {
                 if (callback != null) AndroidUtilities.runOnUIThread(callback);
             },() -> {
                 // Retry once on Camera1 with the same GL texture and the original size.
+                session.camera2Rejected = true;
                 session.captureMode = CapturePolicy.QUALITY;
                 session.recordingFps = 30;
                 if (!session.destroyed) open(session,texture,callback,prestartCallback);

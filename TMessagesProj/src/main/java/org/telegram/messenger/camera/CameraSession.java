@@ -57,6 +57,7 @@ public class CameraSession {
     final ProPolicy.Meter meter = new ProPolicy.Meter();
     volatile String output = "";
     volatile int captureMode;
+    volatile boolean camera2Rejected;
     volatile int recordingFps = 30;
     volatile boolean singleLens = true;
     volatile boolean smoothPreview;

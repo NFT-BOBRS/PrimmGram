@@ -23,6 +23,8 @@ import org.telegram.messenger.FileLog;
 
 import java.nio.ByteBuffer;
 import java.util.Arrays;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Single-lens Camera2 source for the existing GL compositor. No constrained high-speed
@@ -57,7 +59,8 @@ final class FastCamera {
     private boolean closed, started, paused, reduced;
     private Rect focus;
     private Camera.PictureCallback picture;
-    private final Runnable timeout = () -> fail(new IllegalStateException("Camera2 preview timeout"));
+    private final CountDownLatch released = new CountDownLatch(1);
+    private final Runnable timeout = () -> reject(new IllegalStateException("Camera2 preview timeout"));
     private final Runnable photoTimeout = () -> finishPicture(null);
     private final Runnable resetFocus = () -> {
         focus = null;
@@ -76,10 +79,11 @@ final class FastCamera {
     }
 
     static boolean tryOpen(CameraSession owner, SurfaceTexture texture, Runnable ready, Runnable fallback) {
-        if (Build.VERSION.SDK_INT < 28 || owner.captureMode == CapturePolicy.COMPATIBLE || owner.destroyed) return false;
+        final String id = String.valueOf(owner.cameraInfo.cameraId);
+        if (owner.destroyed || !CapturePolicy.usesCamera2(Build.VERSION.SDK_INT, owner.captureMode,
+                owner.camera2Rejected || CaptureSettings.camera2Rejected(id))) return false;
         try {
             CameraManager manager = (CameraManager) ApplicationLoader.applicationContext.getSystemService(Context.CAMERA_SERVICE);
-            String id = String.valueOf(owner.cameraInfo.cameraId);
             CameraCharacteristics info = manager.getCameraCharacteristics(id);
             Integer facing = info.get(CameraCharacteristics.LENS_FACING);
             Integer level = info.get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL);
@@ -199,7 +203,7 @@ final class FastCamera {
                 }
                 @Override public void onConfigureFailed(CameraCaptureSession current) {
                     current.close();
-                    fail(new IllegalStateException("Camera2 stream combination rejected"));
+                    reject(new IllegalStateException("Camera2 stream combination rejected"));
                 }
             },handler);
         } catch (CameraAccessException | RuntimeException e) {
@@ -478,6 +482,12 @@ final class FastCamera {
         AndroidUtilities.runOnUIThread(() -> callback.onPictureTaken(jpeg,null));
     }
 
+    /** The driver cannot run this preview, unlike a camera that is only busy in another app. */
+    private void reject(Exception e) {
+        if (!closed && !started) CaptureSettings.rejectCamera2(String.valueOf(owner.cameraInfo.cameraId));
+        fail(e);
+    }
+
     private void fail(Exception e) {
         if (closed) return;
         FileLog.e(e);
@@ -489,17 +499,32 @@ final class FastCamera {
         handler.post(this::release);
     }
 
+    /** Camera1 and other lenses must not be opened while this device is still held. Not for the camera looper. */
+    void awaitClosed() {
+        try {
+            if (!released.await(2500, TimeUnit.MILLISECONDS)) FileLog.e("Camera2 is still closing");
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     private void release() {
         if (closed) return;
         closed = true;
-        if (direct != null) endDirect();
-        handler.removeCallbacks(timeout);
-        handler.removeCallbacks(resetFocus);
-        finishPicture(null);
-        if (session != null) session.close();
-        if (device != null) device.close();
-        if (stills != null) stills.close();
-        if (surface != null) surface.release();
-        owner.fastCamera = null;
+        try {
+            if (direct != null) endDirect();
+            handler.removeCallbacks(timeout);
+            handler.removeCallbacks(resetFocus);
+            finishPicture(null);
+            if (session != null) session.close();
+        } catch (RuntimeException e) {
+            FileLog.e(e);
+        } finally {
+            if (device != null) device.close();
+            if (stills != null) stills.close();
+            if (surface != null) surface.release();
+            owner.fastCamera = null;
+            released.countDown();
+        }
     }
 }

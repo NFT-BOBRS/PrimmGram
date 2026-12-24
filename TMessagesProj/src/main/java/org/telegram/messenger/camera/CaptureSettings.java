@@ -12,6 +12,10 @@ import android.os.PowerManager;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.SharedConfig;
 
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
 /** Device-local only. Probe each active camera and codec separately. */
 public final class CaptureSettings {
     private CaptureSettings() {}
@@ -21,13 +25,25 @@ public final class CaptureSettings {
     }
 
     public static int requested() {
-        int fallback = Build.VERSION.SDK_INT >= 31 &&
-                SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW
-                ? CapturePolicy.SMOOTH : CapturePolicy.COMPATIBLE;
+        int fallback = CapturePolicy.defaultMode(Build.VERSION.SDK_INT,
+                SharedConfig.getDevicePerformanceClass() == SharedConfig.PERFORMANCE_CLASS_LOW);
         return prefs().getInt("primm_capture", fallback);
     }
 
+    // Lenses whose Camera2 session never delivered a frame. Kept until the app restarts or the
+    // user picks a mode again, so that a broken driver costs one slow start, not one per opening.
+    private static final Set<String> rejected = Collections.synchronizedSet(new HashSet<>());
+
+    static boolean camera2Rejected(String id) {
+        return rejected.contains(id);
+    }
+
+    static void rejectCamera2(String id) {
+        rejected.add(id);
+    }
+
     public static void set(int mode) {
+        rejected.clear();
         prefs().edit().putInt("primm_capture", mode).apply();
     }
 

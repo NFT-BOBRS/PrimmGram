@@ -14,6 +14,16 @@ public final class CapturePolicy {
         return preference;
     }
 
+    /** 60 fps is opt-in: it costs light, heat and battery, and support varies between phones. */
+    static int defaultMode(int sdk, boolean lowPerformance) {
+        return sdk >= 31 && !lowPerformance ? QUALITY : COMPATIBLE;
+    }
+
+    /** A session or lens that already failed on Camera2 must reach Camera1 instead of retrying Camera2. */
+    static boolean usesCamera2(int sdk, int mode, boolean rejected) {
+        return sdk >= 28 && mode != COMPATIBLE && !rejected;
+    }
+
     /** Drivers report 16,666,667 ns and 59.94 Hz as well as exactly 60 Hz. */
     public static boolean canDeliver(long periodNs, int fps) {
         return fps > 0 && periodNs > 0 && periodNs <= 1_003_000_000L / fps;

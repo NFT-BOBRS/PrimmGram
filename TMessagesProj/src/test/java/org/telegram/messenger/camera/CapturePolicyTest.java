@@ -14,6 +14,23 @@ public class CapturePolicyTest {
         assertEquals(COMPATIBLE, effective(123, false, false));
     }
 
+    @Test public void sixtyIsNeverTheDefault() {
+        assertEquals(QUALITY, defaultMode(36, false));
+        assertEquals(QUALITY, defaultMode(31, false));
+        assertEquals(COMPATIBLE, defaultMode(36, true));
+        assertEquals(COMPATIBLE, defaultMode(30, false));
+    }
+
+    @Test public void rejectedCameraFallsBackToCamera1InEveryMode() {
+        assertTrue(usesCamera2(28, QUALITY, false));
+        assertTrue(usesCamera2(36, SMOOTH, false));
+        assertFalse(usesCamera2(27, SMOOTH, false));
+        assertFalse(usesCamera2(36, COMPATIBLE, false));
+        // The fallback reopens in QUALITY, which used to select Camera2 again and never ended.
+        assertFalse(usesCamera2(36, QUALITY, true));
+        assertFalse(usesCamera2(36, SMOOTH, true));
+    }
+
     @Test public void acceptsRoundedSixtyButNotSlowOrUnknownSensors() {
         assertTrue(canDeliver(16_666_667L, 60));
         assertTrue(canDeliver(16_683_350L, 60));
