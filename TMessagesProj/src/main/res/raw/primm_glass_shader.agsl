@@ -1,0 +1,65 @@
+// PrimmGram, GPL v2 or later. Glass with a clear middle: only the band along the edge bends the picture.
+uniform shader img;
+
+uniform float2 center;
+uniform float2 size;
+uniform float4 radius;
+uniform float band;        // width of the bent edge
+uniform float bend;        // how far the edge reaches into the picture, in bands
+uniform float dispersion;  // red bends more and blue less by this part
+uniform float gloss;       // soft light on the bent edge
+uniform float shine;       // the thin bright line on the rim
+uniform float line_width;
+uniform float cut;         // 1: the shader cuts the shape out itself
+uniform float4 foreground; // premultiplied
+
+const float INDEX = 1.5;
+const float2 LIGHT = float2(-0.5, -0.866);
+
+half4 main(float2 at) {
+  float2 p = at - center;
+  float2 sides = p.x > 0.0 ? radius.xy : radius.zw;
+  float r = p.y > 0.0 ? sides.x : sides.y;
+  float2 q = abs(p) - size + r;
+  float2 corner = max(q, 0.0);
+  float sd = length(corner) + min(max(q.x, q.y), 0.0) - r;
+
+  float cover = mix(1.0, clamp(0.5 - sd, 0.0, 1.0), cut);
+  if (cover <= 0.0) return half4(0.0);
+  float depth = max(-sd, 0.0);
+  if (depth >= band) {
+    half4 middle = img.eval(at);
+    return (half4(foreground) + middle * (1.0 - foreground.a)) * cover;
+  }
+
+  float2 way = max(q.x, q.y) > 0.0 ? corner / max(length(corner), 0.0001) : (q.x > q.y ? float2(1.0, 0.0) : float2(0.0, 1.0));
+  way *= float2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
+
+  // a round edge: t is the sine of the angle the ray meets it at, Snell gives the turn
+  float t = 1.0 - depth / band;
+  float c = sqrt(max(1.0 - t * t, 0.0));
+  float s2 = t / INDEX;
+  float c2 = sqrt(1.0 - s2 * s2);
+  float2 pull = -way * band * bend * (t * c2 - c * s2) / (c * c2 + t * s2);
+
+  float2 low = center - size + 0.5;
+  float2 high = center + size - 0.5;
+  half4 color = img.eval(clamp(at + pull, low, high));
+  if (dispersion > 0.0) {
+    color.r = img.eval(clamp(at + pull * (1.0 + dispersion), low, high)).r;
+    color.b = img.eval(clamp(at + pull * (1.0 - dispersion), low, high)).b;
+    color.a = max(color.a, max(color.r, color.b));
+  }
+
+  // the edge is clearer than the middle, lit from the upper left and a little from the opposite side
+  float edge = t * t;
+  half4 tint = half4(foreground) * (1.0 - 0.4 * edge * min(bend, 1.0));
+  color = tint + color * (1.0 - tint.a);
+  float facing = dot(way, LIGHT);
+  color.rgb *= 1.0 - gloss * edge * t * (1.0 - abs(facing));
+  float light = gloss * edge * t * (0.35 + 0.65 * abs(facing));
+  light += shine * (1.0 - smoothstep(0.0, line_width, depth)) * (0.25 + 0.75 * facing * facing);
+  light = clamp(light, 0.0, 1.0);
+  color = color * (1.0 - light) + half4(light);
+  return color * cover;
+}

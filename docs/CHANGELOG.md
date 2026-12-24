@@ -2,6 +2,28 @@
 
 PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 (GPL v2 or later).
 
+## 1.2-beta2 (7429), 2026-12-24
+
+Tested: the code compiles and the unit tests pass. The glass shader was compiled with Android's
+shader compiler, and its picture was checked on a computer. **Nothing in this beta has been tested
+on a phone yet.**
+
+### Added
+- Liquid Glass and Prism: a new lens for glass surfaces. The middle stays clear and the edge bends
+  the background, with a thin rainbow and a line of light on the rim. The full effect needs Android 13
+  or later and “Liquid Glass” switched on in the power settings.
+- Bottom bar: one selection that slides between the tabs. In the glass styles it lifts off the bar
+  and becomes a lens over the icons. A finger can drag it from tab to tab. Without the full effect,
+  the lens only magnifies.
+- iPhone switches and sliders show the track through the same lens while they are held.
+- Studio and Appearance: “Edge bend” and “Rainbow edge” sliders.
+
+### Changed
+- Screens, sheets, dialogs, menus, tab pages and pressed buttons move on springs. Screens still cover
+  nine tenths of the way in about the same time as before.
+- A swipe back goes on at the speed of the finger, and a sheet that is let go no longer crawls back.
+- Glass at the medium and high transparency levels lets more of the background through.
+
 ## 1.2-beta1 (7428), 2026-12-24
 
 Tested: the code compiles, the unit tests pass, the plugin sandbox passes its test in desktop

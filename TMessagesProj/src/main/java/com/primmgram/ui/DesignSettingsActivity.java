@@ -88,6 +88,7 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
             items.add(slider(ID_GLASS_LEVEL, null, new String[]{getString(R.string.PrimmGlassLow),
                     getString(R.string.PrimmGlassMedium), getString(R.string.PrimmGlassHigh)},
                     DesignEngine.glassLevel(), DesignEngine::setGlassLevel));
+            addGlassEdge(items);
         }
         int description = DesignEngine.isPrism() ? R.string.PgPrismInfo
                 : DesignEngine.isGlass() ? R.string.PrimmGlassInfo

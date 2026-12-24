@@ -1,5 +1,24 @@
 # PrimmGram development log
 
+## 2026-12-24: 1.2 beta 2, glass and motion
+
+**Done**
+- `primm_glass_shader.agsl`, written for PrimmGram: refraction by Snell's law in a band along the edge,
+  three samples only inside that band. Used by glass surfaces, the tab bar lens and the balls of
+  switches and sliders. The Glisse web library (MIT) was the visual reference; none of its code is used.
+- `TabSelector`: one selection for the bottom bar. A long press still opens a tab's menu.
+- `SoftSpring`: springs for code that animates with a duration.
+
+**Verified**
+- Java compiles, app resources and manifest build, unit tests pass.
+- The shader compiles in Android's shader compiler through Robolectric. That version is older and
+  spells `img.eval` as `sample`, so the test replaces it. The picture was checked by running the same
+  code in WebGL.
+
+**Not verified yet**
+- Everything on a phone: the look over a real blurred chat list, speed on weak phones, dragging along
+  the bar, the feel of the new springs.
+
 ## 2026-12-24: 1.2 beta
 
 **Done**

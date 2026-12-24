@@ -1,10 +1,10 @@
+// Modified for PrimmGram (unofficial client), 2026-12-24: press feedback on springs.
 package org.telegram.ui.Components;
 
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.StateListAnimator;
 import android.view.View;
-import android.view.animation.OvershootInterpolator;
 
 public class ScaleStateListAnimator {
 
@@ -22,15 +22,16 @@ public class ScaleStateListAnimator {
                 ObjectAnimator.ofFloat(view, View.SCALE_X, 1f - scale),
                 ObjectAnimator.ofFloat(view, View.SCALE_Y, 1f - scale)
         );
-        pressedAnimator.setDuration(80);
+        pressedAnimator.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
+        pressedAnimator.setDuration(140);
 
         AnimatorSet defaultAnimator = new AnimatorSet();
         defaultAnimator.playTogether(
                 ObjectAnimator.ofFloat(view, View.SCALE_X, 1f),
                 ObjectAnimator.ofFloat(view, View.SCALE_Y, 1f)
         );
-        defaultAnimator.setInterpolator(new OvershootInterpolator(tension));
-        defaultAnimator.setDuration(350);
+        defaultAnimator.setInterpolator(com.primmgram.design.SoftSpring.tension(tension));
+        defaultAnimator.setDuration(420);
 
         StateListAnimator scaleStateListAnimator = new StateListAnimator();
 

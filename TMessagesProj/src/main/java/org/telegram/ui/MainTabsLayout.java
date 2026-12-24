@@ -1,4 +1,5 @@
-// Modified for PrimmGram (unofficial client), 2026-12-15: Material active indicator as the dragged tab selector.
+// Modified for PrimmGram (unofficial client), 2026-12-15 to 2026-12-24: one selection for the whole bar that slides between the tabs,
+// follows a finger and becomes a lens in the glass styles.
 
 package org.telegram.ui;
 
@@ -10,8 +11,10 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -22,6 +25,9 @@ import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
 
 import android.util.Log;
+
+import com.primmgram.design.DesignEngine;
+import com.primmgram.ui.TabSelector;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Utilities;
@@ -308,7 +314,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             }
 
             if (child instanceof GlassTabView) {
-                ((GlassTabView) child).setSkipDrawSelector(skipDrawSelector);
+                ((GlassTabView) child).setSkipDrawSelector(skipDrawSelector || ownSelector);
             }
         }
         invalidate();
@@ -322,9 +328,17 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
-        if (drawCustomSelector && drawMaterialSelector(canvas)) {
-            // PrimmGram: Material's indicator follows the finger
-        } else if (drawCustomSelector) {
+        final GlassTabView tab = selectorTab();
+        final boolean own = tab != null;
+        if (ownSelector != own) {
+            ownSelector = own;
+            setSkipDrawSelector(drawCustomSelector);
+        }
+        if (own) {
+            drawOwnSelector(canvas, tab);
+            return;
+        }
+        if (drawCustomSelector) {
             final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
             final float sWidth = getInterpolatedWidthByX(x, this);
             final float sHeight = getHeight() - getPaddingTop() - getPaddingBottom();
@@ -341,23 +355,158 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     final Paint selectorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    /** PrimmGram: with Material tabs, the dragged selector is Material's active indicator; false for other tabs. */
-    private boolean drawMaterialSelector(Canvas canvas) {
-        View tab = findSelectedTab();
-        if (tab == null && getChildCount() > 0) {
-            tab = getChildAt(0);
+    // PrimmGram: one selection for the whole bar
+
+    private final TabSelector selector = new TabSelector();
+    private boolean ownSelector;
+
+    /** The selected tab when the bar draws the selection itself, else null (Classic, Pixel). */
+    @Nullable
+    private GlassTabView selectorTab() {
+        if (getWidth() == 0 || DesignEngine.isPixel()) {
+            return null;
         }
-        if (!(tab instanceof GlassTabView) || !((GlassTabView) tab).hasMaterialIndicator()) {
-            return false;
-        }
-        final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
-        final float width = AndroidUtilities.dpf2(GlassTabView.INDICATOR_WIDTH);
-        final float height = AndroidUtilities.dpf2(GlassTabView.INDICATOR_HEIGHT);
-        final float cy = tab.getTop() + AndroidUtilities.dpf2(GlassTabView.INDICATOR_CENTER_Y);
-        selectorPaint.setColor(GlassTabView.indicatorColor(resourcesProvider));
-        canvas.drawRoundRect(x - width / 2f, cy - height / 2f, x + width / 2f, cy + height / 2f, height / 2f, height / 2f, selectorPaint);
-        return true;
+        final View tab = findSelectedTab();
+        return tab instanceof GlassTabView && ((GlassTabView) tab).hasMaterialIndicator() ? (GlassTabView) tab : null;
     }
+
+    private void drawOwnSelector(Canvas canvas, GlassTabView tab) {
+        float x = 0, share = 0;
+        for (int a = 0, N = getChildCount(); a < N; a++) {
+            final View child = getChildAt(a);
+            if (child.getVisibility() != View.VISIBLE || !(child instanceof GlassTabView)) continue;
+            final float part = ((GlassTabView) child).gestureShare();
+            if (part > 0) {
+                x += part * getCenterX(child);
+                share += part;
+            }
+        }
+        final boolean follow = share > 0 && !dragging && !isInLongPress;
+        if (follow) x /= share;
+        else if (dragging) x = dragX;
+        else if (isInLongPress) x = animatedLongSelectedViewCenterX;
+        else x = getCenterX(tab);
+
+        final boolean glass = DesignEngine.isGlass();
+        final float tabWidth = getInterpolatedWidthByX(x, this);
+        final boolean moving = selector.update(x, getWidth(), tabWidth, follow);
+        final int color;
+        if (glass) {
+            selector.place(getWidth(), getHeight() / 2f, tabWidth, getHeight() - getPaddingTop() - getPaddingBottom());
+            if (DesignEngine.isPrism()) {
+                color = GlassTabView.indicatorColor(resourcesProvider);
+            } else {
+                final boolean dark = resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark();
+                color = dark ? 0x26ffffff : 0x14000000;
+            }
+        } else {
+            selector.place(getWidth(), tab.getTop() + AndroidUtilities.dpf2(GlassTabView.INDICATOR_CENTER_Y) + tab.indicatorShift(),
+                Math.min(tabWidth - dp(2), AndroidUtilities.dpf2(GlassTabView.INDICATOR_WIDTH)), AndroidUtilities.dpf2(GlassTabView.INDICATOR_HEIGHT));
+            color = GlassTabView.indicatorColor(resourcesProvider);
+        }
+        final boolean lifted = glass && selector.lifted();
+        if (!lifted) {
+            selector.drawRest(canvas, color);
+        }
+        super.dispatchDraw(canvas);
+        if (lifted) {
+            selector.drawLens(canvas, getHeight(), color, drawBar, drawTabs);
+        }
+        if (moving) {
+            invalidate();
+        }
+    }
+
+    private final Utilities.Callback<Canvas> drawBar = canvas -> {
+        if (getBackground() != null) {
+            getBackground().draw(canvas);
+        }
+    };
+
+    private final Utilities.Callback<Canvas> drawTabs = canvas -> {
+        for (int a = 0, N = getChildCount(); a < N; a++) {
+            final View child = getChildAt(a);
+            if (child.getVisibility() == View.VISIBLE) {
+                drawChild(canvas, child, getDrawingTime());
+            }
+        }
+    };
+
+    // PrimmGram: a finger that slides along the bar takes the selection with it
+
+    private boolean dragging, dragAllowed;
+    private float dragX, dragDownX, dragDownY;
+    private View dragFrom, dragOver;
+
+    private boolean trackDrag(MotionEvent ev) {
+        final int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            dragDownX = ev.getX();
+            dragDownY = ev.getY();
+            dragFrom = dragOver = selectorTab();
+            dragAllowed = dragFrom != null;
+            selector.setPressed(dragAllowed && findChildUnder(this, dragDownX, dragDownY) == dragFrom);
+            invalidate();
+        } else if (action == MotionEvent.ACTION_MOVE && dragAllowed && !dragging) {
+            final float dx = Math.abs(ev.getX() - dragDownX), dy = Math.abs(ev.getY() - dragDownY);
+            if (ev.getPointerCount() > 1 || ev.getEventTime() - ev.getDownTime() > ViewConfiguration.getLongPressTimeout()) {
+                // the menu of the tab has the finger now
+                endDrag(false);
+            } else if (dx > ViewConfiguration.get(getContext()).getScaledTouchSlop() && dx > dy) {
+                dragging = true;
+                selector.setPressed(true);
+                if (getParent() != null) {
+                    getParent().requestDisallowInterceptTouchEvent(true);
+                }
+            }
+        }
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            endDrag(action == MotionEvent.ACTION_UP);
+        } else if (dragging) {
+            dragX = clampXToChildrenCenters(ev.getX(), this);
+            final View over = findNearestVisibleChildByX(dragX, this);
+            if (over != null && over != dragOver) {
+                dragOver = over;
+                setTabSelected(over, true);
+                try {
+                    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                } catch (Exception ignored) {}
+            }
+            invalidate();
+        }
+        return dragging;
+    }
+
+    private void endDrag(boolean select) {
+        final boolean dragged = dragging;
+        final View from = dragFrom, over = dragOver;
+        dragging = dragAllowed = false;
+        dragFrom = dragOver = null;
+        selector.setPressed(false);
+        invalidate();
+        if (dragged && over != from) {
+            // the click selects the tab again if its page can open now
+            setTabSelected(from, true);
+            if (select) {
+                over.performClick();
+            }
+        }
+    }
+
+    @Override
+    public boolean onInterceptTouchEvent(MotionEvent ev) {
+        return trackDrag(ev) || super.onInterceptTouchEvent(ev);
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent ev) {
+        if (dragging) {
+            trackDrag(ev);
+            return true;
+        }
+        return super.onTouchEvent(ev);
+    }
+
     final SpringAnimation scaleX = new SpringAnimation(this, DynamicAnimation.SCALE_X, 1f);
     final SpringAnimation scaleY = new SpringAnimation(this, DynamicAnimation.SCALE_Y, 1f);
 

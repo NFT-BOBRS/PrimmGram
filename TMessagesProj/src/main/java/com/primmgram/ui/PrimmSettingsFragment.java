@@ -11,6 +11,7 @@ import android.view.View;
 
 import com.primmgram.design.DesignEngine;
 
+import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.RecyclerListView;
@@ -90,6 +91,19 @@ public abstract class PrimmSettingsFragment extends UniversalFragment {
         }
         control.bind(value, null, commit);
         return UItem.asCustom(control, PrimmSlider.height(title != null)).setId(id);
+    }
+
+    private static final int GLASS_STEP = 5, GLASS_BEND = 210, GLASS_RAINBOW = 211;
+
+    /** The edge of Liquid Glass, for the screens that show the glass settings. */
+    protected void addGlassEdge(java.util.ArrayList<UItem> items) {
+        addGlassEdge(items, GLASS_BEND, R.string.PgGlassBend, com.primmgram.design.Studio.Option.BEND);
+        addGlassEdge(items, GLASS_RAINBOW, R.string.PgGlassRainbow, com.primmgram.design.Studio.Option.RAINBOW);
+    }
+
+    private void addGlassEdge(java.util.ArrayList<UItem> items, int id, int title, com.primmgram.design.Studio.Option option) {
+        items.add(slider(id, org.telegram.messenger.LocaleController.getString(title), 100 / GLASS_STEP + 1, option.get() / GLASS_STEP,
+                step -> step * GLASS_STEP + "%", step -> {}, step -> option.set(step * GLASS_STEP)));
     }
 
     protected UItem segments(int id, String[] labels, int value, Utilities.Callback<Integer> commit) {

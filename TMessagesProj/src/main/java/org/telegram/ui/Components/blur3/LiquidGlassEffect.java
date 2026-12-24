@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-24: the lens of the glass styles (primm_glass_shader).
 package org.telegram.ui.Components.blur3;
 
 import android.graphics.Color;
@@ -19,6 +20,9 @@ public class LiquidGlassEffect {
     // the arrow costs the shader a lot: a shape without it keeps the plain one
     private final RuntimeShader plainShader;
     private RuntimeShader arrowShader;
+    // PrimmGram: the lens of its glass styles
+    private RuntimeShader glassShader;
+    private float bend, dispersion;
     private RuntimeShader shader;
     private RenderEffect effect;
 
@@ -102,7 +106,12 @@ public class LiquidGlassEffect {
             radiusRightBottom = height * (1.0f - a);
         }
 
+        final boolean glass = arrowHeight <= 0 && com.primmgram.design.DesignEngine.isGlass();
+        final float bend = glass ? com.primmgram.ui.GlassLens.bend() : -1;
+        final float dispersion = glass ? com.primmgram.ui.GlassLens.dispersion() : -1;
+
         if (
+            this.bend != bend || this.dispersion != dispersion ||
             this.downsample != downsample ||
             Math.abs(this.width - width) > 0.1f ||
             Math.abs(this.height - height) > 0.1f ||
@@ -122,9 +131,16 @@ public class LiquidGlassEffect {
                     arrowShader = new RuntimeShader(AndroidUtilities.readRes(R.raw.liquid_glass_arrow_shader));
                 }
                 shader = arrowShader;
+            } else if (glass) {
+                if (glassShader == null) {
+                    glassShader = com.primmgram.ui.GlassLens.createShader();
+                }
+                shader = glassShader;
             } else {
                 shader = plainShader;
             }
+            this.bend = bend;
+            this.dispersion = dispersion;
             this.foregroundColor = foregroundColor;
 
             final float a = Color.alpha(foregroundColor) / 255f;
@@ -144,10 +160,24 @@ public class LiquidGlassEffect {
 
             shader.setFloatUniform("size", width / 2 * scale, height / 2 * scale);
             shader.setFloatUniform("radius", radiusRightBottom * scale, radiusRightTop * scale, radiusLeftBottom * scale, radiusLeftTop * scale);
-            shader.setFloatUniform("thickness", thickness * scale);
-            shader.setFloatUniform("refract_intensity", this.intensity = intensity);
-            shader.setFloatUniform("refract_index", this.index = index);
-            shader.setFloatUniform("foreground_color_premultiplied", r, g, b, a);
+            this.intensity = intensity;
+            this.index = index;
+            if (shader == glassShader) {
+                shader.setFloatUniform("band", Math.max(1, thickness * scale));
+                shader.setFloatUniform("bend", bend);
+                shader.setFloatUniform("dispersion", dispersion);
+                shader.setFloatUniform("gloss", .12f);
+                // the drawable draws the line on the rim in the pixels of the screen
+                shader.setFloatUniform("shine", 0);
+                shader.setFloatUniform("line_width", 1);
+                shader.setFloatUniform("cut", 0);
+                shader.setFloatUniform("foreground", r, g, b, a);
+            } else {
+                shader.setFloatUniform("thickness", thickness * scale);
+                shader.setFloatUniform("refract_intensity", intensity);
+                shader.setFloatUniform("refract_index", index);
+                shader.setFloatUniform("foreground_color_premultiplied", r, g, b, a);
+            }
             if (shader == arrowShader) {
                 shader.setFloatUniform("arrow", arrowHeight * scale, arrowTipRadius * scale, arrowFilletRadius * scale, arrowStripe * scale);
                 shader.setFloatUniform("arrow_axis", arrowAxisX * scale, arrowAxisY * scale, arrowDirX, arrowDirY);

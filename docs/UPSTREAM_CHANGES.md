@@ -260,9 +260,21 @@ All changes in this table were made on 2026-12-24.
 | `TMessagesProj/src/main/java/org/telegram/ui/RoundVideoSettingsActivity.java` | Choices are sliders |
 | `TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java` | Story backgrounds follow the avatar shape |
 | `TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java` | Story rings follow the avatar shape |
-| `gradle.properties` | Version 1.2-beta1, 7428 |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java` | Screen transitions on springs; a swipe back keeps the speed of the finger |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java` | Menus open on a spring |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java` | Dialogs open on a spring |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java` | Sheets move on springs |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/ButtonBounce.java` | Press feedback on springs |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/ScaleStateListAnimator.java` | Press feedback on springs |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java` | Pages move on a spring |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/LiquidGlassEffect.java` | The lens of the glass styles |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | Lens width, tint and rim light of the glass styles |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | The main tab bar draws the selection; accent icon in Liquid Glass |
+| `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | One selection for the whole bar, dragged by a finger, a lens in the glass styles |
+| `gradle.properties` | Version 1.2-beta2, 7429 |
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,
-`TogglePicker`; `assets/primm_plugins/*`; their unit tests; `tools/test_plugins.js`;
+`TogglePicker`, `GlassLens`, `TabSelector`; `com/primmgram/design/SoftSpring`;
+`res/raw/primm_glass_shader.agsl`; `assets/primm_plugins/*`; their unit tests; `tools/test_plugins.js`;
 `docs/PLUGINS.md`.

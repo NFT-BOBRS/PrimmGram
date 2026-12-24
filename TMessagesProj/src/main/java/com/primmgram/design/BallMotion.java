@@ -8,7 +8,9 @@ package com.primmgram.design;
 public final class BallMotion {
     /** Numbers of the two looks: spring force, damping ratio, growth under the finger and glass. */
     public enum Look {
-        IPHONE(380, .8f, 1.5f, true), ANDROID(800, .6f, 28 / 24f, false);
+        IPHONE(380, .8f, 1.5f, true), ANDROID(800, .6f, 28 / 24f, false),
+        /** The selection of the tab bar: quick, with hardly any bounce. */
+        TAB(700, .84f, 1, true);
 
         public final float force, soft, pressed;
         public final boolean glass;

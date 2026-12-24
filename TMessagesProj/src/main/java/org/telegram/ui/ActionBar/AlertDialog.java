@@ -8,7 +8,7 @@
  * Modified for PrimmGram (unofficial client), 2026-12-15: with Material 3 Expressive, dialogs take
  * Material's extra-large shape (28dp corners) and a headline-size title.
  *
- * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-17: style-dependent dialog buttons; window snow.
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-24: style-dependent dialog buttons; window snow; a spring on opening.
  */
 
 package org.telegram.ui.ActionBar;
@@ -405,8 +405,8 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             progressViewContainer.setScaleY(0);
             progressViewContainer.animate()
                 .scaleX(1f).scaleY(1f)
-                .setInterpolator(new OvershootInterpolator(1.3f))
-                .setDuration(190)
+                .setInterpolator(com.primmgram.design.SoftSpring.bouncy(.62f))
+                .setDuration(320)
                 .start();
         }
         shownAt = System.currentTimeMillis();
@@ -1970,14 +1970,16 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
     }
 
     private AnimatorSet createWindowAnimator(float scale, float alpha) {
-        // decelerate_quint and decelerate_cubic of the system's animations
-        final Interpolator scaleInterpolator = new DecelerateInterpolator(2.5f);
+        // PrimmGram: a spring in, a plain way out
+        final boolean enter = alpha > 0;
+        final Interpolator scaleInterpolator = enter ? com.primmgram.design.SoftSpring.bouncy(.78f) : new DecelerateInterpolator(2.5f);
+        final long scaleDuration = enter ? 320 : WINDOW_ANIMATION_SCALE_DURATION;
         final Interpolator alphaInterpolator = new DecelerateInterpolator(1.5f);
         final ArrayList<Animator> animators = new ArrayList<>();
         final ObjectAnimator scaleX = ObjectAnimator.ofFloat(containerView, View.SCALE_X, containerView.getScaleX(), scale);
         final ObjectAnimator scaleY = ObjectAnimator.ofFloat(containerView, View.SCALE_Y, containerView.getScaleY(), scale);
-        scaleX.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(scaleInterpolator);
-        scaleY.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(scaleInterpolator);
+        scaleX.setDuration(scaleDuration).setInterpolator(scaleInterpolator);
+        scaleY.setDuration(scaleDuration).setInterpolator(scaleInterpolator);
         animators.add(scaleX);
         animators.add(scaleY);
         final ObjectAnimator alphaAnimator = ObjectAnimator.ofFloat(windowContentView, View.ALPHA, windowContentView.getAlpha(), alpha);

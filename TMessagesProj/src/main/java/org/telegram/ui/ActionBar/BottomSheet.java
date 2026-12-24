@@ -7,7 +7,8 @@
  *
  * Modified for PrimmGram: Material sheet surface (28dp top corners) under Material 3 Expressive.
  *
- * Modified for PrimmGram (unofficial client), 2026-12-16: window snow; ambient motion pauses during sheet animations.
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-24: window snow; ambient motion pauses during sheet
+ * animations; sheets move on springs.
  */
 
 package org.telegram.ui.ActionBar;
@@ -220,8 +221,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
 
     private int touchSlop;
     private boolean useFastDismiss;
-    public int openDuration = 400;
-    public Interpolator openInterpolator = CubicBezierInterpolator.EASE_OUT_QUINT;
+    public int openDuration = 420;
+    public Interpolator openInterpolator = new com.primmgram.design.SoftSpring(10, 3);
 
     private TextView titleView;
 
@@ -472,8 +473,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                     ObjectAnimator.ofFloat(containerView, "translationY", 0),
                     invalidateContainer
                 );
-                currentAnimation.setDuration((int) (250 * (Math.max(0, translationY) / AndroidUtilities.getPixelsInCM(0.8f, false))));
-                currentAnimation.setInterpolator(CubicBezierInterpolator.DEFAULT);
+                currentAnimation.setDuration((int) Math.min(360, 200 + 40 * (Math.max(0, translationY) / AndroidUtilities.getPixelsInCM(0.8f, false))));
+                currentAnimation.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
                 currentAnimation.addListener(new AnimatorListenerAdapter() {
                     @Override
                     public void onAnimationEnd(Animator animation) {
@@ -557,8 +558,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                                 container.invalidate();
                             }
                         });
-                        animator.setInterpolator(CubicBezierInterpolator.DEFAULT);
-                        animator.setDuration(220);
+                        animator.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
+                        animator.setDuration(280);
                         animator.start();
                     } else {
                         ValueAnimator animator = ValueAnimator.ofFloat(swipeBackX, getMeasuredWidth());
@@ -2106,8 +2107,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                 anim,
                 ObjectAnimator.ofInt(backDrawable, AnimationProperties.COLOR_DRAWABLE_ALPHA, 0)
         );
-        currentSheetAnimation.setDuration(cellType == Builder.CELL_TYPE_CALL ? 330 : 180);
-        currentSheetAnimation.setInterpolator(CubicBezierInterpolator.EASE_OUT);
+        currentSheetAnimation.setDuration(cellType == Builder.CELL_TYPE_CALL ? 330 : 220);
+        currentSheetAnimation.setInterpolator(com.primmgram.design.SoftSpring.AWAY);
         currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
@@ -2272,8 +2273,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                     currentSheetAnimation.setDuration(200);
                     currentSheetAnimation.setInterpolator(CubicBezierInterpolator.DEFAULT);
                 } else {
-                    currentSheetAnimation.setDuration(duration = 250);
-                    currentSheetAnimation.setInterpolator(CubicBezierInterpolator.EASE_OUT);
+                    currentSheetAnimation.setDuration(duration = 280);
+                    currentSheetAnimation.setInterpolator(com.primmgram.design.SoftSpring.AWAY);
                 }
                 currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
                     @Override

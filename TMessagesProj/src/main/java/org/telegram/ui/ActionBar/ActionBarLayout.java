@@ -5,7 +5,8 @@
  *
  * Copyright Nikolai Kudashov, 2013-2018.
  *
- * Modified for PrimmGram (unofficial client), 2026-12-16: screen transitions run on the frame clock with Material durations.
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-24: screen transitions run on the frame clock
+ * with springs; a swipe back goes on at the speed of the finger.
  */
 
 package org.telegram.ui.ActionBar;
@@ -633,8 +634,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     private ActionBarPopupWindow.ActionBarPopupWindowLayout previewMenu;
 
     private AnimatorSet currentAnimation;
-    private DecelerateInterpolator decelerateInterpolator = new DecelerateInterpolator(1.5f);
-    private OvershootInterpolator overshootInterpolator = new OvershootInterpolator(1.02f);
+    private final android.view.animation.Interpolator decelerateInterpolator = com.primmgram.design.SoftSpring.SMOOTH;
+    private final android.view.animation.Interpolator overshootInterpolator = com.primmgram.design.SoftSpring.bouncy(.76f);
     private AccelerateDecelerateInterpolator accelerateDecelerateInterpolator = new AccelerateDecelerateInterpolator();
 
     public float innerTranslationX;
@@ -1595,7 +1596,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         float velX = velocityTracker.getXVelocity();
                         float velY = velocityTracker.getYVelocity();
                         final boolean backAnimation = (newBackTransitions() ? x < dp(56) / 2 || velX < -1000 : x < containerView.getMeasuredWidth() / 3.0f) && (velX < 3500 || Math.abs(velX) < Math.abs(velY));
+                        backVelocity = velX;
                         animateBackEndAnimation(backAnimation);
+                        backVelocity = 0;
                     } else {
                         maybeStartTracking = false;
                         startedTracking = false;
@@ -1705,6 +1708,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
 
     private boolean backAnimatorIsBack;
     private AnimatorSet backAnimator;
+    private float backVelocity;
     private void animateBackEndAnimation(boolean backAnimation) {
         final BaseFragment currentFragment = !fragmentsStack.isEmpty() ? fragmentsStack.get(fragmentsStack.size() - 1) : null;
         if (currentFragment == null) return;
@@ -1716,27 +1720,23 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
 
         if (!backAnimation) {
             distToMove = Math.abs(containerView.getMeasuredWidth() - x);
-            int duration = Math.max((int) (200.0f / containerView.getMeasuredWidth() * distToMove), newBackTransitions() ? 380 : 50);
+            int duration = newBackTransitions() ? 380 : 120 + (int) (120.0f / containerView.getMeasuredWidth() * distToMove);
             if (!overrideTransition) {
                 animatorSet.playTogether(
                     ObjectAnimator.ofFloat(containerView, View.TRANSLATION_X, (containerView.getMeasuredWidth() + (predictiveBackInProgress ? dp(56) : 0))).setDuration(duration),
                     ObjectAnimator.ofFloat(this, "innerTranslationX", (float) containerView.getMeasuredWidth()).setDuration(duration)
                 );
-                if (newBackTransitions()) {
-                    animatorSet.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
-                }
+                animatorSet.setInterpolator(com.primmgram.design.SoftSpring.released(Math.max(backVelocity, 0), distToMove, duration));
             }
         } else {
             distToMove = x;
-            int duration = Math.max((int) (320.0f / containerView.getMeasuredWidth() * distToMove), newBackTransitions() ? 320 : 120);
+            int duration = newBackTransitions() ? 320 : 160 + (int) (200.0f / containerView.getMeasuredWidth() * distToMove);
             if (!overrideTransition) {
                 animatorSet.playTogether(
                     ObjectAnimator.ofFloat(containerView, View.TRANSLATION_X, 0).setDuration(duration),
                     ObjectAnimator.ofFloat(this, "innerTranslationX", 0.0f).setDuration(duration)
                 );
-                if (newBackTransitions()) {
-                    animatorSet.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
-                }
+                animatorSet.setInterpolator(com.primmgram.design.SoftSpring.released(Math.max(-backVelocity, 0), distToMove, duration));
             }
         }
 
@@ -1927,7 +1927,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         if (animationRunnable != null) clock.removeFrameCallback(animationRunnable);
         animationProgress = 0f;
         boolean material = com.primmgram.design.DesignEngine.isMaterial();
-        final float durationMs = preview && open ? 190f : material ? (open ? 214f : 184f) : 150f;
+        // a spring: nine tenths of the way in the first 40 % of the time
+        final float durationMs = com.primmgram.design.DesignEngine.motion().duration(preview && open ? 320 : material ? (open ? 260 : 230) : 220);
         final boolean animate = com.primmgram.ui.MotionPolicy.animationsEnabled();
         com.primmgram.ui.MotionPolicy.moving(this, animate);
         animationRunnable = new android.view.Choreographer.FrameCallback() {

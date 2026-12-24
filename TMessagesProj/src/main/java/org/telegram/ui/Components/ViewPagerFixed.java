@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-16: Material page duration; ambient motion pauses while paging.
+// Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-24: pages move on a spring; ambient motion pauses while paging.
 package org.telegram.ui.Components;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -318,14 +318,14 @@ public class ViewPagerFixed extends FrameLayout {
             }
         });
         manualScrolling.setDuration(getManualScrollDuration());
-        manualScrolling.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
+        manualScrolling.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
         com.primmgram.ui.MotionPolicy.during(this, manualScrolling);
         manualScrolling.start();
         return true;
     }
 
     protected long getManualScrollDuration() {
-        return com.primmgram.design.DesignEngine.isMaterial() ? 360 : 540;
+        return com.primmgram.design.DesignEngine.isMaterial() ? 360 : 420;
     }
 
     public static final int SELECTOR_TYPE_BUBBLE_STYLE = -2;
@@ -1069,8 +1069,8 @@ public class ViewPagerFixed extends FrameLayout {
                 tabsView.invalidate();
             });
             tabsAnimation.playTogether(animator);
-            tabsAnimation.setInterpolator(interpolator);
-            tabsAnimation.setDuration(220);
+            tabsAnimation.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
+            tabsAnimation.setDuration(280);
             tabsAnimation.addListener(new AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(Animator animator) {

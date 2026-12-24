@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-20: Material, Liquid Glass, Prism and Pixel surfaces.
+// Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-24: Material, Liquid Glass, Prism and Pixel surfaces.
 package org.telegram.ui.Components.blur3.drawable;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -329,14 +329,16 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         shadowColor = colorProvider.getShadowColor();
         strokeColorTop = colorProvider.getStrokeColorTop();
         strokeColorBottom = colorProvider.getStrokeColorBottom();
+        litRim = false;
         // Only lighten translucent surfaces backed by a live scene. Keep solid fallbacks legible.
         if (com.primmgram.design.DesignEngine.isGlass() && getGlassSettings().isBlurEnabled
                 && !(unwrap(pickSource()) instanceof GlassSourceColor)
                 && Color.alpha(backgroundColor) > 0 && Color.alpha(backgroundColor) < 255) {
-            final float opacity = .96f - .14f * com.primmgram.design.DesignEngine.glassLevel();
+            final float opacity = .94f - .2f * com.primmgram.design.DesignEngine.glassLevel();
             backgroundColor = ColorUtils.setAlphaComponent(backgroundColor, Math.round(Color.alpha(backgroundColor) * opacity));
             strokeColorTop = ColorUtils.compositeColors(0x66ffffff, strokeColorTop);
             strokeColorBottom = ColorUtils.compositeColors(0x26ffffff, strokeColorBottom);
+            litRim = true;
         }
         // the outline and the shadow may follow the theme too (e.g. compact mode's glass)
         outlineShadowColor = colorProvider.getOutlineShadowColor();
@@ -383,6 +385,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     }
 
     private boolean evenRim;
+    private boolean litRim;
 
     /** The stroke colors as an even stroke along the whole edge, not the crescents (a hint: its arrow has no top). */
     public BlurredBackgroundDrawable setEvenRim(boolean evenRim) {
@@ -397,6 +400,15 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     private GlassRim getRim() {
         if (rim != null) {
             return rim;
+        }
+        if (rimFromColors == null && litRim && !evenRim) {
+            // PrimmGram: glass lit from the upper left, with a hair of shade around it on light surfaces
+            final boolean dark = ColorUtils.calculateLuminance(backgroundColor | 0xff000000) < .5f;
+            final boolean outlined = outlineWidth > 0 && Color.alpha(outlineColor) > 0;
+            rimFromColors = GlassRim.of(GlassRim.LIGHT_TOP_LEFT,
+                Math.max(boundProps.strokeWidthTop, dpf2(1)), dark ? 0x70ffffff : 0xd0ffffff,
+                Math.max(boundProps.strokeWidthBottom, dpf2(.9f)), dark ? 0x3dffffff : 0x99ffffff,
+                outlined ? outlineWidth : dpf2(.5f), outlined ? outlineColor : dark ? 0x30000000 : 0x18000000);
         }
         if (rimFromColors == null) {
             rimFromColors = evenRim
@@ -855,7 +867,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         }
         impl.draw(canvas, drawn);
         drawRim(canvas, getAlpha() / 255f);
-        if (com.primmgram.design.DesignEngine.isGlass()) drawPrismRim(canvas);
+        if (com.primmgram.design.DesignEngine.isPrism() || com.primmgram.design.DesignEngine.isGlass() && !litRim) drawPrismRim(canvas);
     }
 
     private void drawPrismRim(Canvas canvas) {
@@ -1336,9 +1348,10 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
 
             if (liquidGlassEffect != null && Build.VERSION.SDK_INT >= 33) {
                 final RectF body = boundProps.body;
+                final boolean glass = com.primmgram.design.DesignEngine.isGlass();
                 final int thickness = Math.max(Math.min(
-                    boundProps.liquidThickness <= 0 ? dp(com.primmgram.design.DesignEngine.isGlass() ? 8 : 11) : boundProps.liquidThickness,
-                    (int) (Math.min(body.width(), body.height()) / 5)), 1);
+                    boundProps.liquidThickness <= 0 ? dp(glass ? 14 : 11) : boundProps.liquidThickness,
+                    (int) (Math.min(body.width(), body.height()) / (glass ? 4 : 5))), 1);
 
                 if (boundProps.hasArrow()) {
                     // the stripe the arrow changes, with the lens' band past its fillets, but clear of the corners

@@ -4,7 +4,8 @@
  * and PrimmGram's own glyphs (PrimmTabIconDrawable, outline to filled on a spring) in place of the
  * Telegram Lottie icons for Chats, Contacts, Settings, News and Calls.
  *
- * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-22: tab glyphs, fonts and hidden labels for every style.
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-24: tab glyphs, fonts and hidden labels for every style;
+ * the main tab bar draws one selection for all its tabs.
  */
 
 package org.telegram.ui.Components.glass;
@@ -297,7 +298,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     public void updateColors() {
         // every theme frame: applyColors allocates a color filter, so only when a color changed
         if (colorDefault != Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider) ||
-            colorSelected != Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider) ||
+            colorSelected != Theme.getColor(selectedKey(), resourcesProvider) ||
             colorSelectedText != Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider)) {
             updateColorsLottie();
         }
@@ -312,7 +313,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
     public void updateColorsLottie() {
         colorDefault = Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider);
-        colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
+        colorSelected = Theme.getColor(selectedKey(), resourcesProvider);
         colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);
         applyColors();
         invalidate();
@@ -535,7 +536,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         tab.imageView.setLayoutParams(LayoutHelper.createFrame(24, 24, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 4, 0, 0));
         tab.setupMaterialIndicator(tab.imageView, 24);
         tab.colorDefault = Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider);
-        tab.colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
+        tab.colorSelected = Theme.getColor(tab.selectedKey(), resourcesProvider);
         tab.colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);
         tab.applyColors();
         return tab;
@@ -557,7 +558,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         tab.addView(backupImageView, LayoutHelper.createFrame(22, 22, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 5, 0, 0));
         tab.setupMaterialIndicator(backupImageView, 22);
         tab.colorDefault = Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider);
-        tab.colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
+        tab.colorSelected = Theme.getColor(tab.selectedKey(), resourcesProvider);
         tab.colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);
         tab.applyColors();
         return tab;
@@ -590,7 +591,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         tab.imageView.setLayoutParams(LayoutHelper.createFrame(24, 24, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 4, 0, 0));
         tab.setupMaterialIndicator(tab.imageView, 24);
         tab.colorDefault = Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider);
-        tab.colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
+        tab.colorSelected = Theme.getColor(tab.selectedKey(), resourcesProvider);
         tab.colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);
         tab.applyColors();
         return tab;
@@ -608,7 +609,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         tab.addView(tab.backupImageView, LayoutHelper.createFrame(24, 24, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 4, 0, 0));
         tab.setupMaterialIndicator(tab.backupImageView, 22);
         tab.colorDefault = Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider);
-        tab.colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
+        tab.colorSelected = Theme.getColor(tab.selectedKey(), resourcesProvider);
         tab.colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);
         tab.applyColors();
         return tab;
@@ -678,7 +679,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         // the indicator grows out from the icon's centre, as Material's does
         final float width = Math.min(Math.max(0f, cx * 2 - dp(2)), dpf2(INDICATOR_WIDTH) * lerp(.56f, 1f, progress));
         final float height = dpf2(INDICATOR_HEIGHT);
-        final float cy = dpf2(INDICATOR_CENTER_Y) + (textView.getVisibility() == INVISIBLE ? dp(8) : 0);
+        final float cy = dpf2(INDICATOR_CENTER_Y) + indicatorShift();
         tmpRectF.set(cx - width / 2f, cy - height / 2f, cx + width / 2f, cy + height / 2f);
         indicatorPaint.setColor(Theme.multAlpha(color, alpha));
         float radius = height * lerp(.32f, .50f, alpha);
@@ -704,6 +705,22 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
             return DesignEngine.scheme(dark).get(ColorRole.PRIMARY_CONTAINER);
         }
         return Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), 0.14f);
+    }
+
+    /** On the grey selection of Liquid Glass the icon has the accent colour, as its label does. */
+    private int selectedKey() {
+        return materialIndicator && DesignEngine.system() == com.primmgram.design.DesignSystem.LIQUID_GLASS
+            ? Theme.key_glass_tabSelectedText : Theme.key_glass_tabSelected;
+    }
+
+    /** How much of the selection the page gesture gives this tab, or -1 without a gesture. */
+    public float gestureShare() {
+        return hasGestureSelectedOverride ? gestureSelectedOverride : -1;
+    }
+
+    /** How far the indicator moves down when the label is hidden. */
+    public float indicatorShift() {
+        return textView.getVisibility() == INVISIBLE ? dp(8) : 0;
     }
 
     public boolean hasMaterialIndicator() {

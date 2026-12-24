@@ -22,6 +22,8 @@ public final class BallArt {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF ball = new RectF(), track = new RectF(), lens = new RectF();
     private final Path clip = new Path();
+    private GlassLens glass;
+    private Canvas target;
     private LinearGradient rim;
     private int rimColor;
     private float rimTop, rimBottom;
@@ -115,7 +117,7 @@ public final class BallArt {
         final float clear = Math.max(0, Math.min(1, hold));
         shadow(canvas, clear > 0 ? background : paint, clear);
         if (clear == 0) return;
-        openLens(canvas);
+        canvas = openLens(canvas, background);
         lens.set(track);
         lens.inset(track.height() * .32f, 0);
         lens.top = ball.centerY() - innerH / 2 * (1 + .25f * clear);
@@ -129,7 +131,7 @@ public final class BallArt {
         final float clear = Math.max(0, Math.min(1, hold));
         shadow(canvas, clear > 0 ? background : 0xffffffff, clear);
         if (clear == 0) return;
-        openLens(canvas);
+        canvas = openLens(canvas, background);
         fill.setColor(rest);
         canvas.drawRoundRect(track, trackH / 2, trackH / 2, fill);
         lens.set(track);
@@ -140,14 +142,29 @@ public final class BallArt {
         closeLens(canvas, clear, filled, 0xffffffff);
     }
 
-    private void openLens(Canvas canvas) {
+    /** The canvas for the picture in the ball: real glass where the phone can, else a clipped copy. */
+    private Canvas openLens(Canvas canvas, int background) {
+        target = canvas;
+        if (GlassLens.allowed(canvas)) {
+            if (glass == null) glass = new GlassLens();
+            final Canvas inside = glass.begin(ball.left, ball.top, ball.right, ball.bottom);
+            inside.drawColor(background);
+            return inside;
+        }
         clip.rewind();
         clip.addRoundRect(ball, ball.height() / 2, ball.height() / 2, Path.Direction.CW);
         canvas.save();
         canvas.clipPath(clip);
+        return canvas;
     }
 
     private void closeLens(Canvas canvas, float clear, int color, int paint) {
+        if (canvas != target) {
+            glass.end(target, clear, ColorUtils.setAlphaComponent(paint, Math.round(255 * (1 - clear))));
+            target = null;
+            return;
+        }
+        target = null;
         canvas.restore();
         if (clear < 1) {
             fill.setColor(ColorUtils.setAlphaComponent(paint, Math.round(255 * (1 - clear))));

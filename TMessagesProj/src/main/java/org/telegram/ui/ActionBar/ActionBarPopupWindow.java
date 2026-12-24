@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-24: menus open on a spring.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -398,7 +399,7 @@ public class ActionBarPopupWindow extends PopupWindow {
                 animatorSet.playTogether(
                         ObjectAnimator.ofFloat(child, View.ALPHA, 0f, child.isEnabled() ? 1f : 0.5f),
                         ObjectAnimator.ofFloat(child, View.TRANSLATION_Y, dp(shownFromBottom ? 6 : -6), 0));
-                animatorSet.setDuration(180);
+                animatorSet.setDuration(220);
                 animatorSet.addListener(new AnimatorListenerAdapter() {
                     @Override
                     public void onAnimationEnd(Animator animation) {
@@ -409,7 +410,7 @@ public class ActionBarPopupWindow extends PopupWindow {
                         }
                     }
                 });
-                animatorSet.setInterpolator(decelerateInterpolator);
+                animatorSet.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
                 animatorSet.start();
                 if (itemAnimators == null) {
                     itemAnimators = new ArrayList<>();
@@ -970,7 +971,8 @@ public class ActionBarPopupWindow extends PopupWindow {
                 ObjectAnimator.ofInt(content, "backAlpha", 0, 255),
                 childtranslations
         );
-        windowAnimatorSet.setDuration(150 + 16 * visibleCount);
+        windowAnimatorSet.setDuration(240 + 10 * visibleCount);
+        windowAnimatorSet.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
         windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
@@ -1039,7 +1041,8 @@ public class ActionBarPopupWindow extends PopupWindow {
             windowAnimatorSet.playTogether(
                     ObjectAnimator.ofFloat(content, "backScaleY", 0.0f, finalScaleY),
                     ObjectAnimator.ofInt(content, "backAlpha", 0, 255));
-            windowAnimatorSet.setDuration(150 + 16 * visibleCount);
+            windowAnimatorSet.setDuration(240 + 10 * visibleCount);
+            windowAnimatorSet.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
             windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(Animator animation) {

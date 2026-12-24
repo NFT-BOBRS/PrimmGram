@@ -104,6 +104,7 @@ public class StudioActivity extends PrimmSettingsFragment {
         items.add(UItem.asHeader(getString(R.string.PrimmGlassTransparency)));
         items.add(slider(GLASS, null, new String[]{getString(R.string.PrimmGlassLow),getString(R.string.PrimmGlassMedium),
                 getString(R.string.PrimmGlassHigh)},DesignEngine.glassLevel(),DesignEngine::setGlassLevel));
+        addGlassEdge(items);
         items.add(UItem.asShadow(getString(R.string.PgBlurHint)));
         items.add(UItem.asSwitchNoIcon(ENABLE,getString(R.string.PgWeatherOn)).setChecked(PrimmGramSettings.snowEnabled()));
         group(items,6,7);

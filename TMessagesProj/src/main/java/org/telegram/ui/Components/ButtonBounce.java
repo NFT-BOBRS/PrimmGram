@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-24: press feedback on springs.
 package org.telegram.ui.Components;
 
 
@@ -6,7 +7,6 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.util.Log;
 import android.view.View;
-import android.view.animation.OvershootInterpolator;
 
 public class ButtonBounce {
 
@@ -81,12 +81,12 @@ public class ButtonBounce {
                 }
             });
             if (isPressed) {
-                animator.setInterpolator(CubicBezierInterpolator.DEFAULT);
-                animator.setDuration((long) (60 * durationPressMultiplier));
+                animator.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
+                animator.setDuration((long) (130 * durationPressMultiplier));
                 animator.setStartDelay(0);
             } else {
-                animator.setInterpolator(new OvershootInterpolator(overshoot));
-                animator.setDuration((long) (350 * durationReleaseMultiplier));
+                animator.setInterpolator(com.primmgram.design.SoftSpring.tension(overshoot));
+                animator.setDuration((long) (420 * durationReleaseMultiplier));
                 animator.setStartDelay(releaseDelay);
             }
             animator.start();
@@ -112,8 +112,8 @@ public class ButtonBounce {
                 }
             }
         });
-        bounceAnimator.setDuration(320);
-        bounceAnimator.setInterpolator(new OvershootInterpolator());
+        bounceAnimator.setDuration(400);
+        bounceAnimator.setInterpolator(com.primmgram.design.SoftSpring.tension(2));
         bounceAnimator.start();
     }
 
