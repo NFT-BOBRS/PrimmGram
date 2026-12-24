@@ -1,0 +1,23 @@
+// ==PrimmPlugin==
+// @id             primmgram.layout
+// @name           Wrong keyboard layout
+// @name:ru        Не та раскладка
+// @version        1.0
+// @author         PrimmGram
+// @description    Hold a message typed in the wrong layout to read it: ghbdtn becomes привет.
+// @description:ru Удержите сообщение, набранное не в той раскладке, чтобы прочитать его: ghbdtn станет «привет».
+// @action         fix | Fix layout | Исправить раскладку
+// ==/PrimmPlugin==
+
+var en = "`qwertyuiop[]asdfghjkl;'zxcvbnm,./~QWERTYUIOP{}ASDFGHJKL:\"ZXCVBNM<>?";
+var ru = 'ёйцукенгшщзхъфывапролджэячсмитьбю.ЁЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,';
+
+primm.action('fix', function (text) {
+    var russian = (text.match(/[а-яё]/gi) || []).length;
+    var latin = (text.match(/[a-z]/gi) || []).length;
+    var from = russian > latin ? ru : en, to = russian > latin ? en : ru;
+    return Array.from(text).map(function (c) {
+        var i = from.indexOf(c);
+        return i < 0 ? c : to[i];
+    }).join('');
+});

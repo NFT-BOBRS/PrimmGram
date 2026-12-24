@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-24: story backgrounds follow the avatar shape.
 // Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-17: PrimmGram title in place of the Telegram logo.
 package org.telegram.ui.Stories;
 
@@ -1715,7 +1716,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
                 backgroundPaint.setColor(getThemedColor(Theme.key_actionBarDefaultArchived));
             }
             if (progressToCollapsed != 0) {
-                canvas.drawCircle(cx, cy, radius + dpf2(1.5f), backgroundPaint);
+                com.primmgram.design.AvatarShape.draw(canvas, cx, cy, radius + dpf2(1.5f), backgroundPaint);
             }
 
             canvas.save();
@@ -1819,7 +1820,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
                         final Paint paint = StoriesUtilities.getErrorPaint(avatarImage);
                         paint.setStrokeWidth(dp(2));
                         paint.setAlpha((int) (0xFF * failT));
-                        canvas.drawCircle(x + finalSize / 2, y + finalSize / 2, (finalSize / 2 + dp(4)) * params.getScale(), paint);
+                        com.primmgram.design.AvatarShape.draw(canvas, x + finalSize / 2, y + finalSize / 2, (finalSize / 2 + dp(4)) * params.getScale(), paint);
                     }
                 }
                 progressWasDrawn = false;

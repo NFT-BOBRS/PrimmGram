@@ -8,6 +8,8 @@
  * Modified for PrimmGram (unofficial client), 2026-12-14: News channel controls follow the opt-in News tab.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-20: ghost bin, streaks, per-chat wallpaper and expressive bubbles.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-24: plugin actions in the message menu.
  */
 
 package org.telegram.ui;
@@ -1673,7 +1675,7 @@ public class ChatActivity extends BaseFragment implements
                     object.parentView = mentionContainer.getListView();
                     object.imageReceiver = imageReceiver;
                     object.thumb = imageReceiver.getBitmapSafe();
-                    object.radius = imageReceiver.getRoundRadius(true);
+                    object.radius = imageReceiver.getDrawnRadius();
                     return object;
                 }
             }
@@ -21448,7 +21450,7 @@ public class ChatActivity extends BaseFragment implements
                 if (needPreview) {
                     object.thumb = imageReceiver.getBitmapSafe();
                 }
-                object.radius = imageReceiver.getRoundRadius(true);
+                object.radius = imageReceiver.getDrawnRadius();
                 if (view instanceof ChatActionCell && currentChat != null) {
                     object.dialogId = -currentChat.id;
                 }
@@ -21659,7 +21661,7 @@ public class ChatActivity extends BaseFragment implements
                 object.parentView = chatListView;
                 object.imageReceiver = imageReceiver;
                 object.thumb = imageReceiver.getBitmapSafe();
-                object.radius = imageReceiver.getRoundRadius(true);
+                object.radius = imageReceiver.getDrawnRadius();
                 object.clipTopAddition = (int) (chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4));
                 object.clipBottomAddition = (int) (blurredViewBottomOffset
                     + dp(9)
@@ -31529,6 +31531,9 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        if (currentEncryptedChat == null) {
+            AndroidUtilities.runOnUIThread(com.primmgram.plugins.Plugins::warm, 700); // after the opening animation
+        }
         checkPrimmBin();
         AndroidUtilities.cancelRunOnUIThread(primmDayTick);
         if (com.primmgram.PrimmGramSettings.showStreakCounters() && isPrimmStreakPeer() && Streaks.read(currentAccount, dialog_id).active()) {
@@ -32809,6 +32814,7 @@ public class ChatActivity extends BaseFragment implements
                 selectedObject = message;
                 selectedObjectGroup = groupedMessages;
                 fillMessageMenu(primaryMessage, icons, items, options);
+                addPluginActions(icons, items, options);
             }
 
             if (selectedObject != null && selectedObject.isHiddenSensitive() && !selectedObject.isMediaSpoilersRevealed) {
@@ -35180,9 +35186,44 @@ public class ChatActivity extends BaseFragment implements
         MediaController.saveFile(path, getParentActivity(), messageObject.isVideo() ? 1 : 0, null, null);
     }
 
+    private static final int OPTION_PLUGIN = 9000;
+    private java.util.List<com.primmgram.plugins.Plugins.MenuAction> pluginActions = java.util.Collections.emptyList();
+
+    /** Offered only for text that may be copied, and never in secret chats. */
+    private void addPluginActions(ArrayList<Integer> icons, ArrayList<CharSequence> items, ArrayList<Integer> options) {
+        final int copy = options.indexOf(OPTION_COPY);
+        pluginActions = java.util.Collections.emptyList();
+        if (copy < 0 || currentEncryptedChat != null || TextUtils.isEmpty(getPluginText())) {
+            return;
+        }
+        pluginActions = com.primmgram.plugins.Plugins.actions();
+        for (int i = 0; i < pluginActions.size(); i++) {
+            items.add(copy + 1 + i, pluginActions.get(i).title());
+            options.add(copy + 1 + i, OPTION_PLUGIN + i);
+            icons.add(copy + 1 + i, R.drawable.primm_studio);
+        }
+    }
+
+    private CharSequence getPluginText() {
+        final CharSequence caption = getMessageCaption(selectedObject, selectedObjectGroup);
+        if (!TextUtils.isEmpty(caption)) {
+            return caption;
+        }
+        return selectedObject.messageOwner == null ? null : selectedObject.messageOwner.message;
+    }
+
     private void processSelectedOption(int option) {
         if (selectedObject == null || getParentActivity() == null) {
             return;
+        }
+        if (option >= OPTION_PLUGIN && option < OPTION_PLUGIN + pluginActions.size()) {
+            final boolean canWrite = chatActivityEnterView != null && chatActivityEnterView.getVisibility() == View.VISIBLE
+                    && !chatActivityEnterView.isEditingMessage() && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE);
+            com.primmgram.plugins.PluginUi.run(this, pluginActions.get(option - OPTION_PLUGIN), String.valueOf(getPluginText()), !canWrite ? null : text -> {
+                final CharSequence draft = chatActivityEnterView.getFieldText();
+                chatActivityEnterView.setFieldText(TextUtils.isEmpty(draft) ? text : TextUtils.concat(draft, "\n", text), false);
+                chatActivityEnterView.openKeyboard();
+            });
         }
         boolean preserveDim = false;
         switch (option) {

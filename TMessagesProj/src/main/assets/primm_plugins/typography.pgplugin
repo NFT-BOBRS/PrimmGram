@@ -1,0 +1,24 @@
+// ==PrimmPlugin==
+// @id             primmgram.typography
+// @name           Neat text
+// @name:ru        Аккуратный текст
+// @version        1.0
+// @author         PrimmGram
+// @description    Replaces straight quotes, double hyphens and extra spaces when you send a message.
+// @description:ru При отправке меняет прямые кавычки на «ёлочки», два дефиса на тире и убирает лишние пробелы.
+// @send
+// @switch         quotes | on | Quotes | Кавычки «ёлочки»
+// @switch         dashes | on | Dashes and ellipsis | Тире и многоточие
+// @switch         spaces | on | Remove extra spaces | Убирать лишние пробелы
+// ==/PrimmPlugin==
+
+primm.onSend(function (text, settings) {
+    // Links and code are left alone.
+    return text.split(/(https?:\/\/\S+|`[^`]*`)/).map(function (part, i) {
+        if (i % 2) return part;
+        if (settings.quotes) part = part.replace(/"([^"\n]+)"/g, '«$1»');
+        if (settings.dashes) part = part.replace(/(^|\s)--?(?=\s)/gm, '$1—').replace(/\.{3}/g, '…');
+        if (settings.spaces) part = part.replace(/([^\s]) {2,}(?=\S)/g, '$1 ');
+        return part;
+    }).join('');
+});

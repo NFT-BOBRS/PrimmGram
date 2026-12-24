@@ -2,6 +2,25 @@
 
 PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 (GPL v2 or later).
 
+## 1.2-beta1 (7428), 2026-12-24
+
+Tested: the code compiles, the unit tests pass, the plugin sandbox passes its test in desktop
+Chromium, and switches, sliders and story rings were rendered on a computer. **Nothing in this beta
+has been tested on a phone yet.**
+
+### Added
+- Studio → Switches and sliders: iPhone and Android switches with a spring. They grow while they are
+  pressed, and the iPhone one turns to glass. “By style” picks one for the current style, “Previous”
+  keeps the switches of 1.1.
+- Studio → Avatars: squareness from round to square in steps of 5 %, for photos, initials, video
+  avatars, story rings and home screen widgets. Android shapes avatars in notifications by itself.
+- Mod settings → Plugins: JavaScript plugins without access to the network, files or the account.
+  Three are built in and off by default. Others install from a file or from the clipboard. See
+  [PLUGINS.md](PLUGINS.md) (in Russian).
+
+### Changed
+- PrimmGram's settings with several levels are now chosen with sliders.
+
 ## 1.1 (7427), 2026-12-24
 
 Tested: the code compiles and the unit tests pass. **The camera and notification changes below have

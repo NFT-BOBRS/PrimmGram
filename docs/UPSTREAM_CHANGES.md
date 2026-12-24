@@ -235,3 +235,34 @@ New PrimmGram files: `com/primmgram/` (`CrashSummary`, `GhostArchive`, `GhostMod
 Primm Grid fonts `assets/fonts/pggrid-*` (SIL Open Font License, text in `pggrid-OFL.txt`); tests
 under `src/test/java/com/primmgram/` and `src/test/java/org/telegram/messenger/camera/`;
 `tools/test_ghost.py`, `tools/test_wrapped.py`; `docs/CAMERA.md`.
+
+## 2026-12-24: PrimmGram 1.2 beta
+
+All changes in this table were made on 2026-12-24.
+
+| File | Change |
+|---|---|
+| `TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java` | A plugin file opens PrimmGram's install dialog |
+| `TMessagesProj/src/main/java/org/telegram/messenger/ChatsWidgetService.java` | Avatar shape chosen in Studio |
+| `TMessagesProj/src/main/java/org/telegram/messenger/ContactsWidgetService.java` | Avatar shape chosen in Studio |
+| `TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java` | Avatars follow the shape chosen in Studio |
+| `TMessagesProj/src/main/java/org/telegram/ui/Cells/ChannelRecommendationsCell.java` | Cutouts follow the avatar shape |
+| `TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java` | Comment avatars follow the avatar shape |
+| `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java` | Plugin actions in the message menu |
+| `TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java` | Opening the photo starts from the avatar shape |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java` | Video avatars follow the avatar shape |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarDrawable.java` | Avatar shape chosen in Studio |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarsDrawable.java` | Cutouts and rings follow the avatar shape |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java` | Plugins may change plain text before it is sent |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java` | Switches with a spring, growth under the finger and glass, chosen in Studio |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/VectorAvatarThumbDrawable.java` | Avatar shape chosen in Studio |
+| `TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java` | The profile photo follows the avatar shape |
+| `TMessagesProj/src/main/java/org/telegram/ui/RoundVideoSettingsActivity.java` | Choices are sliders |
+| `TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java` | Story backgrounds follow the avatar shape |
+| `TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java` | Story rings follow the avatar shape |
+| `gradle.properties` | Version 1.2-beta1, 7428 |
+
+New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
+`com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,
+`TogglePicker`; `assets/primm_plugins/*`; their unit tests; `tools/test_plugins.js`;
+`docs/PLUGINS.md`.

@@ -21,6 +21,7 @@ import org.telegram.ui.Components.UniversalRecyclerView;
 /** Only PrimmGram's settings opt into these surfaces. */
 public abstract class PrimmSettingsFragment extends UniversalFragment {
     private final SparseArray<SegmentedChoice> controls = new SparseArray<>();
+    private final SparseArray<PrimmSlider> sliders = new SparseArray<>();
 
     public static void styleSections(UniversalRecyclerView list) {
         list.adapter.setApplyBackground(false);
@@ -57,6 +58,7 @@ public abstract class PrimmSettingsFragment extends UniversalFragment {
     @Override
     public View createView(Context context) {
         controls.clear();
+        sliders.clear();
         View root = super.createView(context);
         styleSections(listView);
         return root;
@@ -65,6 +67,29 @@ public abstract class PrimmSettingsFragment extends UniversalFragment {
     @Override public void onResume() {
         super.onResume();
         if (listView != null) styleSections(listView);
+    }
+
+    /** Named steps. Without a title the names stand under the track. */
+    protected UItem slider(int id, CharSequence title, String[] labels, int value, Utilities.Callback<Integer> commit) {
+        PrimmSlider control = sliders.get(id);
+        if (control == null || control.getContext() != getContext()) {
+            control = new PrimmSlider(getContext(), title, labels, commit);
+            sliders.put(id, control);
+        }
+        control.bind(value, labels, commit);
+        return UItem.asCustom(control, PrimmSlider.height(title != null)).setId(id);
+    }
+
+    /** Steps 0 to {@code count - 1} with a value written by {@code format}. */
+    protected UItem slider(int id, CharSequence title, int count, int value, Utilities.CallbackReturn<Integer, String> format,
+                           Utilities.Callback<Integer> preview, Utilities.Callback<Integer> commit) {
+        PrimmSlider control = sliders.get(id);
+        if (control == null || control.getContext() != getContext()) {
+            control = new PrimmSlider(getContext(), title, count, commit).format(format).preview(preview);
+            sliders.put(id, control);
+        }
+        control.bind(value, null, commit);
+        return UItem.asCustom(control, PrimmSlider.height(title != null)).setId(id);
     }
 
     protected UItem segments(int id, String[] labels, int value, Utilities.Callback<Integer> commit) {

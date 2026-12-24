@@ -29,7 +29,7 @@ import java.util.ArrayList;
 /** PrimmGram controls shared by accounts on this device. */
 public class ModSettingsActivity extends PrimmSettingsFragment {
     private static final int STYLE = 1, TITLE = 3, SCROLL = 4;
-    private static final int BACKGROUND = 60, BATTERY = 61;
+    private static final int BACKGROUND = 60, BATTERY = 61, PLUGINS = 62;
     private static final int STREAKS = 5, COUNTERS = 6, NEWS = 7, SNOW = 8, SNOW_LEVEL = 10, TRAIL_LEVEL = 11, FONT = 20;
     private AppIconsSelectorCell icons;
     private Prism.PaletteCard paletteCard;
@@ -66,6 +66,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         items.add(UItem.asCustomShadow(paletteCard, 116));
         items.add(UItem.asButton(50, R.drawable.primm_studio, getString(R.string.PgStudio)));
         items.add(UItem.asButton(53, R.drawable.primm_ghost, getString(R.string.PgGhost)));
+        items.add(UItem.asButton(PLUGINS, R.drawable.primm_widget, getString(R.string.PgPlugins)));
         items.add(UItem.asButton(51, R.drawable.primm_wrapped, getString(R.string.PgWrapped)));
         items.add(UItem.asShadow(getString(R.string.PgStudioInfo)));
         items.add(UItem.asHeader(getString(R.string.PrimmDesignTitle)));
@@ -83,7 +84,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         items.add(UItem.asShadow(getString(R.string.PrimmLabelsHint)));
 
         items.add(UItem.asHeader(getString(R.string.PgCamera)));
-        items.add(segments(54, new String[]{getString(R.string.PgCameraSafe), "30 FPS", "60 FPS"},
+        items.add(slider(54, null, new String[]{getString(R.string.PgCameraSafe), "30 FPS", "60 FPS"},
                 CaptureSettings.requested(), CaptureSettings::set));
         items.add(UItem.asButton(56, R.drawable.primm_timer, getString(R.string.PgVideoMedia)));
         items.add(UItem.asButton(55, R.drawable.primm_record, getString(R.string.PgRoundQuality)));
@@ -94,7 +95,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         snow.hideDivider = true;
         items.add(snow);
         if (PrimmGramSettings.snowEnabled()) {
-            items.add(segments(SNOW_LEVEL, new String[]{getString(R.string.PrimmSnowLight),
+            items.add(slider(SNOW_LEVEL, null, new String[]{getString(R.string.PrimmSnowLight),
                     getString(R.string.PrimmSnowMedium), getString(R.string.PrimmSnowHeavy)},
                     PrimmGramSettings.snowDensity(), value -> {
                         if (PrimmGramSettings.snowDensity() != value) PrimmGramSettings.setSnowDensity(value);
@@ -117,7 +118,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
 
         if (Build.VERSION.SDK_INT >= 31) {
             items.add(UItem.asHeader(getString(R.string.PrimmTrail)));
-            items.add(segments(TRAIL_LEVEL, new String[]{getString(R.string.PrimmTrailOff), getString(R.string.PrimmTrailLow),
+            items.add(slider(TRAIL_LEVEL, null, new String[]{getString(R.string.PrimmTrailOff), getString(R.string.PrimmTrailLow),
                     getString(R.string.PrimmTrailMid), getString(R.string.PrimmTrailHigh)}, PrimmGramSettings.trailStrength(),
                     value -> {
                         if (PrimmGramSettings.trailStrength() != value) {
@@ -160,6 +161,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case PLUGINS: presentFragment(new com.primmgram.plugins.PluginsActivity()); return;
             case 56: presentFragment(new CameraEffectsActivity()); return;
             case BATTERY: KeepAlive.openBatterySettings(getContext()); return;
             case BACKGROUND: KeepAlive.setEnabled(!KeepAlive.enabled()); break;

@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-24: avatars follow the shape chosen in Studio.
  */
 
 package org.telegram.messenger;
@@ -326,6 +328,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     private final int[] roundRadius = new int[4];
     private int[] emptyRoundRadius;
     private boolean isRoundRect = true;
+    private boolean avatar;
+    private final int[] avatarRadius = new int[4];
     private Object mark;
 
     private Paint roundPaint;
@@ -590,6 +594,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         if (ignoreImageSet) {
             return;
         }
+        avatar = thumb instanceof AvatarDrawable || isPeerPhoto(imageLocation) || isPeerPhoto(thumbLocation);
         if (crossfadeWithOldImage && setImageBackup != null && setImageBackup.isWebfileSet()) {
             setBackupImage();
         }
@@ -877,7 +882,29 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         setImageBitmap(bitmap != null ? new BitmapDrawable(null, bitmap) : null);
     }
 
+    private static boolean isPeerPhoto(ImageLocation location) {
+        return location != null && location.photoPeer != null;
+    }
+
+    /** The corners as drawn: avatars apply the shape setting, every other image keeps its own radius. */
+    private int[] drawnRadius() {
+        final int level = avatar ? com.primmgram.design.AvatarShape.level() : 0;
+        if (level == 0 || imageW <= 0 || imageH <= 0) {
+            return roundRadius;
+        }
+        for (int a = 0; a < roundRadius.length; a++) {
+            avatarRadius[a] = Math.round(com.primmgram.design.AvatarShape.radius(roundRadius[a], Math.min(imageW, imageH), level));
+        }
+        return avatarRadius;
+    }
+
+    /** A copy for transitions that continue from this image. */
+    public int[] getDrawnRadius() {
+        return getRoundRadius(true) == roundRadius ? drawnRadius().clone() : emptyRoundRadius.clone();
+    }
+
     public void setImageBitmap(Drawable bitmap) {
+        avatar = bitmap instanceof AvatarDrawable || bitmap instanceof VectorAvatarThumbDrawable;
         ImageLoader.getInstance().cancelLoadingForImageReceiver(this, true);
 
         if (crossfadeWithOldImage) {
@@ -1083,7 +1110,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
 
                 } else if (bitmapDrawable instanceof AnimatedFileDrawable) {
                     AnimatedFileDrawable animatedFileDrawable = (AnimatedFileDrawable) drawable;
-                    animatedFileDrawable.setRoundRadius(r);
+                    animatedFileDrawable.setRoundRadius(useRoundRadius ? drawnRadius() : r);
                 } else if (bitmapDrawable.getBitmap() != null && !bitmapDrawable.getBitmap().isRecycled()) {
                     setDrawableShader(drawable, new BitmapShader(bitmapDrawable.getBitmap(), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
                 }
@@ -1287,7 +1314,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             imageW = this.imageW;
             drawRegion = this.drawRegion;
             colorFilter = this.colorFilter;
-            roundRadius = this.roundRadius;
+            roundRadius = drawnRadius();
         }
         if (!useRoundRadius) roundRadius = emptyRoundRadius;
         if (drawable instanceof BitmapDrawable) {
@@ -1296,6 +1323,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                 ((RLottieDrawable) drawable).skipFrameUpdate = skipUpdateFrame;
             } else if (drawable instanceof AnimatedFileDrawable) {
                 ((AnimatedFileDrawable) drawable).skipFrameUpdate = skipUpdateFrame;
+                if (avatar && useRoundRadius && backgroundThreadDrawHolder == null) {
+                    ((AnimatedFileDrawable) drawable).followRoundRadius(roundRadius);
+                }
             }
 
             Paint paint;
@@ -1935,7 +1965,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             } else {
                 animation = getAnimation();
                 lottieDrawable = getLottieAnimation();
-                roundRadius = this.roundRadius;
+                roundRadius = drawnRadius();
                 currentMediaDrawable = this.currentMediaDrawable;
                 mediaShader = this.mediaShader;
                 currentImageDrawable = this.currentImageDrawable;
@@ -3299,8 +3329,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         holder.threadIndex = threadIndex;
         holder.animation = getAnimation();
         holder.lottieDrawable = getLottieAnimation();
+        final int[] drawnRadius = drawnRadius();
         for (int i = 0; i < 4; i++) {
-            holder.roundRadius[i] = roundRadius[i];
+            holder.roundRadius[i] = drawnRadius[i];
         }
         holder.mediaDrawable = currentMediaDrawable;
         holder.mediaShader = mediaShader;

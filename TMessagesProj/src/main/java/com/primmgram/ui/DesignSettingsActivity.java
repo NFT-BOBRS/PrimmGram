@@ -85,7 +85,7 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
         items.add(UItem.asCustom(stylePicker, 410).setId(ID_STYLE));
         if (DesignEngine.isGlass()) {
             items.add(UItem.asHeader(getString(R.string.PrimmGlassTransparency)));
-            items.add(segments(ID_GLASS_LEVEL, new String[]{getString(R.string.PrimmGlassLow),
+            items.add(slider(ID_GLASS_LEVEL, null, new String[]{getString(R.string.PrimmGlassLow),
                     getString(R.string.PrimmGlassMedium), getString(R.string.PrimmGlassHigh)},
                     DesignEngine.glassLevel(), DesignEngine::setGlassLevel));
         }

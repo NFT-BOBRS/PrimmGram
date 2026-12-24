@@ -26,19 +26,19 @@ public final class CameraEffectsActivity extends PrimmSettingsFragment {
         String off = getString(R.string.PgCameraOff);
         String[] levels = {off, "1", "2", "3"};
         items.add(UItem.asHeader(getString(R.string.PgTimer)));
-        items.add(segments(TIMER_ID, new String[]{off, getString(R.string.PgDelay3),
+        items.add(slider(TIMER_ID, null, new String[]{off, getString(R.string.PgDelay3),
                 getString(R.string.PgDelay5), getString(R.string.PgDelay10)}, TIMER.get(), TIMER::set));
         items.add(UItem.asShadow(getString(R.string.PgTimerHint)));
 
         items.add(UItem.asHeader(getString(R.string.PgBlurEdges)));
-        items.add(segments(BLUR_ID, levels, ROUND_BLUR.get(), ROUND_BLUR::set));
+        items.add(slider(BLUR_ID, null, levels, ROUND_BLUR.get(), ROUND_BLUR::set));
         items.add(UItem.asHeader(getString(R.string.PgFaceLight)));
-        items.add(segments(LIGHT_ID, levels, ROUND_LIGHT.get(), ROUND_LIGHT::set));
+        items.add(slider(LIGHT_ID, null, levels, ROUND_LIGHT.get(), ROUND_LIGHT::set));
         items.add(UItem.asSwitchNoIcon(NOISE_ID, getString(R.string.PgNoise)).setChecked(ROUND_NOISE.on()));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.PgSending)));
-        items.add(segments(SEND_ID, new String[]{getString(R.string.PgNormal), getString(R.string.PgFlight),
+        items.add(slider(SEND_ID, null, new String[]{getString(R.string.PgNormal), getString(R.string.PgFlight),
                 getString(R.string.PgSpring)}, SEND.get(), SEND::set));
         items.add(UItem.asShadow(null));
 

@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-24: opening the photo starts from the avatar shape.
  */
 
 package org.telegram.ui;
@@ -263,7 +265,7 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
                 object.dialogId = userId != 0 ? userId : -chatId;
                 object.thumb = object.imageReceiver.getBitmapSafe();
                 object.size = -1;
-                object.radius = avatarImage.getImageReceiver().getRoundRadius(true);
+                object.radius = avatarImage.getImageReceiver().getDrawnRadius();
                 object.scale = avatarContainer.getScaleX();
                 object.canEdit = true;
                 return object;

@@ -6,6 +6,8 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-17: sender names show the sender's chosen colour and badge.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-24: comment avatars follow the avatar shape.
  */
 
 package org.telegram.ui.Cells;
@@ -20975,7 +20977,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                         commentAvatarImages[a].setImageX(ax + toAdd * a);
                         commentAvatarImages[a].setImageY(y - dp(4) + (pinnedBottom ? dp(2) : 0));
                         if (a != commentAvatarImages.length - 1) {
-                            canvas.drawCircle(commentAvatarImages[a].getCenterX(), commentAvatarImages[a].getCenterY(), dp(13), currentBackgroundDrawable.getPaint());
+                            com.primmgram.design.AvatarShape.draw(canvas, commentAvatarImages[a].getCenterX(), commentAvatarImages[a].getCenterY(), dp(13), currentBackgroundDrawable.getPaint());
                         }
                         commentAvatarImages[a].draw(canvas);
                         drawnAvatars = true;

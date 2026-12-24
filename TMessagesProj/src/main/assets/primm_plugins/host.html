@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; connect-src 'none'">
+<script>
+/* PrimmGram plugin host, GPL v2 or later.
+   Every plugin runs in its own worker. A worker has no page, no WebRTC and no Android bridge, and it
+   inherits the policy above, which blocks every network request. */
+'use strict';
+var workers = {}, pending = {};
+var prelude = "'use strict';var primm=(function(){" +
+    "var hooks={},post=self.postMessage.bind(self);" +
+    "self.addEventListener('message',function(e){" +
+    "e.stopImmediatePropagation();var m=e.data;" +
+    "Promise.resolve().then(function(){" +
+    "var f=hooks[m.hook];if(typeof f!=='function')throw new Error('no handler: '+m.hook);" +
+    "return f(m.text,m.settings);" +
+    "}).then(function(r){" +
+    "if(r!==undefined&&r!==null&&typeof r!=='string')throw new Error('the handler must return text');" +
+    "return r;" +
+    "}).then(function(r){" +
+    "post({seq:m.seq,ok:true,text:r===undefined||r===null?null:r});" +
+    "},function(x){post({seq:m.seq,ok:false,text:String(x&&x.message||x).slice(0,300)});});" +
+    "});" +
+    "return Object.freeze({" +
+    "onSend:function(f){hooks.send=f;}," +
+    "action:function(id,f){hooks['action:'+id]=f;}" +
+    "});})();\n";
+
+function finish(seq, ok, text) {
+    if (!pending[seq]) return;
+    delete pending[seq];
+    PrimmHost.result(seq, ok, text === null ? null : String(text));
+}
+function start(id, source) {
+    stop(id);
+    var url = URL.createObjectURL(new Blob([prelude, source], {type: 'text/javascript'}));
+    var worker = new Worker(url);
+    workers[id] = worker;
+    worker.onmessage = function (e) {
+        var m = e.data;
+        // A plugin can only answer the calls that were made to it.
+        if (m && pending[m.seq] === id) finish(m.seq, m.ok === true, typeof m.text === 'string' ? m.text : null);
+    };
+    worker.onerror = function (e) {
+        e.preventDefault();
+        fail(id, e.message || 'error');
+        stop(id);
+    };
+}
+function fail(id, text) {
+    Object.keys(pending).forEach(function (seq) {
+        if (pending[seq] === id) finish(+seq, false, text);
+    });
+}
+function stop(id) {
+    if (workers[id]) workers[id].terminate();
+    delete workers[id];
+    fail(id, 'stopped');
+}
+function call(seq, id, hook, text, settings) {
+    pending[seq] = id;
+    if (!workers[id]) return finish(seq, false, 'stopped');
+    workers[id].postMessage({seq: seq, hook: hook, text: text, settings: settings});
+}
+</script>

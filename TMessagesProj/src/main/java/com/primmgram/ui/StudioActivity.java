@@ -11,6 +11,7 @@ import android.content.SharedPreferences;
 import android.view.View;
 import android.widget.Toast;
 import com.primmgram.PrimmGramSettings;
+import com.primmgram.design.AvatarShape;
 import com.primmgram.design.DesignEngine;
 import com.primmgram.design.Studio;
 import com.primmgram.design.Studio.Option;
@@ -27,7 +28,8 @@ import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.LanguageSelectActivity;
 
 public class StudioActivity extends PrimmSettingsFragment {
-    private static final int STYLE=1, EXPORT=2, IMPORT=3, TRANSLATE=4, LANG=5, ENABLE=6, GLASS=7;
+    private static final int STYLE=1, EXPORT=2, IMPORT=3, TRANSLATE=4, LANG=5, ENABLE=6, GLASS=7, AVATARS=8, SWITCHES=9;
+    private static final int AVATAR_STEP=5;
     private static final int OPTIONS=100;
     private static final Option[] choices = {CORNER, SPEED, BLUR, WALL, SHAPE, FILL, EFFECT, ORDER, ICON, HIDE, DOUBLE, MUSIC};
     private static final int[] titles = {R.string.PgCorner,R.string.PgSpeed,R.string.PgBlur,R.string.PgWall,
@@ -37,6 +39,8 @@ public class StudioActivity extends PrimmSettingsFragment {
             R.string.PgShapes,R.string.PgFinishes,R.string.PgEffects,0,R.string.PgIconList,0,R.string.PgShortcuts,0};
     private StudioArt.Preview preview;
     private SwipeGestureSettingsView swipe;
+    private AvatarPreview avatars;
+    private TogglePicker toggles;
 
     @Override protected CharSequence getTitle() { return getString(R.string.PgStudio); }
 
@@ -50,7 +54,9 @@ public class StudioActivity extends PrimmSettingsFragment {
         if (lists[index] == 0) {
             items.add(UItem.asSwitchNoIcon(OPTIONS+index, title).setChecked(option.get() == 1));
         } else {
-            items.add(UItem.asButton(OPTIONS+index,title,getString(lists[index]).split(",")[option.get()]));
+            UItem item = slider(OPTIONS+index,title,getString(lists[index]).split(","),option.get(),value -> change(option,value));
+            item.view.setOnLongClickListener(v -> pin(index));
+            items.add(item);
         }
     }
 
@@ -63,19 +69,40 @@ public class StudioActivity extends PrimmSettingsFragment {
             preview = new StudioArt.Preview(getContext());
             preview.setContentDescription(getString(R.string.PgPreview));
             preview.setOnClickListener(v -> change(Studio.wallpaper(), (Studio.wallpaper().get() + 1) % 5));
+            avatars = new AvatarPreview(getContext(), currentAccount);
+            toggles = new TogglePicker(getContext(), value -> { if (SWITCH.get() != value) change(SWITCH, value); });
             swipe = new SwipeGestureSettingsView(getContext(),currentAccount);
         }
         preview.invalidate();
         items.add(UItem.asCustomShadow(preview, 132));
         items.add(UItem.asButton(STYLE, R.drawable.primm_settings_design, getString(R.string.PgTheme),StylePicker.currentName()));
         items.add(UItem.asShadow(getString(R.string.PgPreview)));
+        items.add(UItem.asHeader(getString(R.string.PgAvatars)));
+        items.add(UItem.asCustom(avatars, 80).setId(41));
+        items.add(slider(AVATARS, getString(R.string.PgSquareness), 100/AVATAR_STEP+1, AVATAR.get()/AVATAR_STEP,
+                step -> step == 0 ? getString(R.string.PgAvatarRound) : step == 100/AVATAR_STEP ? getString(R.string.PgAvatarSquare) : step*AVATAR_STEP+"%",
+                step -> {
+                    AvatarShape.preview(step*AVATAR_STEP);
+                    avatars.invalidate();
+                },
+                step -> {
+                    AVATAR.set(step*AVATAR_STEP);
+                    AvatarShape.preview(-1);
+                    avatars.invalidate();
+                }));
+        items.add(UItem.asShadow(getString(R.string.PgAvatarInfo)));
+        items.add(UItem.asHeader(getString(R.string.PgSwitches)));
+        toggles.refresh();
+        items.add(UItem.asCustom(toggles, 112).setId(42));
+        items.add(slider(SWITCHES, null, getString(R.string.PgSwitchList).split(","), SWITCH.get(), value -> change(SWITCH, value)));
+        items.add(UItem.asShadow(getString(R.string.PgSwitchInfo)));
         items.add(UItem.asHeader(getString(R.string.PgFav)));
         for (int i=0; i<choices.length; i++) if (pins().getBoolean(choices[i].name(),false)) row(items,i);
         items.add(UItem.asShadow(getString(R.string.PgFavHint)));
         items.add(UItem.asHeader(getString(R.string.PgPersonal)));
         group(items,0,6);
         items.add(UItem.asHeader(getString(R.string.PrimmGlassTransparency)));
-        items.add(segments(GLASS,new String[]{getString(R.string.PrimmGlassLow),getString(R.string.PrimmGlassMedium),
+        items.add(slider(GLASS, null, new String[]{getString(R.string.PrimmGlassLow),getString(R.string.PrimmGlassMedium),
                 getString(R.string.PrimmGlassHigh)},DesignEngine.glassLevel(),DesignEngine::setGlassLevel));
         items.add(UItem.asShadow(getString(R.string.PgBlurHint)));
         items.add(UItem.asSwitchNoIcon(ENABLE,getString(R.string.PgWeatherOn)).setChecked(PrimmGramSettings.snowEnabled()));
@@ -130,8 +157,16 @@ public class StudioActivity extends PrimmSettingsFragment {
         update();
     }
 
+    @Override public void onPause() {
+        super.onPause();
+        AvatarShape.preview(-1);
+    }
+
     @Override protected boolean onLongClick(UItem item,View v,int pos,float x,float y) {
-        int i=item.id-OPTIONS;
+        return pin(item.id-OPTIONS);
+    }
+
+    private boolean pin(int i) {
         if(i<0 || i>=choices.length) return false;
         String key=choices[i].name();
         pins().edit().putBoolean(key,!pins().getBoolean(key,false)).apply();
@@ -148,18 +183,7 @@ public class StudioActivity extends PrimmSettingsFragment {
     @Override protected void onClick(UItem item,View view,int pos,float x,float y) {
         int i=item.id-OPTIONS;
         if (i>=0 && i<choices.length) {
-            Option option=choices[i] == WALL ? Studio.wallpaper() : choices[i];
-            if(lists[i]==0) change(option,1-option.get());
-            else {
-                String[] labels=getString(lists[i]).split(",");
-                labels[option.get()]="✓  "+labels[option.get()];
-                AlertDialog.Builder b=new AlertDialog.Builder(getContext());
-                b.setTitle(getString(titles[i]));
-                b.setItems(labels,(dlg,index)->{
-                    if(index>=0 && index<labels.length) change(option,index);
-                });
-                showDialog(b.create());
-            }
+            if(lists[i]==0) change(choices[i],1-choices[i].get());
             return;
         }
         switch(item.id) {

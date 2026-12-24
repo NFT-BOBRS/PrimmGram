@@ -6,6 +6,8 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-17: Material surfaces; name colours and badges.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-24: the profile photo follows the avatar shape.
  */
 
 package org.telegram.ui;
@@ -861,7 +863,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 object.thumb = object.imageReceiver.getBitmapSafe();
                 object.size = -1;
-                object.radius = anchorView.getImageReceiver().getRoundRadius(true);
+                object.radius = anchorView.getImageReceiver().getDrawnRadius();
                 object.scale = fromCarousel ? 1f : avatarContainer.getScaleX();
                 object.canEdit = userId == getUserConfig().clientUserId;
                 object.fadeIn = !fromCarousel && avatarContainer.getScaleX() > 0.96f;
@@ -1095,7 +1097,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
             ImageReceiver imageReceiver = animatedEmojiDrawable != null ? animatedEmojiDrawable.getImageReceiver() : this.imageReceiver;
 
+            final int shape = com.primmgram.design.AvatarShape.level();
             int r = /*isMetaballWorking && !hasStories ? roundRadiusCollapse : */roundRadiusExpand;
+            if (shape > 0) {
+                r = Math.round(com.primmgram.design.AvatarShape.radius(r, thisWidth - 2 * inset, shape));
+            }
             if (r > 0) {
                 clipPath.rewind();
                 AndroidUtilities.rectTmp.set(inset, inset, thisWidth - inset, thisHeight - inset);
@@ -1155,7 +1161,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 } else {
                     rect.set(0f, 0f, thisWidth, thisHeight);
                     placeholderPaint.setAlpha((int) (alpha * foregroundAlpha * 255f));
-                    final int radius = foregroundImageReceiver.getRoundRadius()[0];
+                    final float radius = com.primmgram.design.AvatarShape.radius(foregroundImageReceiver.getRoundRadius()[0], thisWidth, shape);
                     canvas.drawRoundRect(rect, radius, radius, placeholderPaint);
                 }
             }

@@ -6,6 +6,8 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-17 to 2026-12-20: gradient avatars and style-dependent initials.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-24: avatar shape chosen in Studio.
  */
 
 package org.telegram.ui.Components;
@@ -661,8 +663,13 @@ public class AvatarDrawable extends Drawable {
                 canvas.rotate(-45, size / 2.0f, size / 2.0f);
             }
             if (avatarType == AVATAR_TYPE_NORMAL && !rotate45Background && !drawDeleted
-                    && customIconDrawable == null && com.primmgram.design.DesignEngine.isPixel()) {
+                    && customIconDrawable == null && com.primmgram.design.DesignEngine.isPixel()
+                    && com.primmgram.design.AvatarShape.level() == 0) {
                 com.primmgram.ui.PixelArt.box(canvas,backgroundPaint,0,0,size,size,Math.max(1,size/9));
+            } else if (!rotate45Background && com.primmgram.design.AvatarShape.level() > 0) {
+                final float corner = com.primmgram.design.AvatarShape.radius(
+                        roundRadius > 0 ? roundRadius : size / 2f, size, com.primmgram.design.AvatarShape.level());
+                canvas.drawRoundRect(0, 0, size, size, corner, corner, backgroundPaint);
             } else if (roundRadius > 0) {
                 AndroidUtilities.rectTmp.set(0, 0, size, size);
                 canvas.drawRoundRect(AndroidUtilities.rectTmp, roundRadius, roundRadius, backgroundPaint);
@@ -677,7 +684,7 @@ public class AvatarDrawable extends Drawable {
         if (avatarType == AVATAR_TYPE_ARCHIVED) {
             if (archivedAvatarProgress != 0) {
                 backgroundPaint.setColor(ColorUtils.setAlphaComponent(getThemedColor(Theme.key_avatar_backgroundArchived), alpha));
-                canvas.drawCircle(size / 2.0f, size / 2.0f, size / 2.0f * archivedAvatarProgress, backgroundPaint);
+                com.primmgram.design.AvatarShape.draw(canvas, size / 2.0f, size / 2.0f, size / 2.0f * archivedAvatarProgress, backgroundPaint);
                 if (Theme.dialogs_archiveAvatarDrawableRecolored) {
                     Theme.dialogs_archiveAvatarDrawable.beginApplyLayerColors();
                     Theme.dialogs_archiveAvatarDrawable.setLayerColor("Arrow1", Theme.getNonAnimatedColor(Theme.key_avatar_backgroundArchived));

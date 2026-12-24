@@ -1,5 +1,24 @@
 # PrimmGram development log
 
+## 2026-12-24: 1.2 beta
+
+**Done**
+- Switches and sliders on one spring model (`BallMotion`) and one renderer (`BallArt`).
+- Avatar squareness, applied where avatars are drawn. The stored radius of an image is unchanged, so
+  transitions to the photo viewer and the profile keep working from the same numbers.
+- Plugins: each runs in its own Web Worker inside an invisible WebView with an opaque origin, a
+  content security policy without network and no bridge to Android.
+
+**Verified**
+- Java compiles, app resources and manifest build, unit tests pass.
+- `node tools/test_plugins.js` in desktop Chromium: bundled plugins, blocked network, storage and
+  WebRTC, plugins that hang, fail or do not parse.
+- Switches, sliders and story rings rendered with Android's graphics code on a computer.
+
+**Not verified yet**
+- Everything on a phone: touch, smoothness, avatars on every screen, the sandbox in Android's
+  WebView, installing a plugin.
+
 ## 2026-12-24: Review of 1.1
 
 **Done**

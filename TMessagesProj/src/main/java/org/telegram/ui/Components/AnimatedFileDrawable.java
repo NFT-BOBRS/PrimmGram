@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-24: video avatars follow the avatar shape.
  */
 
 package org.telegram.ui.Components;
@@ -1112,6 +1114,13 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
         if (actualDrawRect.left != x || actualDrawRect.top != y || actualDrawRect.right != right || actualDrawRect.bottom != bottom) {
             actualDrawRect.set(x, y, right, bottom);
             invalidatePath = true;
+        }
+    }
+
+    /** Video avatars follow the size and shape they are drawn with, except while the photo viewer owns the radius. */
+    public void followRoundRadius(int[] value) {
+        if (secondParentViews.isEmpty() && !java.util.Arrays.equals(roundRadius, value)) {
+            setRoundRadius(value);
         }
     }
 

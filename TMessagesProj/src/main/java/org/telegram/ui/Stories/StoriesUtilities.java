@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-24: story rings follow the avatar shape.
 package org.telegram.ui.Stories;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -132,6 +133,11 @@ public class StoriesUtilities {
         int unreadState = 0;
         boolean showProgress = storiesController.isLoading(dialogId);
         boolean isForum = ChatObject.isForum(UserConfig.selectedAccount, dialogId) && !params.isDialogStoriesCell;
+        final int shape = com.primmgram.design.AvatarShape.level();
+        ringCorner = shape == 0 ? -1 : (isForum ? 0.64f : 1f) * (100 - shape) / 100f;
+        if (shape > 0) {
+            isForum = false; // the shaped ring below covers topic groups as well
+        }
         if (params.drawHiddenStoriesAsSegments) {
             hasStories = storiesController.hasHiddenStories();
         }
@@ -599,16 +605,16 @@ public class StoriesUtilities {
         view.invalidate();
 
         if (params.inc) {
-            canvas.drawArc(rectTmp, params.globalAngle, 360 * params.sweepAngle, false, paint);
+            drawRing(canvas, rectTmp, params.globalAngle, 360 * params.sweepAngle, paint);
         } else {
-            canvas.drawArc(rectTmp, params.globalAngle + 360, -360 * (params.sweepAngle), false, paint);
+            drawRing(canvas, rectTmp, params.globalAngle + 360, -360 * (params.sweepAngle), paint);
         }
 
         for (int i = 0; i < ANIMATION_SEGMENT_COUNT; i++) {
             float startAngle = i * len + 10;
             float endAngle = startAngle + len - 10;
             float segmentLen = endAngle - startAngle;
-            canvas.drawArc(rectTmp, params.globalAngle + startAngle, segmentLen, false, paint);
+            drawRing(canvas, rectTmp, params.globalAngle + startAngle, segmentLen, paint);
         }
     }
 
@@ -661,6 +667,52 @@ public class StoriesUtilities {
         }
     }
 
+    /** Corner of the ring as a share of half its size, or -1 for a circle. */
+    private static float ringCorner = -1;
+    private static final Path ringPath = new Path(), ringPart = new Path();
+    private static final PathMeasure ringMeasure = new PathMeasure();
+
+    /** Canvas.drawArc for a ring of any avatar shape. The path starts at the top, at -90 degrees. */
+    private static void drawRing(Canvas canvas, RectF rect, float startAngle, float sweepAngle, Paint paint) {
+        if (ringCorner < 0) {
+            canvas.drawArc(rect, startAngle, sweepAngle, false, paint);
+            return;
+        }
+        if (sweepAngle < 0) {
+            startAngle += sweepAngle;
+            sweepAngle = -sweepAngle;
+        }
+        if (sweepAngle == 0) {
+            return;
+        }
+        final float r = Math.max(dp(2), rect.width() / 2f * ringCorner), d = 2 * r;
+        ringPath.rewind();
+        ringPath.moveTo(rect.centerX(), rect.top);
+        ringPath.lineTo(rect.right - r, rect.top);
+        ringPath.arcTo(rect.right - d, rect.top, rect.right, rect.top + d, -90, 90, false);
+        ringPath.lineTo(rect.right, rect.bottom - r);
+        ringPath.arcTo(rect.right - d, rect.bottom - d, rect.right, rect.bottom, 0, 90, false);
+        ringPath.lineTo(rect.left + r, rect.bottom);
+        ringPath.arcTo(rect.left, rect.bottom - d, rect.left + d, rect.bottom, 90, 90, false);
+        ringPath.lineTo(rect.left, rect.top + r);
+        ringPath.arcTo(rect.left, rect.top, rect.left + d, rect.top + d, 180, 90, false);
+        ringPath.close();
+        if (sweepAngle >= 360) {
+            canvas.drawPath(ringPath, paint);
+            return;
+        }
+        ringMeasure.setPath(ringPath, false);
+        final float length = ringMeasure.getLength();
+        float from = ((startAngle + 90) % 360 + 360) % 360 / 360f;
+        final float to = from + sweepAngle / 360f;
+        ringPart.rewind();
+        ringMeasure.getSegment(length * from, length * Math.min(1, to), ringPart, true);
+        if (to > 1) {
+            ringMeasure.getSegment(0, length * (to - 1), ringPart, false);
+        }
+        canvas.drawPath(ringPart, paint);
+    }
+
     private static final RectF forumRect = new RectF();
 
     private static void drawCircleInternal(Canvas canvas, View view, AvatarStoryParams params, Paint paint, boolean isForum) {
@@ -671,9 +723,13 @@ public class StoriesUtilities {
             return;
         }
         if (params.progressToArc == 0) {
+            if (ringCorner >= 0) {
+                drawRing(canvas, rectTmp, -90, 360, paint);
+                return;
+            }
             canvas.drawCircle(rectTmp.centerX(), rectTmp.centerY(), rectTmp.width() / 2f, paint);
         } else {
-            canvas.drawArc(rectTmp, 360 + params.progressToArc / 2f, 360 - params.progressToArc, false, paint);
+            drawRing(canvas, rectTmp, 360 + params.progressToArc / 2f, 360 - params.progressToArc, paint);
         }
     }
 
@@ -717,7 +773,7 @@ public class StoriesUtilities {
             } else if (params.isFirst) {
                 drawArcExcludeArc(canvas, rectTmp, paint, startAngle, endAngle, -params.progressToArc / 2, params.progressToArc / 2);
             } else {
-                canvas.drawArc(rectTmp, startAngle, endAngle - startAngle, false, paint);
+                drawRing(canvas, rectTmp, startAngle, endAngle - startAngle, paint);
             }
         } else {
             if (params.isLast) {
@@ -1054,19 +1110,19 @@ public class StoriesUtilities {
         if (startAngle < excludeStartAngle && endAngle < excludeStartAngle + len) {
             float endAngle2 = Math.min(endAngle, excludeStartAngle);
             drawn = true;
-            canvas.drawArc(rect, startAngle, endAngle2 - startAngle, false, paint);
+            drawRing(canvas, rect, startAngle, endAngle2 - startAngle, paint);
         }
 
         startAngle = Math.max(startAngle, excludeAndAngle);
         endAngle = Math.min(endAngle, 360 + excludeStartAngle);
         if (endAngle < startAngle) {
             if (!drawn && !(originalStart > excludeStartAngle && originalEnd < excludeAndAngle)) {
-                canvas.drawArc(rect, originalStart, originalEnd - originalStart, false, paint);
+                drawRing(canvas, rect, originalStart, originalEnd - originalStart, paint);
             }
             return;
         }
 
-        canvas.drawArc(rect, startAngle, endAngle - startAngle, false, paint);
+        drawRing(canvas, rect, startAngle, endAngle - startAngle, paint);
     }
 
     public static boolean isExpired(int currentAccount, TL_stories.StoryItem storyItem) {

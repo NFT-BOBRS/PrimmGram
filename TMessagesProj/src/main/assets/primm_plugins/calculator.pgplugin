@@ -1,0 +1,61 @@
+// ==PrimmPlugin==
+// @id             primmgram.calculator
+// @name           Calculator
+// @name:ru        Калькулятор
+// @version        1.0
+// @author         PrimmGram
+// @description    Send =12*(3+4) and the message becomes 12*(3+4) = 84.
+// @description:ru Отправьте =12*(3+4), и сообщение превратится в 12*(3+4) = 84.
+// @send
+// @slider         digits | 0 | 8 | 1 | 2 | Digits after the point | Знаков после запятой
+// ==/PrimmPlugin==
+
+function calculate(source) {
+    var s = source.replace(/\s+/g, '').replace(/,/g, '.').replace(/[×х]/g, '*').replace(/[÷:]/g, '/');
+    var at = 0;
+    function atom() {
+        if (s[at] === '-') { at++; return -power(); }
+        if (s[at] === '(') {
+            at++;
+            var inner = sum();
+            if (s[at++] !== ')') throw 0;
+            return inner;
+        }
+        var number = /^\d+(\.\d+)?/.exec(s.slice(at));
+        if (!number) throw 0;
+        at += number[0].length;
+        return parseFloat(number[0]);
+    }
+    function power() {
+        var base = atom();
+        if (s[at] === '^') { at++; return Math.pow(base, power()); }
+        return base;
+    }
+    function product() {
+        var value = power();
+        while (s[at] === '*' || s[at] === '/') {
+            if (s[at++] === '*') value *= power(); else value /= power();
+        }
+        return value;
+    }
+    function sum() {
+        var value = product();
+        while (s[at] === '+' || s[at] === '-') {
+            if (s[at++] === '+') value += product(); else value -= product();
+        }
+        return value;
+    }
+    var result = sum();
+    if (at !== s.length || !isFinite(result)) throw 0;
+    return result;
+}
+
+primm.onSend(function (text, settings) {
+    if (text[0] !== '=' || text.length > 200) return null;
+    var expression = text.slice(1).trim();
+    try {
+        return expression + ' = ' + Number(calculate(expression).toFixed(settings.digits));
+    } catch (e) {
+        return null; // Not an expression: the message is sent as it is.
+    }
+});

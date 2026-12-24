@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-23: rebuilt on PrimmGram settings components with 720p, 1080p and 60 fps choices.
+// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-24: rebuilt on PrimmGram settings components with 720p, 1080p and 60 fps choices.
 package org.telegram.ui;
 
 import android.view.View;
@@ -21,12 +21,11 @@ import static org.telegram.messenger.LocaleController.getString;
 
 /** Recording quality uses the same controls as camera effects and Studio. */
 public class RoundVideoSettingsActivity extends PrimmSettingsFragment {
-    private static final int OUTPUT = 1, SOURCE = 2, FPS = 3, BITRATE = 4, COMPOSITION = 5, RATE = 10;
+    private static final int OUTPUT = 1, SOURCE = 2, FPS = 3, BITRATE = 4, COMPOSITION = 5;
     private static final OutputResolution[] OUTPUTS = {
             OutputResolution.P360, OutputResolution.P480, OutputResolution.P720, OutputResolution.P1080
     };
     private static final int[] BITRATES = {750_000, 1_000_000, 1_200_000, 2_000_000, 4_000_000, 8_000_000};
-    private boolean bitrateExpanded;
 
     @Override protected CharSequence getTitle() {
         return getString(R.string.PgRoundQuality);
@@ -34,21 +33,21 @@ public class RoundVideoSettingsActivity extends PrimmSettingsFragment {
 
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader(getString(R.string.PgQualityOutput)));
-        items.add(segments(OUTPUT, new String[]{"360p", "480p", "720p", "1080p"},
+        items.add(slider(OUTPUT, null, new String[]{"360p", "480p", "720p", "1080p"},
                 Arrays.asList(OUTPUTS).indexOf(SharedSettings.roundVideoOutputResolution.get()), index -> {
                     SharedSettings.roundVideoOutputResolution.set(OUTPUTS[index]);
                     // An unset bitrate follows both resolution and frame rate.
                     listView.adapter.update(true);
                 }));
         items.add(UItem.asHeader(getString(R.string.PgSource)));
-        items.add(segments(SOURCE, new String[]{getString(R.string.PgSourceHigh),
+        items.add(slider(SOURCE, null, new String[]{getString(R.string.PgSourceHigh),
                 getString(R.string.PgSourceMed), getString(R.string.PgSourceLow)},
                 SharedSettings.roundVideoCameraResolution.get().ordinal(),
                 index -> SharedSettings.roundVideoCameraResolution.set(CameraResolution.values()[index])));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.PgRate)));
-        items.add(segments(FPS, new String[]{"30 FPS", "60 FPS"},
+        items.add(slider(FPS, null, new String[]{"30 FPS", "60 FPS"},
                 SharedSettings.preferredRoundVideoFrameRate() == FrameRate.FPS_60 ? 1 : 0, index -> {
                     SharedSettings.roundVideoFrameRate.set(index == 0 ? FrameRate.FPS_30 : FrameRate.FPS_60);
                     listView.adapter.update(true);
@@ -56,12 +55,13 @@ public class RoundVideoSettingsActivity extends PrimmSettingsFragment {
         items.add(UItem.asShadow(getString(R.string.PgRateHint)));
 
         int bitrate = SharedSettings.preferredRoundVideoBitrate();
-        items.add(UItem.asButton(BITRATE, getString(R.string.PgBitrate), formatBitrate(bitrate)));
-        if (bitrateExpanded) {
-            for (int i = 0; i < BITRATES.length; i++) {
-                items.add(UItem.asRadio(RATE + i, formatBitrate(BITRATES[i])).setChecked(bitrate == BITRATES[i]));
-            }
+        int nearest = 0;
+        for (int i = 1; i < BITRATES.length; i++) {
+            if (Math.abs(BITRATES[i] - bitrate) < Math.abs(BITRATES[nearest] - bitrate)) nearest = i;
         }
+        items.add(slider(BITRATE, getString(R.string.PgBitrate), BITRATES.length, nearest,
+                index -> formatBitrate(BITRATES[index]), null,
+                index -> SharedSettings.roundVideoVideoBitrate.set(BITRATES[index])));
         items.add(UItem.asShadow(null));
         if (BuildConfig.DEBUG_PRIVATE_VERSION) {
             items.add(UItem.asHeader(getString(R.string.RoundVideoComposition)));
@@ -72,12 +72,7 @@ public class RoundVideoSettingsActivity extends PrimmSettingsFragment {
     }
 
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == BITRATE) {
-            bitrateExpanded = !bitrateExpanded;
-        } else if (item.id >= RATE && item.id < RATE + BITRATES.length) {
-            SharedSettings.roundVideoVideoBitrate.set(BITRATES[item.id - RATE]);
-            bitrateExpanded = false;
-        } else if (item.id == COMPOSITION && BuildConfig.DEBUG_PRIVATE_VERSION) {
+        if (item.id == COMPOSITION && BuildConfig.DEBUG_PRIVATE_VERSION) {
             SharedSettings.roundVideoComposition.set(!SharedSettings.roundVideoComposition.get());
         } else {
             return;

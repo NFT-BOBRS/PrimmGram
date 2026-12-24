@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-24: cutouts and rings follow the avatar shape.
 package org.telegram.ui.Components;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -511,7 +512,7 @@ public class AvatarsDrawable {
                     }
                     storiesTools.setBounds(0, 0, parent.getMeasuredHeight(), dp(40));
                     storiesTools.paint.setAlpha((int) (255 * alpha));
-                    canvas.drawCircle(imageReceiver.getCenterX(), imageReceiver.getCenterY(), rad, storiesTools.paint);
+                    com.primmgram.design.AvatarShape.draw(canvas, imageReceiver.getCenterX(), imageReceiver.getCenterY(), rad, storiesTools.paint);
                     if (needRestore) {
                         canvas.restore();
                     }
@@ -575,7 +576,7 @@ public class AvatarsDrawable {
                 float avatarScale = 1f;
                 if (a != states.length - 1 || drawStoriesCircle) {
                     if (currentStyle == 1 || currentStyle == 3 || currentStyle == 5) {
-                        canvas.drawCircle(imageReceiver.getCenterX(), imageReceiver.getCenterY(), dp(13), xRefP);
+                        com.primmgram.design.AvatarShape.draw(canvas, imageReceiver.getCenterX(), imageReceiver.getCenterY(), dp(13), xRefP);
                         if (states[a].wavesDrawable == null) {
                             if (currentStyle == 5) {
                                 states[a].wavesDrawable = new GroupCallUserCell.AvatarWavesDrawable(dp(14), dp(16));
@@ -603,7 +604,7 @@ public class AvatarsDrawable {
                         }
                         avatarScale = states[a].wavesDrawable.getAvatarScale();
                     } else if (currentStyle == 4 || currentStyle == STYLE_GROUP_CALL_TOOLTIP) {
-                        canvas.drawCircle(imageReceiver.getCenterX(), imageReceiver.getCenterY(), dp(17), xRefP);
+                        com.primmgram.design.AvatarShape.draw(canvas, imageReceiver.getCenterX(), imageReceiver.getCenterY(), dp(17), xRefP);
                         if (states[a].wavesDrawable == null) {
                             states[a].wavesDrawable = new GroupCallUserCell.AvatarWavesDrawable(dp(17), dp(21));
                         }
@@ -639,13 +640,13 @@ public class AvatarsDrawable {
                     } else {
                         float rad = getSize() / 2f + strokeWidth;
                         if (useAlphaLayer) {
-                            canvas.drawCircle(imageReceiver.getCenterX(), imageReceiver.getCenterY(), rad, xRefP);
+                            com.primmgram.design.AvatarShape.draw(canvas, imageReceiver.getCenterX(), imageReceiver.getCenterY(), rad, xRefP);
                         } else {
                             int paintAlpha = paint.getAlpha();
                             if (alpha != 1f) {
                                 paint.setAlpha((int) (paintAlpha * alpha));
                             }
-                            canvas.drawCircle(imageReceiver.getCenterX(), imageReceiver.getCenterY(), rad, paint);
+                            com.primmgram.design.AvatarShape.draw(canvas, imageReceiver.getCenterX(), imageReceiver.getCenterY(), rad, paint);
                             if (alpha != 1f) {
                                 paint.setAlpha(paintAlpha);
                             }

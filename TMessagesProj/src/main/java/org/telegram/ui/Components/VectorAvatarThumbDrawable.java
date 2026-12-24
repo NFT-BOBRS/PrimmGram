@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-24: avatar shape chosen in Studio.
 package org.telegram.ui.Components;
 
 import android.graphics.Canvas;
@@ -120,7 +121,8 @@ public class VectorAvatarThumbDrawable extends Drawable implements AnimatedEmoji
         if (roundRadius == 0) {
             canvas.drawRect(getBounds(), gradientTools.paint);
         } else {
-            canvas.drawRoundRect(gradientTools.bounds, roundRadius, roundRadius, gradientTools.paint);
+            final float corner = com.primmgram.design.AvatarShape.radius(roundRadius, getBounds().width(), com.primmgram.design.AvatarShape.level());
+            canvas.drawRoundRect(gradientTools.bounds, corner, corner, gradientTools.paint);
         }
         int cx = getBounds().centerX();
         int cy = getBounds().centerY();

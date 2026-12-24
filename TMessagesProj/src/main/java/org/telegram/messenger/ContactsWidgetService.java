@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-24: avatar shape chosen in Studio.
 package org.telegram.messenger;
 
 import android.app.Activity;
@@ -171,7 +172,8 @@ class ContactsRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactor
                         canvas.scale(scale, scale);
                         roundPaint.setShader(shader);
                         bitmapRect.set(0, 0, bitmap.getWidth(), bitmap.getHeight());
-                        canvas.drawRoundRect(bitmapRect, bitmap.getWidth(), bitmap.getHeight(), roundPaint);
+                        final float corner = com.primmgram.design.AvatarShape.radius(bitmap.getWidth(), bitmap.getWidth(), com.primmgram.design.AvatarShape.level());
+                canvas.drawRoundRect(bitmapRect, corner, corner, roundPaint);
                         canvas.restore();
                     }
                     canvas.setBitmap(null);

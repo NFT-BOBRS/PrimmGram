@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-24: cutouts follow the avatar shape.
 package org.telegram.ui.Cells;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -633,7 +634,7 @@ public class ChannelRecommendationsCell {
                 final float x = width / 2f - dp(7) * (avatarImageReceiver.length - 1) / 2f + i * dp(7);
                 final float y = dp(10) + avatarSize() / 2f;
                 if (avatarImageReceiver.length > 1) {
-                    canvas.drawCircle(x, y, avatarSize() / 2f, subscribersStrokePaint);
+                    com.primmgram.design.AvatarShape.draw(canvas, x, y, avatarSize() / 2f, subscribersStrokePaint);
                 }
                 avatarImageReceiver[i].setImageCoords(
                     x - avatarSize() / 2f,

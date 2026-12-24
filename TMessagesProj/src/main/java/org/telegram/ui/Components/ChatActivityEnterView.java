@@ -8,6 +8,8 @@
  * Modified for PrimmGram: Material send and voice buttons (rounded squares at rest).
  *
  * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-20: style-dependent composer corners and send button; chat font.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-24: plugins may change plain text before it is sent.
  */
 
 package org.telegram.ui.Components;
@@ -11773,6 +11775,42 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
     }
 
+    private boolean pluginsRunning, pluginsDone;
+
+    /** True when plugins took the text; it is then sent again with their answer. */
+    private boolean sendThroughPlugins(CharSequence message, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars) {
+        if (pluginsRunning) {
+            return true;
+        }
+        if (pluginsDone || messageEditText == null || TextUtils.isEmpty(message) || DialogObject.isEncryptedDialog(dialog_id)
+                || !com.primmgram.plugins.PluginUi.isPlain(message) || !com.primmgram.plugins.Plugins.handlesSending()) {
+            return false;
+        }
+        final String original = message.toString();
+        pluginsRunning = true;
+        com.primmgram.plugins.Plugins.onSend(original, (text, failed, error) -> {
+            pluginsRunning = false;
+            // The chat was closed or the text was edited meanwhile: nothing is sent behind the person's back.
+            if (messageEditText == null || !isAttachedToWindow() || !original.contentEquals(messageEditText.getTextToUse())) {
+                return;
+            }
+            if (failed != null) {
+                com.primmgram.plugins.PluginUi.sendingFailed(parentFragment, failed, error);
+                return;
+            }
+            if (!original.equals(text)) {
+                setFieldText(Emoji.replaceEmoji(text, messageEditText.getPaint().getFontMetricsInt(), false));
+            }
+            pluginsDone = true;
+            try {
+                sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, false);
+            } finally {
+                pluginsDone = false;
+            }
+        });
+        return true;
+    }
+
     protected boolean sendMessageInternal(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, boolean allowConfirm) {
         final boolean allowConfirmFinal = allowConfirm && !animatorEphemeralMessageVisibility.getValue();
 
@@ -11893,6 +11931,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
             }
             if (checkPremiumAnimatedEmoji(currentAccount, dialog_id, parentFragment, null, message)) {
+                return;
+            }
+            if (sendThroughPlugins(message, notify, scheduleDate, scheduleRepeatPeriod, payStars)) {
                 return;
             }
             if (processSendingText(message, notify, scheduleDate, scheduleRepeatPeriod, payStars)) {

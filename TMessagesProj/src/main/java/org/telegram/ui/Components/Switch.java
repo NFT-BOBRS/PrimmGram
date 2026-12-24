@@ -8,6 +8,8 @@
  * Modified for PrimmGram: Material 3 switch under Material 3 Expressive (see drawMaterial).
  *
  * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-22: Material switches with icons; Pixel style switch.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-24: switches with a spring, growth under the finger and glass, chosen in Studio.
  */
 
 package org.telegram.ui.Components;
@@ -57,6 +59,11 @@ public class Switch extends View implements Theme.Colorable {
     private RectF rectF;
 
     private float progress;
+
+    private static final long PULSE_MS = 170;
+    private final com.primmgram.design.BallMotion ball = new com.primmgram.design.BallMotion(0);
+    private com.primmgram.ui.BallArt ballArt;
+    private long pulseEnd;
     private ObjectAnimator checkAnimator;
     private ObjectAnimator iconAnimator;
 
@@ -274,12 +281,19 @@ public class Switch extends View implements Theme.Colorable {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         attachedToWindow = true;
+        if (com.primmgram.ui.BallArt.look() != null && getParent() instanceof android.view.ViewGroup) {
+            // The ball is taller than this view while it is pressed.
+            ((android.view.ViewGroup) getParent()).setClipChildren(false);
+        }
     }
 
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         attachedToWindow = false;
+        pulseEnd = 0;
+        ball.press(false);
+        ball.settle();
     }
 
     public void setOnCheckedChangeListener(OnCheckedChangeListener listener) {
@@ -295,9 +309,17 @@ public class Switch extends View implements Theme.Colorable {
             isChecked = checked;
             if (attachedToWindow && animated) {
                 animateToCheckedState(checked);
+                ball.moveTo(checked ? 1 : 0);
+                if (com.primmgram.ui.MotionPolicy.animationsEnabled()) {
+                    pulseEnd = android.os.SystemClock.uptimeMillis() + PULSE_MS;
+                } else {
+                    ball.settle();
+                }
             } else {
                 cancelCheckAnimator();
                 setProgress(checked ? 1.0f : 0.0f);
+                ball.jump(checked ? 1 : 0);
+                invalidate();
             }
             if (onCheckedChangeListener != null) {
                 onCheckedChangeListener.onCheckedChanged(this, checked);
@@ -388,6 +410,13 @@ public class Switch extends View implements Theme.Colorable {
     protected void onDraw(Canvas canvas) {
         if (getVisibility() != VISIBLE) {
             return;
+        }
+        if (drawIconType == 0 && iconAnimator == null && (iconDrawable == null || overrideColorProgress == 0)) {
+            final com.primmgram.design.BallMotion.Look look = com.primmgram.ui.BallArt.look();
+            if (look != null) {
+                drawBall(canvas, look);
+                return;
+            }
         }
         if (iconDrawable == null && drawIconType == 0 && DesignEngine.isMaterial()) {
             drawMaterial(canvas);
@@ -576,6 +605,57 @@ public class Switch extends View implements Theme.Colorable {
         }
         if (overrideColorProgress != 0) {
             canvas.drawBitmap(overlayBitmap[1], 0, 0, null);
+        }
+    }
+
+    @Override
+    public void setPressed(boolean pressed) {
+        final boolean changed = pressed != isPressed();
+        super.setPressed(pressed);
+        if (changed) {
+            invalidate();
+        }
+    }
+
+    private void drawBall(Canvas canvas, com.primmgram.design.BallMotion.Look look) {
+        if (getParent() instanceof android.view.ViewGroup && ((android.view.ViewGroup) getParent()).getClipChildren()) {
+            ((android.view.ViewGroup) getParent()).setClipChildren(false); // the look was changed while the row was shown
+        }
+        if (ballArt == null) {
+            ballArt = new com.primmgram.ui.BallArt();
+        }
+        final long now = android.os.SystemClock.uptimeMillis();
+        final boolean moving = com.primmgram.ui.MotionPolicy.animationsEnabled();
+        ball.press(moving && (isPressed() || now < pulseEnd));
+        if (moving) {
+            ball.update(now, look, 1);
+        } else {
+            ball.settle();
+        }
+        final int off = processColor(Theme.getColor(trackColorKey, resourcesProvider));
+        final int on = processColor(Theme.getColor(trackCheckedColorKey, resourcesProvider));
+        final int thumb = look.glass ? 0xffffffff : processColor(Theme.getColor(thumbCheckedColorKey, resourcesProvider));
+        final float cy = getMeasuredHeight() / 2f;
+        ballArt.toggle(canvas, getMeasuredWidth() / 2f, cy, ball, look, off, on, thumb,
+                Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
+        final float icon = iconDrawable == null ? 0 : animatorIconVisibility.getFloatValue();
+        if (icon > 0) {
+            // The small ball of a switched-off Android switch is dark, so its icon is light.
+            final int tint = look.glass || isChecked ? (isChecked ? on : off) : Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider);
+            if (lastIconColor != tint) {
+                iconDrawable.setColorFilter(new PorterDuffColorFilter(lastIconColor = tint, PorterDuff.Mode.MULTIPLY));
+            }
+            final float size = look.glass || isChecked ? icon : icon * .75f;
+            final int w = iconDrawable.getIntrinsicWidth() / 2, h = iconDrawable.getIntrinsicHeight() / 2;
+            canvas.save();
+            canvas.translate(ballArt.ballX(), cy);
+            canvas.scale(size, size);
+            iconDrawable.setBounds(-w, -h, w, h);
+            iconDrawable.draw(canvas);
+            canvas.restore();
+        }
+        if (ball.running() || now < pulseEnd) {
+            postInvalidateOnAnimation();
         }
     }
 

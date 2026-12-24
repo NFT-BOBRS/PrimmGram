@@ -10,7 +10,9 @@ public final class Studio {
 
     public enum Option {
         CORNER(1,2), SPEED(1,2), BLUR(1,2), WALL(0,4), SHAPE(0,2), FILL(0,2), EFFECT(0,4),
-        ORDER(0,1), ICON(0,2), HIDE(0,1), DOUBLE(0,2), MUSIC(0,1), PIXEL_WALL(4,4);
+        ORDER(0,1), ICON(0,2), HIDE(0,1), DOUBLE(0,2), MUSIC(0,1), PIXEL_WALL(4,4),
+        /** Avatars from round (0) to square (100), and the look of switches: by style, iPhone, Android, previous. */
+        AVATAR(0,100), SWITCH(0,3);
 
         private final int initial, max;
         private volatile int cache = -1;
@@ -36,7 +38,8 @@ public final class Studio {
             write(e, value);
             e.apply();
             if (this == EFFECT) notifyEffects();
-            if (this == CORNER || this == SPEED || this == BLUR || this == SHAPE || this == FILL || this == WALL || this == PIXEL_WALL) DesignEngine.invalidate();
+            if (this == CORNER || this == SPEED || this == BLUR || this == SHAPE || this == FILL || this == WALL || this == PIXEL_WALL
+                    || this == AVATAR || this == SWITCH) DesignEngine.invalidate();
         }
     }
 
