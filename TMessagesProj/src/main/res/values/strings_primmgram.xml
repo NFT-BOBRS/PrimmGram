@@ -285,4 +285,15 @@
     <string name="PgPluginOff">Plugin turned off</string>
     <string name="PgPluginSendFailed">“%1$s” did not work (%2$s), so it was turned off. The message has not been sent. Send it again to go without the plugin.</string>
     <string name="PgPluginFailed">“%1$s” did not work: %2$s</string>
+    <string name="PgUnsupportedTitle">Message didn’t open</string>
+    <string name="PgUnsupportedSub">Telegram did not send its content</string>
+    <string name="PgUnsupportedCheck">Check</string>
+    <string name="PgUnsupportedMore">Details</string>
+    <string name="PgUnsupportedPart">Part didn’t open</string>
+    <string name="PgUnsupportedText">Message didn’t open in PrimmGram</string>
+    <string name="PgUnsupportedInfo">Telegram’s server marks this content as unsupported for PrimmGram and does not send it. The official app may be able to show it.</string>
+    <string name="PgUnsupportedOpen">Open in Telegram</string>
+    <string name="PgUnsupportedNoApp">The official Telegram app is not installed.</string>
+    <string name="PgUnsupportedFailed">Couldn’t check. Look at your connection and try again.</string>
+    <string name="PgUnsupportedGone">This message has been deleted.</string>
 </resources>

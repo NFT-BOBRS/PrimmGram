@@ -8,6 +8,8 @@
  * Modified for PrimmGram (unofficial client), 2026-12-17: sender names show the sender's chosen colour and badge.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-24: comment avatars follow the avatar shape.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-25: the button of an unsupported message passes the message on.
  */
 
 package org.telegram.ui.Cells;
@@ -739,6 +741,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
         default boolean didLongPressToDoButton(ChatMessageCell cell, TLRPC.TodoItem task) {
             return false;
+        }
+
+        default void didPressUnsupported(MessageObject messageObject) {
+            didPressAppUpdateButton();
         }
 
         default void didPressAppUpdateButton() {

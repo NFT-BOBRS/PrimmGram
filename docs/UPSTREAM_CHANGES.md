@@ -271,7 +271,7 @@ All changes in this table were made on 2026-12-24.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | Lens width, tint and rim light of the glass styles |
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | The main tab bar draws the selection; accent icon in Liquid Glass |
 | `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | One selection for the whole bar, dragged by a finger, a lens in the glass styles |
-| `gradle.properties` | Version 1.2-beta2, 7429 |
+| `gradle.properties` | Version 1.2-beta3, 7430 |
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,
@@ -279,3 +279,17 @@ New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShap
 `GlassPower`;
 `res/raw/primm_glass_shader.agsl`; `assets/primm_plugins/*`; their unit tests; `tools/test_plugins.js`;
 `docs/PLUGINS.md`.
+
+## 1.2-beta3: unsupported messages
+
+| File | Date | Change |
+|---|---|---|
+| `TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java` | 2026-12-25 | Unsupported messages can be requested again; a failed reload can be repeated |
+| `TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java` | 2026-12-25 | Own text for unsupported messages |
+| `TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java` | 2026-12-25 | Own text and button for unsupported parts of a message |
+| `TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java` | 2026-12-25 | The button of an unsupported message passes the message on |
+| `TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageUnsupportedCell.java` | 2026-12-25 | Requests the message again instead of asking to update Telegram |
+| `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java` | 2026-12-25 | Unsupported messages are requested again or opened in the official app |
+| `TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java` | 2026-12-25 | Unsupported messages explain themselves instead of asking to update Telegram |
+
+New PrimmGram files: `com/primmgram/UnsupportedMessages` and its unit test.

@@ -49,4 +49,4 @@ ext.primmAbis = primmProp('PRIMMGRAM_ABIS', 'armeabi-v7a,arm64-v8a,x86,x86_64')
         .split(',').collect { it.trim() }.findAll { it }
 
 // Where the app sends users when Telegram's servers report that the client is outdated.
-ext.primmUpdateUrl = primmProp('PRIMMGRAM_UPDATE_URL', 'https://github.com/NFT-BOBRS/nft-bobrs/releases')
+ext.primmUpdateUrl = primmProp('PRIMMGRAM_UPDATE_URL', 'https://github.com/NFT-BOBRS/PrimmGram/releases')

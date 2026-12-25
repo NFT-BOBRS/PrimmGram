@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-25: requests the message again instead of asking to update Telegram.
 package org.telegram.ui.Cells;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -12,6 +13,7 @@ import android.view.View;
 import androidx.annotation.NonNull;
 
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.UnsupportedBlockDrawable;
@@ -28,12 +30,12 @@ public class ChatMessageUnsupportedCell extends View implements Theme.Colorable 
 
         unsupportedBlockDrawable = new UnsupportedBlockDrawable(resourcesProvider);
         unsupportedBlockDrawable.setCallback(this);
-        unsupportedBlockDrawable.setTitle(LocaleController.getString(R.string.UnsupportedMessageTitle));
-        unsupportedBlockDrawable.setSubtitle(LocaleController.getString(R.string.UnsupportedMessageMessage));
-        unsupportedBlockDrawable.setButtonText(LocaleController.getString(R.string.UnsupportedUpdate));
+        unsupportedBlockDrawable.setTitle(LocaleController.getString(com.primmgram.PrimmGramStrings.pick(R.string.PgUnsupportedTitle, R.string.UnsupportedMessageTitle)));
+        unsupportedBlockDrawable.setSubtitle(LocaleController.getString(com.primmgram.PrimmGramStrings.pick(R.string.PgUnsupportedSub, R.string.UnsupportedMessageMessage)));
+        unsupportedBlockDrawable.setButtonText(LocaleController.getString(com.primmgram.PrimmGramStrings.pick(R.string.PgUnsupportedCheck, R.string.UnsupportedUpdate)));
         unsupportedBlockDrawable.setOnClickListener(() -> {
             if (delegate != null) {
-                delegate.didPressAppUpdateButton();
+                delegate.didPressUnsupported(messageObject);
             }
         });
     }
@@ -56,6 +58,13 @@ public class ChatMessageUnsupportedCell extends View implements Theme.Colorable 
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
 
+    }
+
+    private MessageObject messageObject;
+
+    public void setMessage(MessageObject messageObject) {
+        this.messageObject = messageObject;
+        com.primmgram.UnsupportedMessages.askOnce(messageObject);
     }
 
     private ChatMessageCell.ChatMessageCellDelegate delegate;

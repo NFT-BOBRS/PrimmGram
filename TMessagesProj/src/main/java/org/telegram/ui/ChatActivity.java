@@ -10,6 +10,8 @@
  * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-20: ghost bin, streaks, per-chat wallpaper and expressive bubbles.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-24: plugin actions in the message menu.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-25: unsupported messages are requested again or opened in the official app.
  */
 
 package org.telegram.ui;
@@ -39499,6 +39501,9 @@ public class ChatActivity extends BaseFragment implements
 
                 MessageObject message = messages.get(position - messagesStartRow);
                 View view = holder.itemView;
+                if (view instanceof ChatMessageUnsupportedCell) {
+                    ((ChatMessageUnsupportedCell) view).setMessage(message);
+                }
 
                 if (view instanceof ChatMessageCell) {
                     final ChatMessageCell messageCell = (ChatMessageCell) view;
@@ -43653,6 +43658,11 @@ public class ChatActivity extends BaseFragment implements
         }
 
         @Override
+        public void didPressUnsupported(MessageObject messageObject) {
+            com.primmgram.UnsupportedMessages.press(ChatActivity.this, messageObject);
+        }
+
+        @Override
         public void didPressAppUpdateButton() {
             didPressAppUpdateButtonInternal();
         }
@@ -43715,7 +43725,7 @@ public class ChatActivity extends BaseFragment implements
                 };
                 BoostDialogs.openGiveAwayStatusDialog(messageObject, progressDialogCurrent, getContext(), getResourceProvider());
             } else if (type == 21) {
-                didPressAppUpdateButtonInternal();
+                didPressUnsupported(messageObject);
             } else if (type == ChatMessageCell.INSTANT_BUTTON_TYPE_ADD_OPTION) {
                 pollAddOptionModeComplete(cell);
             } else if (type == ChatMessageCell.INSTANT_BUTTON_TYPE_VIEW_VOTES_PUBLIC_LIST) {

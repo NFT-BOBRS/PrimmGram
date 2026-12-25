@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-25: unsupported messages explain themselves instead of asking to update Telegram.
  */
 
 package org.telegram.ui;
@@ -2905,6 +2907,11 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                     }
 
                     @Override
+                    public void didPressUnsupported(MessageObject messageObject) {
+                        com.primmgram.UnsupportedMessages.explain(ChannelAdminLogActivity.this, null);
+                    }
+
+                    @Override
                     public void didPressAppUpdateButton() {
                         if (ApplicationLoader.isStandaloneBuild()) {
                             if (LaunchActivity.instance != null) {
@@ -3395,6 +3402,11 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
             } else if (viewType == 10) {
                 ChatMessageUnsupportedCell cell = new ChatMessageUnsupportedCell(mContext, resourceProvider);
                 cell.setDelegate(new ChatMessageCell.ChatMessageCellDelegate() {
+                    @Override
+                    public void didPressUnsupported(MessageObject messageObject) {
+                        com.primmgram.UnsupportedMessages.explain(ChannelAdminLogActivity.this, null);
+                    }
+
                     @Override
                     public void didPressAppUpdateButton() {
                         if (ApplicationLoader.isStandaloneBuild()) {

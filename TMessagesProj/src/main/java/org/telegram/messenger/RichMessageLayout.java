@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-25: own text and button for unsupported parts of a message.
 package org.telegram.messenger;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -4924,12 +4925,12 @@ public class RichMessageLayout {
 
             unsupportedBlockDrawable = new UnsupportedBlockDrawable(root.resourcesProvider);
             unsupportedBlockDrawable.setCallback(this);
-            unsupportedBlockDrawable.setTitle(LocaleController.getString(R.string.UnsupportedBlockTitle));
-            unsupportedBlockDrawable.setSubtitle(LocaleController.getString(R.string.UnsupportedBlockMessage));
-            unsupportedBlockDrawable.setButtonText(LocaleController.getString(R.string.UnsupportedUpdate));
+            unsupportedBlockDrawable.setTitle(LocaleController.getString(com.primmgram.PrimmGramStrings.pick(R.string.PgUnsupportedPart, R.string.UnsupportedBlockTitle)));
+            unsupportedBlockDrawable.setSubtitle(LocaleController.getString(com.primmgram.PrimmGramStrings.pick(R.string.PgUnsupportedSub, R.string.UnsupportedBlockMessage)));
+            unsupportedBlockDrawable.setButtonText(LocaleController.getString(com.primmgram.PrimmGramStrings.pick(R.string.PgUnsupportedMore, R.string.UnsupportedUpdate)));
             unsupportedBlockDrawable.setOnClickListener(() -> {
                 if (root.delegate != null) {
-                    root.delegate.didPressAppUpdateButton();
+                    root.delegate.didPressUnsupported(root.messageObject);
                 }
             });
             unsupportedBlockWidth = this.maxWidth;

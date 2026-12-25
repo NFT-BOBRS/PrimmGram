@@ -398,4 +398,15 @@
     <string name="PgPluginOff">Плагин выключен</string>
     <string name="PgPluginSendFailed">«%1$s» не сработал (%2$s) и выключен. Сообщение не отправлено. Отправьте его ещё раз, уже без плагина.</string>
     <string name="PgPluginFailed">«%1$s» не сработал: %2$s</string>
+    <string name="PgUnsupportedTitle">Сообщение не открылось</string>
+    <string name="PgUnsupportedSub">Telegram не передал содержимое</string>
+    <string name="PgUnsupportedCheck">Проверить</string>
+    <string name="PgUnsupportedMore">Подробнее</string>
+    <string name="PgUnsupportedPart">Часть не открылась</string>
+    <string name="PgUnsupportedText">Сообщение не открылось в PrimmGram</string>
+    <string name="PgUnsupportedInfo">Сервер Telegram помечает это как неподдерживаемое в PrimmGram и не передаёт содержимое. Возможно, его покажет официальное приложение.</string>
+    <string name="PgUnsupportedOpen">Открыть в Telegram</string>
+    <string name="PgUnsupportedNoApp">Официальный Telegram не установлен.</string>
+    <string name="PgUnsupportedFailed">Не удалось проверить. Посмотрите, есть ли интернет, и попробуйте ещё раз.</string>
+    <string name="PgUnsupportedGone">Это сообщение уже удалено.</string>
 </resources>

@@ -8,6 +8,8 @@
  * Modified for PrimmGram (unofficial client), 2026-12-14: the News main tab is opt-in (newsTabShown).
  *
  * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-18: ghost mode suppresses online status, typing and read receipts; streak events.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-25: unsupported messages can be requested again; a failed reload can be repeated.
  */
 
 package org.telegram.messenger;
@@ -5856,6 +5858,11 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private void reloadMessages(ArrayList<Integer> mids, long dialogId, int mode) {
+        reloadMessages(mids, dialogId, mode, null);
+    }
+
+    /** {@code done} gets the messages the server still has, or null after an error; on the UI thread. */
+    public void reloadMessages(ArrayList<Integer> mids, long dialogId, int mode, Utilities.Callback<ArrayList<MessageObject>> done) {
         if (mids.isEmpty()) {
             return;
         }
@@ -5882,7 +5889,7 @@ public class MessagesController extends BaseController implements NotificationCe
         ArrayList<Integer> arrayList = reloadingMessages.get(dialogId);
         for (int a = 0; a < mids.size(); a++) {
             Integer mid = mids.get(a);
-            if (arrayList != null && arrayList.contains(mid)) {
+            if (done == null && arrayList != null && arrayList.contains(mid)) {
                 continue;
             }
             result.add(mid);
@@ -5898,6 +5905,11 @@ public class MessagesController extends BaseController implements NotificationCe
         getConnectionsManager().sendRequest(request, (response, error) -> {
             if (error == null) {
                 TLRPC.messages_Messages messagesRes = (TLRPC.messages_Messages) response;
+                for (int a = messagesRes.messages.size() - 1; a >= 0; a--) {
+                    if (messagesRes.messages.get(a) instanceof TLRPC.TL_messageEmpty) {
+                        messagesRes.messages.remove(a); // deleted on the server
+                    }
+                }
 
                 LongSparseArray<TLRPC.User> usersLocal = new LongSparseArray<>();
                 for (int a = 0; a < messagesRes.users.size(); a++) {
@@ -5965,6 +5977,22 @@ public class MessagesController extends BaseController implements NotificationCe
                         }
                     }
                     getNotificationCenter().postNotificationName(NotificationCenter.replaceMessagesObjects, dialogId, objects);
+                    if (done != null) {
+                        done.run(objects);
+                    }
+                });
+            } else {
+                AndroidUtilities.runOnUIThread(() -> {
+                    ArrayList<Integer> loading = reloadingMessages.get(dialogId);
+                    if (loading != null) {
+                        loading.removeAll(result);
+                        if (loading.isEmpty()) {
+                            reloadingMessages.remove(dialogId);
+                        }
+                    }
+                    if (done != null) {
+                        done.run(null);
+                    }
                 });
             }
         });

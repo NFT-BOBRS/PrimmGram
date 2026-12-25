@@ -2,6 +2,17 @@
 
 PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 (GPL v2 or later).
 
+## 1.2-beta3 (7430), 2026-12-25
+
+Tested: the code compiles and the unit tests pass. **Not tested on a phone yet.**
+
+### Fixed
+- Messages that Telegram's server marks as unsupported stayed that way in the cache. A chat now asks
+  for each of them again once per start of the app, and the button on the message does it any time.
+- If the server still does not send the content, PrimmGram says so and offers to open the message in
+  the official Telegram app. It no longer asks to update Telegram.
+- “Update” prompts linked to the wrong repository.
+
 ## 1.2-beta2 (7429), 2026-12-24
 
 Tested: the code compiles and the unit tests pass. The glass shader was compiled with Android's

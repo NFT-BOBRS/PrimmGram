@@ -6,6 +6,8 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-16: text layout is rebuilt when the chat font changes.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-25: own text for unsupported messages.
  */
 
 package org.telegram.messenger;
@@ -6318,7 +6320,7 @@ public class MessageObject {
                 } else if (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaInvoice) {
                     messageText = getMedia(messageOwner).description;
                 } else if (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaUnsupported) {
-                    messageText = getString(R.string.UnsupportedMedia2);
+                    messageText = getString(com.primmgram.PrimmGramStrings.pick(R.string.PgUnsupportedText, R.string.UnsupportedMedia2));
                 } else if (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaWidget) {
                     messageText = TextUtils.isEmpty(messageOwner.message) ? getString(R.string.AttachWidget) : messageOwner.message;
                 } else if (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaDocument) {
@@ -6787,7 +6789,7 @@ public class MessageObject {
         } else if (media instanceof TLRPC.TL_messageMediaInvoice) {
             return media.description;
         } else if (media instanceof TLRPC.TL_messageMediaUnsupported) {
-            return getString(R.string.UnsupportedMedia2);
+            return getString(com.primmgram.PrimmGramStrings.pick(R.string.PgUnsupportedText, R.string.UnsupportedMedia2));
         } else if (media instanceof TLRPC.TL_messageMediaWidget) {
             return TextUtils.isEmpty(messageOwner.message) ? getString(R.string.AttachWidget) : messageOwner.message;
         } else if (media instanceof TLRPC.TL_messageMediaDocument) {
