@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-24: rebuilt on PrimmGram settings components with 720p, 1080p and 60 fps choices.
+// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-25: rebuilt on PrimmGram settings components with 640p and 60 fps choices.
 package org.telegram.ui;
 
 import android.view.View;
@@ -23,9 +23,9 @@ import static org.telegram.messenger.LocaleController.getString;
 public class RoundVideoSettingsActivity extends PrimmSettingsFragment {
     private static final int OUTPUT = 1, SOURCE = 2, FPS = 3, BITRATE = 4, COMPOSITION = 5;
     private static final OutputResolution[] OUTPUTS = {
-            OutputResolution.P360, OutputResolution.P480, OutputResolution.P720, OutputResolution.P1080
+            OutputResolution.P360, OutputResolution.P480, OutputResolution.P640
     };
-    private static final int[] BITRATES = {750_000, 1_000_000, 1_200_000, 2_000_000, 4_000_000, 8_000_000};
+    private static final int[] BITRATES = {750_000, 1_000_000, 1_200_000, 2_000_000};
 
     @Override protected CharSequence getTitle() {
         return getString(R.string.PgRoundQuality);
@@ -33,12 +33,13 @@ public class RoundVideoSettingsActivity extends PrimmSettingsFragment {
 
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader(getString(R.string.PgQualityOutput)));
-        items.add(slider(OUTPUT, null, new String[]{"360p", "480p", "720p", "1080p"},
+        items.add(slider(OUTPUT, null, new String[]{"360p", "480p", "640p"},
                 Arrays.asList(OUTPUTS).indexOf(SharedSettings.roundVideoOutputResolution.get()), index -> {
                     SharedSettings.roundVideoOutputResolution.set(OUTPUTS[index]);
                     // An unset bitrate follows both resolution and frame rate.
                     listView.adapter.update(true);
                 }));
+        items.add(UItem.asShadow(getString(R.string.PgRoundLimit)));
         items.add(UItem.asHeader(getString(R.string.PgSource)));
         items.add(slider(SOURCE, null, new String[]{getString(R.string.PgSourceHigh),
                 getString(R.string.PgSourceMed), getString(R.string.PgSourceLow)},

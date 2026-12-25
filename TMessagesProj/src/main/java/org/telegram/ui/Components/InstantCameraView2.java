@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-23: round video timer, zoom steps, frame counter and capture mode fallbacks.
+// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-25: round video timer, zoom steps, frame counter and capture mode fallbacks.
 package org.telegram.ui.Components;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -472,14 +472,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         activeOutputResolution = SharedSettings.roundVideoOutputResolution.get();
         if (activeOutputResolution.getSize() > 480) {
             int side = activeOutputResolution.getSize();
-            int available = 480;
-            if (!org.telegram.messenger.camera.CaptureSettings.powerLimited()) {
-                if (ProOptions.encoder(side,side,30,false)) available = side;
-                else if (side > 720 && ProOptions.encoder(720,720,30,false)) available = 720;
+            if (org.telegram.messenger.camera.CaptureSettings.powerLimited() || !ProOptions.encoder(side,side,30,false)) {
+                activeOutputResolution = RoundVideoSession.OutputResolution.P480;
             }
-            int target = org.telegram.messenger.camera.ProPolicy.resolution(side,available);
-            if (target < side) activeOutputResolution = target == 720
-                    ? RoundVideoSession.OutputResolution.P720 : RoundVideoSession.OutputResolution.P480;
         }
         zoomSteps.setText("1×");
         session = new RoundVideoSession.Builder(getContext(), textureView)

@@ -9,10 +9,6 @@ public final class ProPolicy {
     public static float zoom(float progress, float max) {
         return (float) Math.pow(Math.max(1f, max), Math.max(0, Math.min(1, progress)));
     }
-    public static int resolution(int requested, int available) {
-        for (int size : new int[]{1080,720,480,360}) if (size <= requested && size <= available) return size;
-        return 360;
-    }
     public static final class Meter {
         private long first, previous;
         private int intervals;

@@ -35,10 +35,11 @@ public class ProPolicyTest {
         assertEquals(4,ProPolicy.zoom(2,4),0);
         assertEquals(1,ProPolicy.zoom(.5f,0),0);
     }
-    @Test public void downgradeNeverIncreasesResolution() {
-        assertEquals(720,ProPolicy.resolution(1080,720));
-        assertEquals(720,ProPolicy.resolution(720,1080));
-        assertEquals(480,ProPolicy.resolution(1080,500));
-        assertEquals(1080,ProPolicy.resolution(1080,1080));
+    /** TDLib, Telegram's own library, takes a round video as valid only up to 640 x 640. */
+    @Test public void roundVideosStayWithinTelegramsLimit() {
+        for (org.telegram.utils.recorder.round.RoundVideoSession.OutputResolution size :
+                org.telegram.utils.recorder.round.RoundVideoSession.OutputResolution.values()) {
+            assertTrue(size.name(), size.getSize() <= 640);
+        }
     }
 }

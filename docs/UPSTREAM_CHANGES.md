@@ -207,7 +207,7 @@ where a file has no Classic variant of its own.
 | `TMessagesProj/src/main/java/org/telegram/ui/NotificationsSettingsActivity.java` | 2026-12-24 | Keep-alive switches show and store the app-wide values that are actually used |
 | `TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java` | 2026-12-16 | Material caption panel; window snow |
 | `TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java` | 2026-12-16 to 2026-12-17 | Material surfaces; name colours and badges |
-| `TMessagesProj/src/main/java/org/telegram/ui/RoundVideoSettingsActivity.java` | 2026-12-22 to 2026-12-23 | Rebuilt on PrimmGram settings components with 720p, 1080p and 60 fps choices |
+| `TMessagesProj/src/main/java/org/telegram/ui/RoundVideoSettingsActivity.java` | 2026-12-22 to 2026-12-23 | Rebuilt on PrimmGram settings components with 640p and 60 fps choices |
 | `TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java` | 2026-12-16 to 2026-12-22 | Grouped sections, mod settings card, profile style, current song and scroll title |
 | `TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java` | 2026-12-16 to 2026-12-17 | PrimmGram title in place of the Telegram logo |
 | `TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java` | 2026-12-16 | Window snow |
@@ -217,11 +217,11 @@ where a file has no Classic variant of its own.
 | `TMessagesProj/src/main/java/org/telegram/ui/TextMessageEnterTransition.java` | 2026-12-23 | Optional message sending effects |
 | `TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java` | 2026-12-17 | Editor for the name colour and badge stored in the bio |
 | `TMessagesProj/src/main/java/org/telegram/utils/glass/source/GlassSourceRenderNode.java` | 2026-12-18 | Blur strength follows the Studio setting |
-| `TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java` | 2026-12-22 to 2026-12-23 | 60 fps capability checks, 720p and 1080p capture, frame counter |
+| `TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java` | 2026-12-22 to 2026-12-23 | 60 fps capability checks, capture for 640p, frame counter |
 | `TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCodecRecorder.java` | 2026-12-23 | Optional noise suppression |
 | `TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java` | 2026-12-23 | Optional edge blur and face light |
-| `TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java` | 2026-12-23 | 720p and 1080p output; measured frame rate |
-| `TMessagesProj/src/main/java/org/telegram/utils/settings/SharedSettings.java` | 2026-12-22 to 2026-12-23 | Round video frame rate and bitrate defaults follow the camera mode |
+| `TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java` | 2026-12-23 | 640p output; measured frame rate |
+| `TMessagesProj/src/main/java/org/telegram/utils/settings/SharedSettings.java` | 2026-12-22 to 2026-12-23 | Round video frame rate and bitrate defaults follow the camera mode, within Telegram's limits |
 | `TMessagesProj/src/main/AndroidManifest.xml` | 2026-12-16 to 2026-12-24 | Four launcher icon aliases, the streak widget; `NotificationsService` is a `specialUse` foreground service and is no longer exported; permissions for it and for the battery exemption request |
 | `TMessagesProj/src/main/res/raw/camera_frag.glsl` | 2026-12-23 | Optional portrait edge blur |
 | `TMessagesProj_AppStandalone/src/main/res/mipmap-anydpi-v26/ic_launcher_sa.xml` | 2026-12-16 | PrimmGram icon layers |
@@ -271,7 +271,7 @@ All changes in this table were made on 2026-12-24.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | Lens width, tint and rim light of the glass styles |
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | The main tab bar draws the selection; accent icon in Liquid Glass |
 | `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | One selection for the whole bar, dragged by a finger, a lens in the glass styles |
-| `gradle.properties` | Version 1.2-beta3, 7430 |
+| `gradle.properties` | Version 1.2-beta4, 7431 |
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,

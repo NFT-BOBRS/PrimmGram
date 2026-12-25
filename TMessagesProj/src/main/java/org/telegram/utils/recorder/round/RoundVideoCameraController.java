@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-23: 60 fps capability checks, 720p and 1080p capture, frame counter.
+// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-25: 60 fps capability checks, capture for 640p, frame counter.
 package org.telegram.utils.recorder.round;
 
 import org.telegram.messenger.camera.CapturePolicy;
@@ -2931,8 +2931,8 @@ final class RoundVideoCameraController {
         if (cameraResolution == RoundVideoSession.CameraResolution.LOW) {
             return outputResolution.getSize();
         }
-        if (outputResolution.getSize() >= 720) {
-            return cameraResolution == RoundVideoSession.CameraResolution.HIGH ? 1080 : outputResolution.getSize();
+        if (outputResolution == RoundVideoSession.OutputResolution.P640) {
+            return cameraResolution == RoundVideoSession.CameraResolution.HIGH ? 1080 : 720;
         }
         if (outputResolution == RoundVideoSession.OutputResolution.P480) {
             return cameraResolution == RoundVideoSession.CameraResolution.HIGH ? 960 : 720;

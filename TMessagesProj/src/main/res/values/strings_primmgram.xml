@@ -208,6 +208,7 @@
     <string name="PgPrismInfo">Faceted shapes and spectral highlights on bubbles, buttons and tabs.</string>
     <string name="PgClassicInfo">Compact icons, restrained colors and familiar message tails.</string>
     <string name="PgVideoMedia">Video messages and media</string>
+    <string name="PgRoundLimit">640p is the largest size Telegram accepts for video messages.</string>
     <string name="PgRoundQuality">Video message quality</string>
     <string name="PgSupport">Support</string>
     <string name="PgCrashLog">Crash diagnostics</string>

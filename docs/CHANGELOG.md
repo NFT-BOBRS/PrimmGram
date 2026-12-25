@@ -2,6 +2,19 @@
 
 PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 (GPL v2 or later).
 
+## 1.2-beta4 (7431), 2026-12-25
+
+Tested: the code compiles and the unit tests pass. **Not tested on a phone yet.**
+
+### Fixed
+- A round video sent from PrimmGram arrived as an unsupported message for both sides. The likely
+  cause is its size: Telegram's own library takes round videos up to 640 x 640, and PrimmGram
+  offered 720p and 1080p. Round videos already sent this way cannot be repaired.
+
+### Changed
+- Round video quality: 640p replaces 720p and 1080p, and the bitrate goes up to 2 Mbps, as in
+  Telegram. A higher saved choice becomes 640p. The camera still records from up to 1080p.
+
 ## 1.2-beta3 (7430), 2026-12-25
 
 Tested: the code compiles and the unit tests pass. **Not tested on a phone yet.**

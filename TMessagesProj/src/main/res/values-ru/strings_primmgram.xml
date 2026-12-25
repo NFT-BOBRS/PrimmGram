@@ -321,6 +321,7 @@
     <string name="PgPrismInfo">Грани и цветные блики на сообщениях, кнопках и панели вкладок.</string>
     <string name="PgClassicInfo">Компактные значки, спокойные цвета и привычные хвостики сообщений.</string>
     <string name="PgVideoMedia">Кружки и медиа</string>
+    <string name="PgRoundLimit">640p — наибольший размер кружка, который принимает Telegram.</string>
     <string name="PgRoundQuality">Качество кружков</string>
     <string name="PgSupport">Поддержка</string>
     <string name="PgCrashLog">Диагностика сбоев</string>

@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-23: round video frame rate and bitrate defaults follow the camera mode.
+// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-25: round video frame rate and bitrate defaults follow the camera mode; Telegram's size and bitrate limits.
 package org.telegram.utils.settings;
 
 import org.telegram.messenger.camera.CapturePolicy;
@@ -49,11 +49,22 @@ public final class SharedSettings {
     public static int preferredRoundVideoBitrate() {
         if (!SettingsPreferences.get().contains("round_video_video_bitrate")) {
             int side = roundVideoOutputResolution.get().getSize();
-            if (side >= 1080) return 8_000_000;
-            if (side >= 720) return 4_000_000;
-            if (preferredRoundVideoFrameRate() == RoundVideoSession.FrameRate.FPS_60) return 2_000_000;
+            if (side > 480 || preferredRoundVideoFrameRate() == RoundVideoSession.FrameRate.FPS_60) {
+                return MAX_ROUND_VIDEO_BITRATE;
+            }
         }
-        return roundVideoVideoBitrate.get();
+        return Math.min(MAX_ROUND_VIDEO_BITRATE, roundVideoVideoBitrate.get());
+    }
+
+    /** The most that Telegram itself uses for round videos. */
+    public static final int MAX_ROUND_VIDEO_BITRATE = 2_000_000;
+
+    static {
+        // PrimmGram 1.1 to 1.2-beta3 offered 720p and 1080p, more than Telegram accepts.
+        final String side = SettingsPreferences.get().getString("round_video_output_resolution", null);
+        if ("P720".equals(side) || "P1080".equals(side)) {
+            roundVideoOutputResolution.set(RoundVideoSession.OutputResolution.P640);
+        }
     }
 
     private SharedSettings() {
