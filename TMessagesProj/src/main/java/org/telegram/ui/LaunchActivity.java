@@ -7,6 +7,7 @@
  *
  * Modified for PrimmGram (unofficial client), 2026-12-14: own contact MIME types.
  * Modified for PrimmGram, 2026-12-15: refresh the design engine on configuration changes.
+ * Modified for PrimmGram (unofficial client), 2026-12-26: the pet sits over the main window.
  */
 
 package org.telegram.ui;
@@ -530,6 +531,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 setVisibility(GONE);
             }
         });
+        frameLayout.addView(new com.primmgram.pet.PetLayer(this), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         setupActionBarLayout();
         drawerLayoutContainer.setParentActionBarLayout(actionBarLayout);
         actionBarLayout.setDrawerLayoutContainer(drawerLayoutContainer);

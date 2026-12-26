@@ -7,6 +7,17 @@ PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 
 One release. Its test builds differ only in the build number; the first ones were named 1.2-beta1 to
 1.2-beta5.
 
+### Build 7434, 2026-12-26
+
+Tested: the code compiles and the unit tests pass. Touches and animations of the pet were run on a test
+bench outside the app. **Not tested on a phone yet.**
+
+#### Added
+- A pet over the main window: four to choose from, or an own picture. A plain background is removed on the
+  phone, and a photo with a busy one becomes round. Tap to stroke, hold for the menu, drag to move.
+- It has food, joy, energy and levels. Sent messages feed it a little; it never dies. Off until chosen.
+  Between its short movements nothing is redrawn, and it rests in power saving. All of it stays on the phone.
+
 ### Build 7433, 2026-12-26
 
 Tested: the code compiles and the unit tests pass. The portrait picture was checked as a rendered

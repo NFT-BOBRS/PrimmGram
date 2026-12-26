@@ -6,6 +6,8 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-18: PrimmGram events for streaks, bin, snow, appearance and chat titles.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-26: an event for the pet.
  */
 
 package org.telegram.messenger;
@@ -45,6 +47,7 @@ public class NotificationCenter {
     public static final int primmStreakSettingsChanged = totalEvents++;
     public static final int primmBinChanged = totalEvents++;
     public static final int primmSnowChanged = totalEvents++;
+    public static final int primmPetChanged = totalEvents++;
     public static final int primmAppearanceChanged = totalEvents++;
     public static final int primmChatTitleChanged = totalEvents++;
     public static final int closeChats = totalEvents++;
