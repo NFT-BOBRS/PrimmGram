@@ -7,6 +7,19 @@ PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 
 One release. Its test builds differ only in the build number; the first ones were named 1.2-beta1 to
 1.2-beta5.
 
+### Build 7435, 2026-12-26
+
+Tested: the code compiles, the unit tests pass, and the banner was drawn on a test bench outside the app.
+**Not tested on a phone yet**, and neither is publishing a banner or loading one from Telegram.
+
+#### Added
+- A banner behind the profile photo, from any picture, with a slider for its position. The name below stays on
+  the usual background.
+- Others can see it too. Telegram has no place for banners, so on request the picture is posted to the person's
+  own public channel, with `#PrimmBanner`, and that channel is shown in the profile. PrimmGram finds the post
+  when such a profile is opened, at most once in 20 minutes. Other apps show only the channel.
+- Banners of other people can be turned off; then nothing is searched for.
+
 ### Build 7434, 2026-12-26
 
 Tested: the code compiles and the unit tests pass. Touches and animations of the pet were run on a test

@@ -271,7 +271,7 @@ All changes in this table were made on 2026-12-24.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | Lens width, tint and rim light of the glass styles |
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | The main tab bar draws the selection; accent icon in Liquid Glass |
 | `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | One selection for the whole bar, dragged by a finger, a lens in the glass styles |
-| `gradle.properties` | Version 1.2-beta, build 7434 |
+| `gradle.properties` | Version 1.2-beta, build 7435 |
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,
@@ -320,3 +320,12 @@ New PrimmGram files: `com/primmgram/VoiceMask`, `LiveWords`, `EditHistory`, `Liv
 
 New PrimmGram files: `com/primmgram/pet/*`, the icon `primm_paw`, a unit test and four pictures
 `drawable-nodpi/primm_pet_*.webp`, cut out of images supplied by the project owner.
+
+## Profile banner (1.2)
+
+| File | Date | Change |
+|---|---|---|
+| `TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java` | 2026-12-26 | A banner behind the profile photo, and its menu item |
+| `TMessagesProj/src/main/java/org/telegram/messenger/NotificationCenter.java` | 2026-12-26 | An event for the banner |
+
+New PrimmGram files: `com/primmgram/banner/*` and a unit test.

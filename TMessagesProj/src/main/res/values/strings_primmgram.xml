@@ -403,4 +403,25 @@
     <string name="PgPetHungry">I am hungry…</string>
     <string name="PgPetSleepy">*yawns*</string>
     <string name="PgPetBored">I am bored. Let us play!</string>
+    <string name="PgBanner">Profile banner</string>
+    <string name="PgBannerChoose">Choose a picture</string>
+    <string name="PgBannerChange">Another picture</string>
+    <string name="PgBannerShift">Position</string>
+    <string name="PgBannerShare">Show to others</string>
+    <string name="PgBannerShared">Shown</string>
+    <string name="PgBannerPrivate">Only you see it</string>
+    <string name="PgBannerRemove">Remove the banner</string>
+    <string name="PgBannerRemoveAsk">The picture will be removed from this device, and its posts from the channel in your profile.</string>
+    <string name="PgBannerRemoved">The banner is removed.</string>
+    <string name="PgBannerInfo">The picture stands behind your profile photo. At first only you see it. To show it to others, it is posted to your public channel, which is shown in your profile. Only people with PrimmGram see it as a banner.</string>
+    <string name="PgBannerOthers">Show banners of other people</string>
+    <string name="PgBannerOthersInfo">When you open a profile with a channel, PrimmGram asks Telegram for a post with #PrimmBanner in it.</string>
+    <string name="PgBannerWhere">Which channel to use</string>
+    <string name="PgBannerPost">Publish</string>
+    <string name="PgBannerShareAsk">The picture will be posted without a sound to «%1$s», where its subscribers will see it. The channel will be shown in your profile. An earlier banner post will be deleted.</string>
+    <string name="PgBannerNoChannel">This needs a public channel of your own. Create one with a link, then come back here. It may stay empty.</string>
+    <string name="PgBannerNewChannel">Create a channel</string>
+    <string name="PgBannerBusy">One moment…</string>
+    <string name="PgBannerSent">Done! People with PrimmGram see your banner now.</string>
+    <string name="PgBannerFailed">It did not work. Check the connection and try again.</string>
 </resources>

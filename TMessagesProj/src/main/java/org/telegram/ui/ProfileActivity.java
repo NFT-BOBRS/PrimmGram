@@ -8,6 +8,8 @@
  * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-17: Material surfaces; name colours and badges.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-24: the profile photo follows the avatar shape.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-26: a banner behind the profile photo.
  */
 
 package org.telegram.ui;
@@ -482,6 +484,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     protected float headerShadowAlpha = 1.0f;
     private int actionBarBackgroundColor;
     private TopView topView;
+    private com.primmgram.banner.ProfileBanner primmBanner;
     private long userId;
     private long chatId;
     private long topicId;
@@ -625,6 +628,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int enable_no_forwards = 46;
     private final static int disable_no_forwards = 47;
     private final static int send_money = 48;
+    private final static int primm_banner = 8950;
 
     private Rect rect = new Rect();
 
@@ -1835,6 +1839,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         canvas.restore();
                     }
                 }
+                if (primmBanner != null) {
+                    canvas.save();
+                    canvas.clipRect(0, 0, getMeasuredWidth(), y1);
+                    primmBanner.draw(canvas, getMeasuredWidth(), height, calculateHeaderExtraDiff(),
+                            playProfileAnimation == 0 ? 1f : avatarAnimationProgress, isLightStatusBar());
+                    canvas.restore();
+                }
                 if (previousTransitionFragment != null) {
                     ActionBar actionBar = previousTransitionFragment.getActionBar();
                     ActionBarMenu menu = actionBar.menu;
@@ -2572,6 +2583,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             getNotificationCenter().addWeakObserver(this, NotificationCenter.userInfoDidLoad);
             getNotificationCenter().addWeakObserver(this, NotificationCenter.privacyRulesUpdated);
             NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.reloadInterface);
+            NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.primmBannerChanged);
 
             userBlocked = getMessagesController().blockePeers.indexOfKey(userId) >= 0;
             if (user.bot) {
@@ -2845,6 +2857,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             getNotificationCenter().removeObserver(this, NotificationCenter.userInfoDidLoad);
             getNotificationCenter().removeObserver(this, NotificationCenter.privacyRulesUpdated);
             NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.reloadInterface);
+            NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.primmBannerChanged);
+            if (primmBanner != null) {
+                primmBanner.clear();
+            }
             getMessagesController().cancelLoadFullUser(userId);
         } else if (chatId != 0) {
             NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.uploadStoryEnd);
@@ -3270,6 +3286,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 //                        return;
 //                    }
                     presentFragment(new PeerColorActivity(0).startOnProfile().setOnApplied(ProfileActivity.this));
+                } else if (id == primm_banner) {
+                    presentFragment(new com.primmgram.banner.BannerActivity());
                 } else if (id == copy_link_profile) {
                     TLRPC.User user = getMessagesController().getUser(userId);
                     if (AndroidUtilities.addToClipboard(getMessagesController().linkPrefix + "/" + UserObject.getPublicUsername(user))) {
@@ -5651,6 +5669,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
 
         topView = new TopView(context);
+        if (primmBanner != null) {
+            primmBanner.clear();
+            primmBanner = null;
+        }
+        if (userId != 0 && !isTopic) {
+            primmBanner = new com.primmgram.banner.ProfileBanner(topView, currentAccount, userId);
+            primmBanner.update(userInfo);
+        }
         topView.setBackgroundColorId(peerColor, false);
         topView.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundGray));
         frameLayout.addView(topView);
@@ -10113,6 +10139,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             final long uid = (Long) args[0];
             if (uid == userId) {
                 userInfo = (TLRPC.UserFull) args[1];
+                if (primmBanner != null) {
+                    primmBanner.update(userInfo);
+                }
                 if (ratingView != null) {
                     ratingView.set(userInfo.stars_rating);
                 }
@@ -10202,6 +10231,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         } else if (id == NotificationCenter.emojiLoaded) {
             if (listView != null) {
                 listView.invalidateViews();
+            }
+        } else if (id == NotificationCenter.primmBannerChanged) {
+            if (primmBanner != null) {
+                primmBanner.update(userInfo);
             }
         } else if (id == NotificationCenter.reloadInterface) {
             updateListAnimated(false);
@@ -13046,6 +13079,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 editColorItem = otherItem.addSubItem(edit_color, R.drawable.menu_profile_colors, LocaleController.getString(R.string.ProfileColorEdit));
                 updateEditColorIcon();
+                otherItem.addSubItem(primm_banner, R.drawable.msg_photos, getString(R.string.PgBanner));
                 if (myProfile) {
                     setUsernameItem = otherItem.addSubItem(set_username, R.drawable.menu_username_change, getString(R.string.ProfileUsernameEdit));
                     linkItem = otherItem.addSubItem(copy_link_profile, R.drawable.msg_link2, getString(R.string.ProfileCopyLink));

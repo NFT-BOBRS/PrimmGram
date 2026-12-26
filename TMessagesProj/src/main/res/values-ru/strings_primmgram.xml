@@ -516,4 +516,25 @@
     <string name="PgPetHungry">Кушать хочу…</string>
     <string name="PgPetSleepy">*зевает*</string>
     <string name="PgPetBored">Скучно. Поиграй со мной!</string>
+    <string name="PgBanner">Баннер профиля</string>
+    <string name="PgBannerChoose">Выбрать картинку</string>
+    <string name="PgBannerChange">Другая картинка</string>
+    <string name="PgBannerShift">Положение</string>
+    <string name="PgBannerShare">Показать другим</string>
+    <string name="PgBannerShared">Показан</string>
+    <string name="PgBannerPrivate">Видите только вы</string>
+    <string name="PgBannerRemove">Убрать баннер</string>
+    <string name="PgBannerRemoveAsk">Картинка удалится с этого устройства, а её посты удалятся из канала в вашем профиле.</string>
+    <string name="PgBannerRemoved">Баннер убран.</string>
+    <string name="PgBannerInfo">Картинка стоит за вашей аватаркой. Сначала её видите только вы. Чтобы увидели другие, она публикуется в вашем открытом канале, а сам канал показывается в профиле. Баннером её видят только люди с PrimmGram.</string>
+    <string name="PgBannerOthers">Показывать баннеры других</string>
+    <string name="PgBannerOthersInfo">Когда вы открываете профиль с каналом, PrimmGram ищет в этом канале пост с #PrimmBanner.</string>
+    <string name="PgBannerWhere">В какой канал</string>
+    <string name="PgBannerPost">Опубликовать</string>
+    <string name="PgBannerShareAsk">Картинка появится постом без звука в канале «%1$s», его подписчики её увидят. Канал будет показан в вашем профиле. Прошлый пост с баннером удалится.</string>
+    <string name="PgBannerNoChannel">Для этого нужен свой открытый канал. Создайте канал с публичной ссылкой и вернитесь сюда. Вести его не обязательно.</string>
+    <string name="PgBannerNewChannel">Создать канал</string>
+    <string name="PgBannerBusy">Секунду…</string>
+    <string name="PgBannerSent">Готово! Люди с PrimmGram теперь видят ваш баннер.</string>
+    <string name="PgBannerFailed">Не получилось. Проверьте связь и попробуйте ещё раз.</string>
 </resources>
