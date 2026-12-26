@@ -40,21 +40,25 @@ import java.util.ArrayList;
 public final class PetActivity extends PrimmSettingsFragment {
     private static final int SHOWN = 1, NAME = 2, SIZE = 3, PICTURE = 4, PLACE = 5, PICK = 7402;
     private Picker picker;
+    private PetStage stage;
 
     @Override protected CharSequence getTitle() { return getString(R.string.PgPet); }
 
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         if (picker == null || picker.getContext() != getContext()) picker = new Picker(getContext());
         picker.mark();
+        if (stage == null || stage.getContext() != getContext()) stage = new PetStage(getContext());
+        stage.refresh();
+        items.add(UItem.asCustomShadow(stage, 262).setId(20));
         items.add(UItem.asHeader(getString(R.string.PgPetChoose)));
-        items.add(UItem.asCustom(picker, 136));
-        items.add(UItem.asButton(PICTURE, R.drawable.msg_photos, getString(R.string.PgPetPicture)));
+        items.add(UItem.asCustom(picker, 132).setId(21));
+        items.add(row(PICTURE, R.drawable.msg_photos, getString(R.string.PgPetPicture), null));
         items.add(UItem.asShadow(getString(R.string.PgPetPictureInfo)));
         items.add(UItem.asSwitchNoIcon(SHOWN, getString(R.string.PgPetShown)).setChecked(Pets.shown()));
         items.add(UItem.asButton(NAME, getString(R.string.PgPetName), Pets.name()));
         items.add(slider(SIZE, getString(R.string.PgPetSize), Pets.SIZES, Pets.size(), step -> Pets.sizeDp(step) + " dp", step -> {}, Pets::setSize));
         items.add(UItem.asButton(PLACE, getString(R.string.PgPetPlace)));
-        items.add(UItem.asShadow(getString(R.string.PgPetInfo)));
+        items.add(note(R.string.PgPetIntro, R.string.PgPet, R.string.PgPetInfo));
     }
 
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {

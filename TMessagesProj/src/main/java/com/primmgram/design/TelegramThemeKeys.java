@@ -79,16 +79,20 @@ final class TelegramThemeKeys {
         role(key_windowBackgroundWhiteBlackText, ON_SURFACE);
         role(key_windowBackgroundWhiteGrayText, ON_SURFACE_VARIANT);
         role(key_windowBackgroundWhiteGrayText2, ON_SURFACE_VARIANT);
+        for (int key : new int[]{key_windowBackgroundWhiteGrayText3, key_windowBackgroundWhiteGrayText4, key_windowBackgroundWhiteGrayText5,
+                key_windowBackgroundWhiteGrayText6, key_windowBackgroundWhiteGrayText7, key_windowBackgroundWhiteGrayText8}) {
+            role(key, ON_SURFACE_VARIANT);
+        }
         role(key_windowBackgroundWhiteHintText, ON_SURFACE_VARIANT);
         role(key_windowBackgroundWhiteGrayIcon, ON_SURFACE_VARIANT);
-        role(key_windowBackgroundWhiteBlueText, PRIMARY);
-        role(key_windowBackgroundWhiteBlueText2, PRIMARY);
-        role(key_windowBackgroundWhiteBlueText4, PRIMARY);
-        role(key_windowBackgroundWhiteBlueHeader, PRIMARY);
-        role(key_windowBackgroundWhiteBlueButton, PRIMARY);
-        role(key_windowBackgroundWhiteBlueIcon, PRIMARY);
-        role(key_windowBackgroundWhiteLinkText, PRIMARY);
-        role(key_windowBackgroundWhiteValueText, PRIMARY);
+        role(key_windowBackgroundWhiteBlueText, ACCENT);
+        role(key_windowBackgroundWhiteBlueText2, ACCENT);
+        role(key_windowBackgroundWhiteBlueText4, ACCENT);
+        role(key_windowBackgroundWhiteBlueHeader, ACCENT);
+        role(key_windowBackgroundWhiteBlueButton, ACCENT);
+        role(key_windowBackgroundWhiteBlueIcon, ACCENT);
+        role(key_windowBackgroundWhiteLinkText, ACCENT);
+        role(key_windowBackgroundWhiteValueText, ACCENT);
         role(key_windowBackgroundWhiteInputField, OUTLINE);
         role(key_windowBackgroundWhiteInputFieldActivated, PRIMARY);
         role(key_windowBackgroundChecked, PRIMARY);
@@ -96,7 +100,7 @@ final class TelegramThemeKeys {
         role(key_divider, OUTLINE_VARIANT);
         both(key_graySection, SURFACE_CONTAINER, SURFACE_CONTAINER_LOW);
         role(key_graySectionText, ON_SURFACE_VARIANT);
-        role(key_progressCircle, PRIMARY);
+        role(key_progressCircle, ACCENT);
         role(key_text_RedRegular, ERROR);
         role(key_text_RedBold, ERROR);
 
@@ -121,10 +125,10 @@ final class TelegramThemeKeys {
         role(key_dialogTextGray, ON_SURFACE_VARIANT);
         role(key_dialogTextGray2, ON_SURFACE_VARIANT);
         role(key_dialogTextGray3, ON_SURFACE_VARIANT);
-        role(key_dialogTextBlue, PRIMARY);
-        role(key_dialogTextBlue2, PRIMARY);
-        role(key_dialogTextBlue4, PRIMARY);
-        role(key_dialogButton, PRIMARY);
+        role(key_dialogTextBlue, ACCENT);
+        role(key_dialogTextBlue2, ACCENT);
+        role(key_dialogTextBlue4, ACCENT);
+        role(key_dialogButton, ACCENT);
         role(key_dialogIcon, ON_SURFACE_VARIANT);
         role(key_dialogInputField, OUTLINE);
         role(key_dialogInputFieldActivated, PRIMARY);
@@ -147,7 +151,7 @@ final class TelegramThemeKeys {
         role(key_chats_unreadCounter, PRIMARY);
         role(key_chats_unreadCounterText, ON_PRIMARY);
         role(key_chats_unreadCounterMuted, OUTLINE);
-        role(key_chats_sentCheck, PRIMARY);
+        role(key_chats_sentCheck, ACCENT);
         role(key_chats_actionBackground, PRIMARY_CONTAINER);
         role(key_chats_actionIcon, ON_PRIMARY_CONTAINER);
         role(key_chats_menuBackground, SURFACE_CONTAINER_LOW);
@@ -164,22 +168,22 @@ final class TelegramThemeKeys {
         role(key_chat_messagePanelHint, ON_SURFACE_VARIANT);
         role(key_chat_messagePanelIcons, ON_SURFACE_VARIANT);
         role(key_chat_messagePanelSend, PRIMARY);
-        role(key_chat_messagePanelCursor, PRIMARY);
+        role(key_chat_messagePanelCursor, ACCENT);
         role(key_chat_messagePanelVoiceBackground, PRIMARY);
         role(key_chat_emojiPanelBackground, SURFACE_CONTAINER_LOW);
-        role(key_chat_emojiPanelIconSelected, PRIMARY);
+        role(key_chat_emojiPanelIconSelected, ACCENT);
         role(key_chat_emojiPanelIcon, ON_SURFACE_VARIANT);
-        role(key_chat_replyPanelName, PRIMARY);
-        role(key_chat_replyPanelLine, PRIMARY);
-        role(key_chat_topPanelLine, PRIMARY);
+        role(key_chat_replyPanelName, ACCENT);
+        role(key_chat_replyPanelLine, ACCENT);
+        role(key_chat_topPanelLine, ACCENT);
 
         role(key_profile_actionBackground, PRIMARY_CONTAINER);
         role(key_profile_actionIcon, ON_PRIMARY_CONTAINER);
-        role(key_profile_tabSelectedText, PRIMARY);
-        role(key_profile_tabSelectedLine, PRIMARY);
+        role(key_profile_tabSelectedText, ACCENT);
+        role(key_profile_tabSelectedLine, ACCENT);
 
         role(key_glass_tabSelected, ON_PRIMARY_CONTAINER);
-        role(key_glass_tabSelectedText, PRIMARY);
+        role(key_glass_tabSelectedText, ACCENT);
         role(key_glass_tabUnselected, ON_SURFACE_VARIANT);
 
         role(key_undo_background, INVERSE_SURFACE);

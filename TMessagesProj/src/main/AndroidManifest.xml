@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modified for PrimmGram (unofficial client), 2026-12-14 to 2026-12-24: contact types, launcher icons, streak widget, keep-alive service. See docs/UPSTREAM_CHANGES.md. -->
+<!-- Modified for PrimmGram (unofficial client), 2026-12-14 to 2026-12-26: contact types, launcher icons, streak widget, keep-alive service. See docs/UPSTREAM_CHANGES.md. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           xmlns:tools="http://schemas.android.com/tools"
     android:installLocation="auto">
@@ -158,6 +158,22 @@
             android:targetActivity="org.telegram.ui.LaunchActivity"
             android:icon="@mipmap/primm_sun"
             android:roundIcon="@mipmap/primm_sun"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:enabled="false"
+            android:name="org.telegram.messenger.PrimmGraphiteIcon"
+            android:targetActivity="org.telegram.ui.LaunchActivity"
+            android:icon="@mipmap/primm_graphite"
+            android:roundIcon="@mipmap/primm_graphite"
             android:exported="true">
 
             <intent-filter>

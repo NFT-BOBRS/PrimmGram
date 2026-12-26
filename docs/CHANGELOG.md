@@ -7,6 +7,26 @@ PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 
 One release. Its test builds differ only in the build number; the first ones were named 1.2-beta1 to
 1.2-beta5.
 
+### Build 7436, 2026-12-26
+
+Tested: the code compiles, the unit tests pass, and the mod's screens, the chat list and Settings were drawn
+on a test bench outside the app, in light and dark. **Not tested on a phone yet.**
+
+#### Added
+- “Graphite”, PrimmGram's own colours: near-black and champagne in the dark, warm white, ink and bronze in the
+  light. They are now the default for everyone who never chose colours; before, Android 12 and later took them
+  from the wallpaper. Appearance, Colours, “Wallpaper” brings that back.
+- A “Graphite” app icon.
+- A stage for the pet with its name, level and three bars, and a preview of the banner as a small profile.
+
+#### Changed
+- The first page of the mod settings: a graphite card, tiles with pictures for the pet, the banner and the other
+  features, and short sections. The former long list is split into pages; every setting is still there.
+- Voices, fonts, colours and themes are chosen from pictures. Long explanations are behind “More”.
+- Studio has four tabs. The month in numbers has a ring and four tiles. The pet's menu has drawn icons.
+- With the Graphite colours, chats lie on the same clean cards as the settings, and icon tiles share one metal.
+- Captions in the dark are brighter, sliders match switches, and the header is one sheet with the page.
+
 ### Build 7435, 2026-12-26
 
 Tested: the code compiles, the unit tests pass, and the banner was drawn on a test bench outside the app.

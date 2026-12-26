@@ -252,6 +252,8 @@ public final class PrimmSlider extends View {
     @Override protected void onDraw(Canvas canvas) {
         final int background = Theme.getColor(Theme.key_windowBackgroundWhite);
         final int accent = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
+        // The filled track is a control like a switch; the words keep the text accent.
+        final int fill = Theme.getColor(Theme.key_switchTrackChecked);
         final int main = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);
         final int rest = ColorUtils.blendARGB(background, main, .16f);
         Look look = BallArt.look();
@@ -275,7 +277,7 @@ public final class PrimmSlider extends View {
                 canvas.drawCircle(left + (right - left) * place(i), y, dpf2(1.6f), paint);
             }
         }
-        paint.setColor(accent);
+        paint.setColor(fill);
         if (rtl) track(canvas, x, Math.max(right, x), y, thick, pixel);
         else track(canvas, Math.min(left, x), x, y, thick, pixel);
         if (pixel) {
@@ -283,7 +285,7 @@ public final class PrimmSlider extends View {
             PixelArt.box(canvas, paint, px - s, y - s, px + s, y + s, dp(2));
             PixelArt.bevel(canvas, paint, px - s, y - s, px + s, y + s, 240, touching);
         } else {
-            art.slider(canvas, left, right, x, y, h, motion, look, accent, rest, background, rtl);
+            art.slider(canvas, left, right, x, y, h, motion, look, fill, rest, background, rtl);
         }
         if (hasFocus() && !isInTouchMode()) {
             paint.setStyle(Paint.Style.STROKE);
@@ -333,7 +335,7 @@ public final class PrimmSlider extends View {
             text.setColor(chosen ? accent : Theme.multAlpha(main, .66f));
             float width = text.measureText(labels[i]);
             float x = left + (right - left) * (rtl ? 1 - place(i) : place(i)) - width / 2;
-            canvas.drawText(labels[i], Math.max(dp(12), Math.min(getWidth() - dp(12) - width, x)), dp(58), text);
+            canvas.drawText(labels[i], Math.max(left - dp(10), Math.min(right + dp(10) - width, x)), dp(58), text);
         }
     }
 }

@@ -95,6 +95,11 @@ public final class DesignEngine {
         return isMaterial() && DesignSettings.colorSource() != DesignSettings.ColorSource.THEME;
     }
 
+    /** Graphite and champagne are on: icon tiles take the metal instead of their own hues. */
+    public static boolean isSignature() {
+        return isColorSchemeActive() && scheme().signature;
+    }
+
     public static ShapeTokens shapes() {
         ShapeTokens s = shapes;
         if (s == null) {
@@ -136,6 +141,8 @@ public final class DesignEngine {
     /** The seed of the scheme (for previews); the dynamic scheme's primary for Material You. */
     public static int seedColor() {
         switch (DesignSettings.colorSource()) {
+            case SIGNATURE:
+                return ColorScheme.CHAMPAGNE;
             case CUSTOM:
                 return DesignSettings.customSeed();
             case DYNAMIC:
@@ -145,9 +152,17 @@ public final class DesignEngine {
         }
     }
 
+    /** The colours a source would give, without choosing it. */
+    public static ColorScheme preview(DesignSettings.ColorSource source, boolean dark) {
+        return createScheme(source, dark);
+    }
+
     private static ColorScheme createScheme(boolean dark) {
+        return createScheme(DesignSettings.colorSource(), dark);
+    }
+
+    private static ColorScheme createScheme(DesignSettings.ColorSource source, boolean dark) {
         final Context context = ApplicationLoader.applicationContext;
-        final DesignSettings.ColorSource source = DesignSettings.colorSource();
         if (source == DesignSettings.ColorSource.DYNAMIC && context != null && DesignSettings.isDynamicColorSupported()) {
             try {
                 dynamicFingerprint = DynamicColors.fingerprint(context);
@@ -156,6 +171,7 @@ public final class DesignEngine {
                 FileLog.e(e);
             }
         }
+        if (source == DesignSettings.ColorSource.SIGNATURE) return ColorScheme.signature(dark);
         return ColorScheme.fromSeed(source == DesignSettings.ColorSource.CUSTOM ? DesignSettings.customSeed() : DesignSettings.PRIMMGRAM_SEED, dark);
     }
 

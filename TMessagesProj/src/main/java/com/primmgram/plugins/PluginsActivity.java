@@ -1,7 +1,6 @@
 /* PrimmGram, GPL v2 or later. */
 package com.primmgram.plugins;
 
-import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
@@ -15,10 +14,10 @@ import android.widget.Toast;
 
 import com.primmgram.plugins.Plugins.Plugin;
 import com.primmgram.ui.PrimmSettingsFragment;
+import com.primmgram.ui.SwitchRow;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
-import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -35,6 +34,7 @@ public final class PluginsActivity extends PrimmSettingsFragment {
     }
 
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(intro(R.drawable.primm_widget, R.string.PgPluginsIntro));
         boolean added = false;
         items.add(UItem.asHeader(getString(R.string.PgPluginsBuiltIn)));
         for (int i = 0; i < Plugins.all().size(); i++) {
@@ -44,14 +44,14 @@ public final class PluginsActivity extends PrimmSettingsFragment {
                 items.add(UItem.asShadow(null));
                 items.add(UItem.asHeader(getString(R.string.PgPluginsMine)));
             }
-            items.add(UItem.asButtonCheck(FIRST + i, plugin.name(), plugin.bundled
+            items.add(SwitchRow.Factory.of(FIRST + i, plugin.bundled ? R.drawable.primm_sparkle : R.drawable.primm_widget, plugin.name(), plugin.bundled
                     ? plugin.manifest.description.get(Plugins.russian())
                     : formatString(R.string.PgPluginAuthor, plugin.manifest.version, plugin.manifest.author)).setChecked(plugin.enabled()));
         }
-        items.add(UItem.asShadow(getString(R.string.PgPluginsInfo)));
-        items.add(UItem.asButton(FILE, getString(R.string.PgPluginFile)));
-        items.add(UItem.asButton(PASTE, getString(R.string.PgPluginPaste)));
-        items.add(UItem.asButton(EXAMPLE, getString(R.string.PgPluginExample)));
+        items.add(note(R.string.PgPluginsNote, R.string.PgPlugins, R.string.PgPluginsInfo));
+        items.add(row(FILE, R.drawable.msg_download, getString(R.string.PgPluginFile), null));
+        items.add(row(PASTE, R.drawable.msg_copy, getString(R.string.PgPluginPaste), null));
+        items.add(row(EXAMPLE, R.drawable.msg_edit, getString(R.string.PgPluginExample), null));
         items.add(UItem.asShadow(getString(R.string.PgPluginExampleInfo)));
     }
 
@@ -59,7 +59,7 @@ public final class PluginsActivity extends PrimmSettingsFragment {
         int index = item.id - FIRST;
         if (index >= 0 && index < Plugins.all().size()) {
             Plugin plugin = Plugins.all().get(index);
-            if (LocaleController.isRTL ? x < dp(76) : x > view.getWidth() - dp(76)) {
+            if (SwitchRow.onSwitch(view, x)) {
                 plugin.setEnabled(!plugin.enabled());
                 listView.adapter.update(true);
             } else {

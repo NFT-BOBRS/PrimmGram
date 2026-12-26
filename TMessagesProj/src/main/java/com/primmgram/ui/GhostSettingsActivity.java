@@ -24,15 +24,15 @@ public final class GhostSettingsActivity extends PrimmSettingsFragment {
     @Override protected CharSequence getTitle() { return getString(R.string.PgGhost); }
 
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        items.add(UItem.asHeader(getString(R.string.PgGhostAccount)));
-        items.add(UItem.asSwitchNoIcon(ONLINE, getString(R.string.PgGhostOnline)).setChecked(PRESENCE.enabled(currentAccount)));
-        items.add(UItem.asShadow(getString(R.string.PgGhostOnlineInfo)));
-        items.add(UItem.asSwitchNoIcon(READ, getString(R.string.PgGhostRead)).setChecked(RECEIPTS.enabled(currentAccount)));
-        items.add(UItem.asShadow(getString(R.string.PgGhostReadInfo)));
+        items.add(intro(R.drawable.primm_ghost, R.string.PgGhostIntro));
+        items.add(SwitchRow.Factory.of(ONLINE, R.drawable.primm_unseen, getString(R.string.PgGhostOnline), getString(R.string.PgGhostOnlineShort)).setChecked(PRESENCE.enabled(currentAccount)));
+        items.add(note(R.string.PgGhostOnlineNote, R.string.PgGhostOnline, R.string.PgGhostOnlineInfo));
+        items.add(SwitchRow.Factory.of(READ, R.drawable.msg_seen, getString(R.string.PgGhostRead), getString(R.string.PgGhostReadShort)).setChecked(RECEIPTS.enabled(currentAccount)));
+        items.add(note(R.string.PgGhostReadNote, R.string.PgGhostRead, R.string.PgGhostReadInfo));
         boolean enabled = BIN.enabled(currentAccount);
-        items.add(UItem.asSwitchNoIcon(DELETED, getString(R.string.PgGhostKeep)).setChecked(enabled).setEnabled(!clearing));
-        if (enabled) items.add(UItem.asButton(CLEAR, R.drawable.msg_delete, getString(R.string.PgGhostClear)).setEnabled(!clearing));
-        items.add(UItem.asShadow(getString(R.string.PgGhostKeepInfo)));
+        items.add(SwitchRow.Factory.of(DELETED, R.drawable.msg_archive, getString(R.string.PgGhostKeep), getString(R.string.PgGhostKeepShort)).setChecked(enabled).setEnabled(!clearing));
+        if (enabled) items.add(danger(CLEAR, R.drawable.msg_delete, getString(R.string.PgGhostClear)).setEnabled(!clearing));
+        items.add(note(R.string.PgGhostKeepNote, R.string.PgGhostKeep, R.string.PgGhostKeepInfo));
     }
 
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {

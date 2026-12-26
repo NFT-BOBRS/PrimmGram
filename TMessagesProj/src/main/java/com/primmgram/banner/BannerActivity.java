@@ -14,20 +14,27 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.text.TextPaint;
+import android.text.TextUtils;
 import android.net.Uri;
 import android.view.View;
 
+import com.primmgram.ui.Luxe;
+import com.primmgram.ui.PixelArt;
 import com.primmgram.ui.PrimmSettingsFragment;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.R;
+import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionIntroActivity;
+import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -47,24 +54,25 @@ public final class BannerActivity extends PrimmSettingsFragment {
 
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         final boolean own = Banners.hasOwn(me());
+        if (!own) items.add(intro(R.drawable.msg_photos, R.string.PgBannerIntro));
         if (own) {
             if (preview == null || preview.getContext() != getContext()) preview = new Preview(getContext());
             preview.crop(Banners.shift(me()));
-            items.add(UItem.asCustom(preview, 176));
+            items.add(UItem.asCustomShadow(preview, previewHeight(Math.round(AndroidUtilities.displaySize.x / AndroidUtilities.density))).setId(20));
         }
-        items.add(UItem.asButton(PICTURE, R.drawable.msg_photos, getString(own ? R.string.PgBannerChange : R.string.PgBannerChoose)));
+        items.add(row(PICTURE, R.drawable.msg_photos, getString(own ? R.string.PgBannerChange : R.string.PgBannerChoose), null));
         if (own) {
             items.add(slider(SHIFT, getString(R.string.PgBannerShift), BannerCrop.STEPS, Banners.shift(me()), step -> step * 100 / (BannerCrop.STEPS - 1) + "%",
                     step -> preview.crop(step), step -> {
                         Banners.setShift(me(), step);
                         listView.adapter.update(true);
                     }));
-            items.add(UItem.asButton(SHARE, R.drawable.msg_share, getString(R.string.PgBannerShare),
+            items.add(row(SHARE, R.drawable.msg_share, getString(R.string.PgBannerShare),
                     getString(Banners.shared(me()) ? R.string.PgBannerShared : R.string.PgBannerPrivate)));
         }
         final TLRPC.UserFull full = getMessagesController().getUserFull(me());
-        if (own || full != null && full.personal_channel_id != 0) items.add(UItem.asButton(REMOVE, R.drawable.msg_delete, getString(R.string.PgBannerRemove)).red());
-        items.add(UItem.asShadow(getString(R.string.PgBannerInfo)));
+        if (own || full != null && full.personal_channel_id != 0) items.add(danger(REMOVE, R.drawable.msg_delete, getString(R.string.PgBannerRemove)));
+        items.add(note(R.string.PgBannerNote, R.string.PgBanner, R.string.PgBannerInfo));
         items.add(UItem.asSwitchNoIcon(OTHERS, getString(R.string.PgBannerOthers)).setChecked(Banners.showOthers()));
         items.add(UItem.asShadow(getString(R.string.PgBannerOthersInfo)));
     }
@@ -157,18 +165,28 @@ public final class BannerActivity extends PrimmSettingsFragment {
 
     @Override protected boolean onLongClick(UItem item, View view, int position, float x, float y) { return false; }
 
-    /** The part of the picture that will be seen, with a circle where the photo is. */
+    private static int previewHeight(int widthDp) {
+        return (widthDp - 24) * BannerCrop.HEIGHT / BannerCrop.WIDTH + 12 + 76;
+    }
+
+    /** The part of the picture that will be seen, with the photo and the name in their places. */
     private final class Preview extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final RectF place = new RectF();
         private final Rect part = new Rect();
         private final Path round = new Path();
+        private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final ImageReceiver photo = new ImageReceiver(this);
+        private final String name;
         private Bitmap picture;
         private int shift;
 
         Preview(Context context) {
             super(context);
             setContentDescription(getString(R.string.PgBanner));
+            final TLRPC.User self = getUserConfig().getCurrentUser();
+            name = UserObject.getUserName(self);
+            photo.setForUserOrChat(self, new AvatarDrawable(self));
             final long user = me();
             Utilities.globalQueue.postRunnable(() -> {
                 final Bitmap own = Banners.own(user);
@@ -184,23 +202,44 @@ public final class BannerActivity extends PrimmSettingsFragment {
             invalidate();
         }
 
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            photo.onAttachedToWindow();
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            super.onDetachedFromWindow();
+            photo.onDetachedFromWindow();
+        }
+
+        /** The head of the profile as others see it: the banner, the photo over its edge, the name. */
         @Override protected void onDraw(Canvas canvas) {
-            if (picture == null) return;
-            float width = getWidth() - dp(32), height = getHeight() - dp(24);
-            if (width * BannerCrop.HEIGHT > height * BannerCrop.WIDTH) width = height * BannerCrop.WIDTH / BannerCrop.HEIGHT;
-            else height = width * BannerCrop.HEIGHT / BannerCrop.WIDTH;
-            place.set((getWidth() - width) / 2, (getHeight() - height) / 2, (getWidth() + width) / 2, (getHeight() + height) / 2);
-            final int[] window = BannerCrop.window(picture.getWidth(), picture.getHeight(), BannerCrop.WIDTH, BannerCrop.HEIGHT, shift);
-            part.set(window[0], window[1], window[2], window[3]);
-            round.rewind();
-            round.addRoundRect(place, dp(18), dp(18), Path.Direction.CW);
-            canvas.save();
-            canvas.clipPath(round);
-            canvas.drawBitmap(picture, part, place, paint);
-            paint.setColor(Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhite), .8f));
-            canvas.drawCircle(place.centerX(), place.bottom - height * .2f, height * .3f, paint);
-            canvas.restore();
-            paint.setColor(0xff000000);
+            final float left = dp(12), top = dp(6), right = getWidth() - dp(12), bottom = getHeight() - dp(6);
+            place.set(left, top, right, top + (right - left) * BannerCrop.HEIGHT / BannerCrop.WIDTH);
+            final int card = getThemedColor(Theme.key_windowBackgroundWhite);
+            Luxe.outline(round, left, top, right, bottom, Luxe.radius(26));
+            paint.setColor(card);
+            canvas.drawPath(round, paint);
+            paint.setColor(0xffffffff);
+            if (picture != null) {
+                final int[] window = BannerCrop.window(picture.getWidth(), picture.getHeight(), BannerCrop.WIDTH, BannerCrop.HEIGHT, shift);
+                part.set(window[0], window[1], window[2], window[3]);
+                canvas.save();
+                canvas.clipPath(round);
+                canvas.drawBitmap(picture, part, place, paint);
+                canvas.restore();
+            }
+            final float x = getWidth() / 2f, y = place.bottom - dp(10), side = dp(76);
+            paint.setColor(card);
+            canvas.drawCircle(x, y, side / 2 + dp(4), paint);
+            photo.setImageCoords(x - side / 2, y - side / 2, side, side);
+            photo.setRoundRadius((int) (side / 2));
+            photo.draw(canvas);
+            text.setTypeface(PixelArt.heading());
+            text.setTextSize(dp(18));
+            text.setTextAlign(Paint.Align.CENTER);
+            text.setColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
+            canvas.drawText(TextUtils.ellipsize(name, text, right - left - dp(40), TextUtils.TruncateAt.END).toString(), x, bottom - dp(18), text);
         }
     }
 }

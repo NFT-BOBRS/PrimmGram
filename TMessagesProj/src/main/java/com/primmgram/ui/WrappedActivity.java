@@ -6,8 +6,9 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.text.TextPaint;
 import android.view.View;
-import androidx.core.graphics.ColorUtils;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.text.SimpleDateFormat;
@@ -26,6 +27,7 @@ import org.telegram.ui.Components.UniversalAdapter;
 public final class WrappedActivity extends PrimmSettingsFragment {
     private int period = 1, revision;
     private int[] result;
+    private Summary summary;
     private String month;
     private boolean failed;
 
@@ -86,14 +88,10 @@ public final class WrappedActivity extends PrimmSettingsFragment {
         items.add(segments(80,new String[]{getString(R.string.PgPrevious),getString(R.string.PgThisMonth)},period,v->{
             period=v; load(); listView.adapter.update(false);
         }));
-        items.add(UItem.asHeader(month));
         if(result==null) items.add(UItem.asShadow(failed ? getString(R.string.ErrorOccurred) : "…"));
         else {
-            items.add(UItem.asCustom(new Summary(getContext(),result),148).setId(81));
-            items.add(UItem.asButton(1,getString(R.string.PgSent),String.valueOf(result[0])).setEnabled(false));
-            items.add(UItem.asButton(2,getString(R.string.PgReceived),String.valueOf(result[1])).setEnabled(false));
-            items.add(UItem.asButton(3,getString(R.string.PgPeers),String.valueOf(result[2])).setEnabled(false));
-            items.add(UItem.asButton(4,getString(R.string.PgActive),String.valueOf(result[3])).setEnabled(false));
+            if(summary==null || summary.getContext()!=getContext() || summary.data!=result) summary=new Summary(getContext(),result,month);
+            items.add(UItem.asCustomShadow(summary,Summary.HEIGHT).setId(81));
         }
         items.add(UItem.asShadow(getString(R.string.PgWrappedInfo)));
     }
@@ -101,29 +99,59 @@ public final class WrappedActivity extends PrimmSettingsFragment {
     @Override protected void onClick(UItem i,View v,int p,float x,float y) {}
     @Override protected boolean onLongClick(UItem i,View v,int p,float x,float y) { return false; }
 
+    /** The month on graphite: everything written, the share of the own messages, and four numbers. */
     private static final class Summary extends View {
-        final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-        final int sent,total;
-        Summary(Context context,int[] data) {
+        static final int HEIGHT=434, TOP=232, TILE=86, GAP=10;
+        private static final int[] NAMES={R.string.PgSent,R.string.PgReceived,R.string.PgPeers,R.string.PgActive};
+        final int[] data;
+        private final String month;
+        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint text=new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final Path shape=new Path();
+        private final Luxe.Stage stage=new Luxe.Stage();
+
+        Summary(Context context,int[] data,String month) {
             super(context);
-            sent=data[0]; total=sent+data[1];
-            p.setTextAlign(Paint.Align.CENTER);
-            p.setTypeface(AndroidUtilities.bold());
-            setContentDescription(getString(R.string.PgWrapped)+" · "+total);
+            this.data=data;
+            this.month=month.substring(0,1).toUpperCase(Locale.getDefault())+month.substring(1);
+            final StringBuilder about=new StringBuilder(this.month).append(", ").append(getString(R.string.PgMonthTotal)).append(' ').append(data[0]+data[1]);
+            for(int i=0;i<4;i++) about.append(", ").append(getString(NAMES[i])).append(' ').append(data[i]);
+            setContentDescription(about);
+        }
+
+        private void write(Canvas canvas,String value,float x,float y,float size,float room,int color,boolean bold) {
+            text.setTypeface(bold ? PixelArt.heading() : PixelArt.body());
+            text.setTextSize(size);
+            text.setTextSize(Math.min(size,size*room/Math.max(1,text.measureText(value))));
+            text.setTextAlign(Paint.Align.CENTER);
+            text.setColor(color);
+            canvas.drawText(value,x,y,text);
         }
 
         @Override protected void onDraw(Canvas canvas) {
-            float x=getWidth()*.5f,y=getHeight()*.5f,r=dp(59);
-            int color=Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(dp(11));
-            p.setColor(ColorUtils.setAlphaComponent(color,65));
-            canvas.drawCircle(x,y,r,p);
-            p.setColor(color);
-            canvas.drawArc(x-r,y-r,x+r,y+r,-90,360f*sent/Math.max(1,total),false,p);
-            p.setStyle(Paint.Style.FILL);
-            p.setTextSize(dp(total>99999?19:26));
-            canvas.drawText(String.valueOf(total),x,y-(p.ascent()+p.descent())/2,p);
+            final int w=getWidth(), metal=Luxe.metal(), total=data[0]+data[1];
+            final float x=w/2f, y=dp(TOP/2f), r=dp(88);
+            stage.draw(canvas,w,dp(TOP),dp(TOP+40));
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeWidth(dp(7));
+            paint.setColor(0x1fffffff);
+            canvas.drawCircle(x,y,r,paint);
+            paint.setColor(metal);
+            if(total>0 && data[0]>0) canvas.drawArc(x-r,y-r,x+r,y+r,-90,360f*data[0]/total,false,paint);
+            paint.setStyle(Paint.Style.FILL);
+            write(canvas,month,x,y-dp(34),dp(13),r*1.5f,metal,true);
+            write(canvas,String.format(Locale.getDefault(),"%,d",total),x,y+dp(16),dp(44),r*1.6f,0xfff7f5f1,true);
+            write(canvas,getString(R.string.PgMonthTotal),x,y+dp(40),dp(13),r*1.5f,0x99f7f5f1,false);
+            final float side=(w-dp(24+GAP))/2f;
+            for(int i=0;i<4;i++) {
+                final float left=dp(12)+i%2*(side+dp(GAP)), top=dp(TOP+4)+i/2*dp(TILE+GAP);
+                Luxe.outline(shape,left,top,left+side,top+dp(TILE),Luxe.radius(22));
+                paint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+                canvas.drawPath(shape,paint);
+                write(canvas,String.format(Locale.getDefault(),"%,d",data[i]),left+side/2,top+dp(42),dp(26),side-dp(24),Luxe.ink(),true);
+                write(canvas,getString(NAMES[i]),left+side/2,top+dp(65),dp(13),side-dp(20),Theme.getColor(Theme.key_windowBackgroundWhiteGrayText),false);
+            }
         }
     }
 }

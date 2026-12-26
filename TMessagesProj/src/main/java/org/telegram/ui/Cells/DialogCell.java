@@ -5,7 +5,7 @@
  *
  * Copyright Nikolai Kudashov, 2013-2018.
  *
- * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-22: chat rows for each style, streak counters, name colours and badges.
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-26: chat rows for each style, streak counters, name colours and badges.
  */
 
 package org.telegram.ui.Cells;
@@ -239,7 +239,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             }
             primmRowPaint.setShader(primmWash);
         }
-        primmRowPaint.setColor(ColorUtils.setAlphaComponent(tint, Math.round(state.alpha * lift)));
+        // The own palette lays a plain chat on the same card as the settings, not on a grey veil.
+        boolean card = !accented && com.primmgram.design.DesignEngine.isSignature() && !com.primmgram.design.DesignEngine.isGlass();
+        primmRowPaint.setColor(card ? ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider), Math.round(255 * lift))
+                : ColorUtils.setAlphaComponent(tint, Math.round(state.alpha * lift)));
         float inset = dp(6);
         float corner = com.primmgram.design.DesignEngine.isPrism() ? 15 :
                 com.primmgram.design.DesignEngine.isGlass() ? 28 : state.cornerDp;

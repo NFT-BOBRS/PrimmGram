@@ -6,6 +6,9 @@ import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.text.InputType;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -20,6 +23,7 @@ import com.primmgram.GhostMode;
 import com.primmgram.LiveWords;
 import com.primmgram.PrimmGramSettings;
 import com.primmgram.VoiceMask;
+import com.primmgram.design.DesignEngine;
 
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
@@ -47,12 +51,14 @@ public final class TricksActivity extends PrimmSettingsFragment {
     @Override protected CharSequence getTitle() { return getString(R.string.PgTricks); }
 
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        items.add(UItem.asShadow(getString(R.string.PgTricksInfo)));
+        items.add(intro(R.drawable.primm_tricks, R.string.PgTricksIntro));
         items.add(UItem.asHeader(getString(R.string.PgVoice)));
-        for (VoiceMask.Voice voice : VoiceMask.Voice.values()) {
-            items.add(UItem.asRadio(VOICE + voice.ordinal(), VoiceMask.title(voice)).setChecked(PrimmGramSettings.voice() == voice));
-        }
-        items.add(UItem.asShadow(getString(R.string.PgVoiceInfo)));
+        final VoiceMask.Voice[] voices = VoiceMask.Voice.values();
+        final String[] names = new String[voices.length];
+        for (int i = 0; i < names.length; i++) names[i] = VoiceMask.title(voices[i]);
+        items.add(choice(VOICE, 4, names, PrimmGramSettings.voice().ordinal(), TricksActivity::drawVoice,
+                voice -> PrimmGramSettings.setVoice(VoiceMask.Voice.values()[voice])));
+        items.add(note(R.string.PgVoiceShort, R.string.PgVoice, R.string.PgVoiceInfo));
 
         items.add(UItem.asHeader(getString(R.string.PgWords)));
         items.add(UItem.asSwitchNoIcon(WORDS, getString(R.string.PgWordsOn)).setChecked(PrimmGramSettings.liveWords()));
@@ -62,18 +68,37 @@ public final class TricksActivity extends PrimmSettingsFragment {
             for (int i = 0; i < pairs.size(); i++) items.add(UItem.asButton(PAIR + i, pairs.get(i).word, pairs.get(i).sign));
             if (pairs.size() < LiveWords.MAX_PAIRS) items.add(UItem.asButton(ADD, getString(R.string.PgWordsAdd)).accent());
         }
-        items.add(UItem.asShadow(getString(MotionPolicy.ambientMotionEnabled() ? R.string.PgWordsInfo : R.string.PgWordsPaused)));
+        items.add(MotionPolicy.ambientMotionEnabled() ? note(R.string.PgWordsShort, R.string.PgWords, R.string.PgWordsInfo) : UItem.asShadow(getString(R.string.PgWordsPaused)));
 
         items.add(UItem.asHeader(getString(R.string.PgEdits)));
         items.add(UItem.asSwitchNoIcon(EDITS, getString(R.string.PgEditsOn)).setChecked(GhostMode.EDITS.enabled(currentAccount)).setEnabled(!clearing));
-        items.add(UItem.asShadow(getString(R.string.PgEditsInfo)));
+        items.add(note(R.string.PgEditsShort, R.string.PgEdits, R.string.PgEditsInfo));
+    }
+
+    /** Each voice by the look of its sound. */
+    private static void drawVoice(Canvas canvas, RectF place, int index, int color, Paint paint) {
+        final int bars = 9;
+        final float step = dp(6), middle = place.centerY(), from = place.centerX() - step * (bars - 1) / 2;
+        paint.setColor(color);
+        for (int i = 0; i < bars; i++) {
+            final float t = i / (bars - 1f), hill = (float) Math.sin(Math.PI * t);
+            final float tall;
+            switch (VoiceMask.Voice.values()[index]) {
+                case DEEP: tall = .3f + .7f * (float) Math.pow(Math.sin(Math.PI * t), 2); break;
+                case CHIPMUNK: tall = (i % 2 == 0 ? .25f : .75f) * (.6f + .4f * hill); break;
+                case ROBOT: tall = i / 2 % 2 == 0 ? .8f : .35f; break;
+                case ALIEN: tall = .2f + .8f * (float) Math.abs(Math.sin(t * 9 + 1)) * (1 - t * .5f); break;
+                case RADIO: tall = i == 0 || i == bars - 1 ? .15f : i % 3 == 0 ? .3f : .6f; break;
+                case ECHO: tall = .95f * (float) Math.pow(.78, i) + .06f; break;
+                default: tall = .2f + .55f * hill * (i % 2 == 0 ? 1 : .62f);
+            }
+            final float half = Math.max(dp(2), dp(17) * tall), x = from + i * step, r = DesignEngine.isPixel() ? 0 : dp(1.5f);
+            canvas.drawRoundRect(x - dp(1.5f), middle - half, x + dp(1.5f), middle + half, r, r, paint);
+        }
     }
 
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {
-        final int voice = item.id - VOICE;
-        if (voice >= 0 && voice < VoiceMask.Voice.values().length) {
-            PrimmGramSettings.setVoice(VoiceMask.Voice.values()[voice]);
-        } else if (item.id >= PAIR) {
+        if (item.id >= PAIR) {
             removePair(item.id - PAIR);
             return;
         } else if (item.id == WORDS) {

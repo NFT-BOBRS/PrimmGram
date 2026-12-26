@@ -28,7 +28,7 @@ import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.LanguageSelectActivity;
 
 public class StudioActivity extends PrimmSettingsFragment {
-    private static final int STYLE=1, EXPORT=2, IMPORT=3, TRANSLATE=4, LANG=5, ENABLE=6, GLASS=7, AVATARS=8, SWITCHES=9;
+    private static final int STYLE=1, EXPORT=2, IMPORT=3, TRANSLATE=4, LANG=5, ENABLE=6, GLASS=7, AVATARS=8, SWITCHES=9, TABS=50;
     private static final int AVATAR_STEP=5;
     private static final int OPTIONS=100;
     private static final Option[] choices = {CORNER, SPEED, BLUR, WALL, SHAPE, FILL, EFFECT, ORDER, ICON, HIDE, DOUBLE, MUSIC};
@@ -37,6 +37,7 @@ public class StudioActivity extends PrimmSettingsFragment {
             R.string.PgHide,R.string.PgDouble,R.string.PgMusic};
     private static final int[] lists = {R.string.PgCorners,R.string.PgSpeeds,R.string.PgCorners,R.string.PgWallList,
             R.string.PgShapes,R.string.PgFinishes,R.string.PgEffects,0,R.string.PgIconList,0,R.string.PgShortcuts,0};
+    private int tab;
     private StudioArt.Preview preview;
     private SwipeGestureSettingsView swipe;
     private AvatarPreview avatars;
@@ -75,8 +76,27 @@ public class StudioActivity extends PrimmSettingsFragment {
         }
         preview.invalidate();
         items.add(UItem.asCustomShadow(preview, 132));
-        items.add(UItem.asButton(STYLE, R.drawable.primm_settings_design, getString(R.string.PgTheme),StylePicker.currentName()));
         items.add(UItem.asShadow(getString(R.string.PgPreview)));
+        boolean pinned = false;
+        for (int i=0; i<choices.length; i++) if (pins().getBoolean(choices[i].name(),false)) {
+            if (!pinned) items.add(UItem.asHeader(getString(R.string.PgFav)));
+            pinned = true;
+            row(items,i);
+        }
+        if (pinned) items.add(UItem.asShadow(null));
+        items.add(segments(TABS, new String[]{getString(R.string.PgStudioForms),getString(R.string.PgStudioScene),
+                getString(R.string.PgStudioGestures),getString(R.string.PgStudioRest)}, tab, value -> { tab = value; update(); }));
+        items.add(UItem.asShadow(null));
+        switch (tab) {
+            case 1: fillScene(items); break;
+            case 2: fillGestures(items); break;
+            case 3: fillRest(items); break;
+            default: fillForms(items);
+        }
+        items.add(UItem.asShadow(getString(R.string.PgFavHint)));
+    }
+
+    private void fillForms(ArrayList<UItem> items) {
         items.add(UItem.asHeader(getString(R.string.PgAvatars)));
         items.add(UItem.asCustom(avatars, 80).setId(41));
         items.add(slider(AVATARS, getString(R.string.PgSquareness), 100/AVATAR_STEP+1, AVATAR.get()/AVATAR_STEP,
@@ -90,31 +110,44 @@ public class StudioActivity extends PrimmSettingsFragment {
                     AvatarShape.preview(-1);
                     avatars.invalidate();
                 }));
-        items.add(UItem.asShadow(getString(R.string.PgAvatarInfo)));
+        items.add(note(R.string.PgAvatarShort, R.string.PgAvatars, R.string.PgAvatarInfo));
         items.add(UItem.asHeader(getString(R.string.PgSwitches)));
         toggles.refresh();
         items.add(UItem.asCustom(toggles, 112).setId(42));
         items.add(slider(SWITCHES, null, getString(R.string.PgSwitchList).split(","), SWITCH.get(), value -> change(SWITCH, value)));
         items.add(UItem.asShadow(getString(R.string.PgSwitchInfo)));
-        items.add(UItem.asHeader(getString(R.string.PgFav)));
-        for (int i=0; i<choices.length; i++) if (pins().getBoolean(choices[i].name(),false)) row(items,i);
-        items.add(UItem.asShadow(getString(R.string.PgFavHint)));
         items.add(UItem.asHeader(getString(R.string.PgPersonal)));
-        group(items,0,6);
+        items.add(row(STYLE, R.drawable.primm_settings_design, getString(R.string.PgTheme), StylePicker.currentName()));
+        group(items,0,1);
+        group(items,4,6);
+    }
+
+    private void fillScene(ArrayList<UItem> items) {
+        items.add(UItem.asHeader(getString(R.string.PgWall)));
+        group(items,3,4);
+        items.add(UItem.asShadow(null));
         items.add(UItem.asHeader(getString(R.string.PrimmGlassTransparency)));
         items.add(slider(GLASS, null, new String[]{getString(R.string.PrimmGlassLow),getString(R.string.PrimmGlassMedium),
                 getString(R.string.PrimmGlassHigh)},DesignEngine.glassLevel(),DesignEngine::setGlassLevel));
+        group(items,2,3);
         addGlassEdge(items);
         items.add(UItem.asShadow(getString(R.string.PgBlurHint)));
         items.add(UItem.asSwitchNoIcon(ENABLE,getString(R.string.PgWeatherOn)).setChecked(PrimmGramSettings.snowEnabled()));
         group(items,6,7);
         items.add(UItem.asShadow(getString(R.string.PgWeatherInfo)));
+    }
+
+    private void fillGestures(ArrayList<UItem> items) {
         items.add(UItem.asHeader(getString(R.string.PgNavigation)));
+        group(items,1,2);
         group(items,7,11);
         items.add(UItem.asShadow(null));
         items.add(UItem.asHeader(getString(R.string.PgSwipe)));
         items.add(UItem.asCustom(swipe,102).setId(40));
         items.add(UItem.asShadow(getString(R.string.ChatListSwipeGestureInfo)));
+    }
+
+    private void fillRest(ArrayList<UItem> items) {
         items.add(UItem.asSwitchNoIcon(TRANSLATE,getString(R.string.PgTranslate))
                 .setChecked(getMessagesController().getTranslateController().isContextTranslateEnabled()));
         items.add(UItem.asButton(LANG,getString(R.string.PgLanguage)));
@@ -122,9 +155,8 @@ public class StudioActivity extends PrimmSettingsFragment {
         group(items,11,12);
         items.add(UItem.asShadow(getString(R.string.PgMusicHint)));
         items.add(UItem.asHeader(getString(R.string.PgTransfer)));
-        items.add(UItem.asButton(EXPORT,getString(R.string.PgExport)));
-        items.add(UItem.asButton(IMPORT,getString(R.string.PgImport)));
-        items.add(UItem.asShadow(null));
+        items.add(row(EXPORT, R.drawable.msg_share, getString(R.string.PgExport), null));
+        items.add(row(IMPORT, R.drawable.msg_download, getString(R.string.PgImport), null));
     }
 
     public static String song(int account) {

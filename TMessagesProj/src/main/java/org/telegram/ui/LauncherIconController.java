@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-16: PrimmGram launcher icons; the new icon is enabled before the old one is disabled.
+// Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-26: PrimmGram launcher icons; the new icon is enabled before the old one is disabled.
 package org.telegram.ui;
 
 import android.content.ComponentName;
@@ -39,7 +39,8 @@ public class LauncherIconController {
 
     public enum LauncherIcon {
         DEFAULT("DefaultIcon", android.os.Build.VERSION.SDK_INT >= 26 ? R.drawable.primm_icon_background : R.drawable.icon_background_sa,
-                android.os.Build.VERSION.SDK_INT >= 26 ? R.drawable.primm_icon_foreground : R.mipmap.icon_foreground_sa, R.string.AppIconDefault),
+                android.os.Build.VERSION.SDK_INT >= 26 ? R.drawable.primm_icon_foreground : R.mipmap.icon_foreground_sa, R.string.PrimmColorPrimmGram),
+        PRIMM_GRAPHITE("PrimmGraphiteIcon", R.drawable.primm_graphite_bg, R.drawable.primm_graphite_mark, R.string.PgColorSignature),
         PRIMM_MINT("PrimmMintIcon", R.color.primm_mint_bg, R.drawable.primm_mint_mark, R.string.PrimmIconMint),
         PRIMM_SUN("PrimmSunIcon", R.color.primm_sun_bg, R.drawable.primm_sun_mark, R.string.PrimmIconSun),
         PRIMM_LUNA("PrimmLunaIcon", R.color.primm_luna_bg, R.drawable.primm_luna_mark, R.string.PrimmIconLuna),

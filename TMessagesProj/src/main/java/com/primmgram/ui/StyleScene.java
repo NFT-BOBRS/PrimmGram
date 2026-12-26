@@ -67,7 +67,7 @@ final class StyleScene {
     }
 
     private void petals(Canvas c, int accent) {
-        brush.setColor(ColorUtils.setAlphaComponent(accent,135));
+        brush.setColor(ColorUtils.setAlphaComponent(accent,64));
         for (int i=0;i<10;i++) {
             double angle = i*Math.PI/5;
             c.drawCircle(122+30*(float)Math.cos(angle),11+30*(float)Math.sin(angle),14,brush);

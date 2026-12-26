@@ -58,7 +58,9 @@ public final class ThemeColorMapper {
             }
             final int role = rolesForScheme[key];
             if (role != NO_ROLE) {
-                out[key] = ColorMath.withAlpha(scheme.get(roles[role]), alpha);
+                // Night captions are white at 40%, which over graphite is too faint to read.
+                final boolean text = roles[role] == ColorRole.ON_SURFACE_VARIANT;
+                out[key] = ColorMath.withAlpha(scheme.get(roles[role]), text ? 0xff : alpha);
                 present[key] = true;
                 continue;
             }

@@ -154,10 +154,10 @@ where a file has no Classic variant of its own.
 | `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java` | 2026-12-17 to 2026-12-22 | Bubble shapes and fills for each style and Studio setting |
 | `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java` | 2026-12-16 to 2026-12-20 | Style-dependent surfaces and corners |
 | `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java` | 2026-12-16 to 2026-12-20 | Glass, Prism and Pixel buttons; chat fonts |
-| `TMessagesProj/src/main/java/org/telegram/ui/Cells/AppIconsSelectorCell.java` | 2026-12-16 | Can list only PrimmGram launcher icons |
+| `TMessagesProj/src/main/java/org/telegram/ui/Cells/AppIconsSelectorCell.java` | 2026-12-16 to 2026-12-26 | Can list only PrimmGram launcher icons; the icon cells follow the theme |
 | `TMessagesProj/src/main/java/org/telegram/ui/Cells/BotButton.java` | 2026-12-16 | Material button corners |
 | `TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java` | 2026-12-17 | Sender names show the sender's chosen colour and badge |
-| `TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java` | 2026-12-16 to 2026-12-22 | Chat rows for each style, streak counters, name colours and badges |
+| `TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java` | 2026-12-16 to 2026-12-26 | Chat rows for each style, streak counters, name colours and badges |
 | `TMessagesProj/src/main/java/org/telegram/ui/Cells/HeaderCell.java` | 2026-12-20 | Style-dependent header font |
 | `TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java` | 2026-12-16 | Material thumbnail corners |
 | `TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java` | 2026-12-16 | Material text size and no separators |
@@ -201,14 +201,14 @@ where a file has no Classic variant of its own.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPToggleButton.java` | 2026-12-16 | Material call buttons |
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPWindowView.java` | 2026-12-16 | Window snow |
 | `TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java` | 2026-12-16 | Extended button label that collapses on scroll |
-| `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java` | 2026-12-16 to 2026-12-23 | PrimmGram title, list motion, streak updates and extended compose button |
-| `TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java` | 2026-12-16 | PrimmGram launcher icons; the new icon is enabled before the old one is disabled |
+| `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java` | 2026-12-16 to 2026-12-26 | PrimmGram title, header light, list motion, streak updates and extended compose button |
+| `TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java` | 2026-12-16 to 2026-12-26 | PrimmGram launcher icons; the new icon is enabled before the old one is disabled |
 | `TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java` | 2026-12-16 to 2026-12-18 | Studio tab order, labels and double-tap shortcut; mod settings; streak widget |
 | `TMessagesProj/src/main/java/org/telegram/ui/NotificationsSettingsActivity.java` | 2026-12-24 | Keep-alive switches show and store the app-wide values that are actually used |
 | `TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java` | 2026-12-16 | Material caption panel; window snow |
 | `TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java` | 2026-12-16 to 2026-12-17 | Material surfaces; name colours and badges |
 | `TMessagesProj/src/main/java/org/telegram/ui/RoundVideoSettingsActivity.java` | 2026-12-22 to 2026-12-23 | Rebuilt on PrimmGram settings components with 640p and 60 fps choices |
-| `TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java` | 2026-12-16 to 2026-12-22 | Grouped sections, mod settings card, profile style, current song and scroll title |
+| `TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java` | 2026-12-16 to 2026-12-26 | Grouped sections, mod settings card, one metal for the icon tiles, profile style, current song and scroll title |
 | `TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java` | 2026-12-16 to 2026-12-17 | PrimmGram title in place of the Telegram logo |
 | `TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java` | 2026-12-16 | Window snow |
 | `TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/ButtonWithCounterView.java` | 2026-12-17 to 2026-12-20 | Liquid Glass, Prism and Pixel buttons |
@@ -222,7 +222,7 @@ where a file has no Classic variant of its own.
 | `TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java` | 2026-12-23 | Optional edge blur and face light |
 | `TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java` | 2026-12-23 | 640p output; measured frame rate |
 | `TMessagesProj/src/main/java/org/telegram/utils/settings/SharedSettings.java` | 2026-12-22 to 2026-12-23 | Round video frame rate and bitrate defaults follow the camera mode, within Telegram's limits |
-| `TMessagesProj/src/main/AndroidManifest.xml` | 2026-12-16 to 2026-12-24 | Four launcher icon aliases, the streak widget; `NotificationsService` is a `specialUse` foreground service and is no longer exported; permissions for it and for the battery exemption request |
+| `TMessagesProj/src/main/AndroidManifest.xml` | 2026-12-16 to 2026-12-26 | Five launcher icon aliases, the streak widget; `NotificationsService` is a `specialUse` foreground service and is no longer exported; permissions for it and for the battery exemption request |
 | `TMessagesProj/src/main/res/raw/camera_frag.glsl` | 2026-12-23 | Optional portrait edge blur |
 | `TMessagesProj_AppStandalone/src/main/res/mipmap-anydpi-v26/ic_launcher_sa.xml` | 2026-12-16 | PrimmGram icon layers |
 | `gradle.properties` | 2026-12-20 to 2026-12-24 | PrimmGram's own version name and code (1.1, 7427) |
@@ -271,7 +271,7 @@ All changes in this table were made on 2026-12-24.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | Lens width, tint and rim light of the glass styles |
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | The main tab bar draws the selection; accent icon in Liquid Glass |
 | `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | One selection for the whole bar, dragged by a finger, a lens in the glass styles |
-| `gradle.properties` | Version 1.2-beta, build 7435 |
+| `gradle.properties` | Version 1.2-beta, build 7436 |
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,

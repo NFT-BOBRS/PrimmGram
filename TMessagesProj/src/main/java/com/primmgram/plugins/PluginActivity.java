@@ -55,7 +55,7 @@ final class PluginActivity extends PrimmSettingsFragment {
             items.add(UItem.asShadow(null));
         }
         if (!plugin.bundled) {
-            items.add(UItem.asButton(REMOVE, getString(R.string.PgPluginRemove)).red());
+            items.add(danger(REMOVE, R.drawable.msg_delete, getString(R.string.PgPluginRemove)));
             items.add(UItem.asShadow(null));
         }
     }

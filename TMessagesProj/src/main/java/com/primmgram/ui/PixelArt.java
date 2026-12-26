@@ -22,6 +22,11 @@ public final class PixelArt {
         return DesignEngine.isPixel() ? font(true) : AndroidUtilities.bold();
     }
 
+    /** Plain text in the face of the current style. */
+    public static Typeface body() {
+        return DesignEngine.isPixel() ? font(false) : Typeface.DEFAULT;
+    }
+
     public static void path(Path path,float l,float t,float r,float b,float unit,boolean top,boolean bottom) {
         float s = Math.max(0,Math.min(unit,Math.min(r-l,b-t)/5));
         float a = top ? s : 0, z = bottom ? s : 0;

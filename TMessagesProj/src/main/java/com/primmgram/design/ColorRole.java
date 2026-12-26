@@ -49,7 +49,9 @@ public enum ColorRole {
     OUTLINE(Palette.NEUTRAL_VARIANT, 50, 60),
     OUTLINE_VARIANT(Palette.NEUTRAL_VARIANT, 80, 30),
 
-    SCRIM(Palette.NEUTRAL, 0, 0);
+    SCRIM(Palette.NEUTRAL, 0, 0),
+    /** Coloured text and thin marks: the primary colour, except where fills and text part ways. */
+    ACCENT(Palette.PRIMARY, 40, 80);
 
     public enum Palette {PRIMARY, SECONDARY, TERTIARY, NEUTRAL, NEUTRAL_VARIANT, ERROR}
 

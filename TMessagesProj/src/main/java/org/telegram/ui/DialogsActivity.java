@@ -10,7 +10,7 @@
  * scroll-responsive: flat and opaque at the top of the list, tonal with the frosted blur showing
  * once content scrolls under it (drawMaterialHeader).
  *
- * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-23: PrimmGram title, list motion, streak updates and extended compose button.
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-26: PrimmGram title, header light, list motion, streak updates and extended compose button.
  */
 
 package org.telegram.ui;
@@ -634,6 +634,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private FrameLayout fragmentContextViewWrapper;
     private DialogsActivityTopPanelLayout topPanelLayout;
     private DialogsActivityTopBubblesFadeView topBubblesFadeView;
+
+    /** In the dark the header is the list's own black, otherwise the search field melts into it. */
+    private int primmHeaderColor() {
+        final boolean black = DesignEngine.isMaterial() && (resourceProvider != null ? resourceProvider.isDark() : Theme.isCurrentThemeDark());
+        return getThemedColor(black ? Theme.key_windowBackgroundGray : Theme.key_windowBackgroundWhite);
+    }
     private ActiveGiftAuctionsHintCell activeGiftAuctionsHintCell;
     private DialogsHintCell dialogsHintCell;
     private UnconfirmedAuthHintCell authHintCell;
@@ -985,24 +991,29 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 canvas.restore();
             }
             final int oldColor = scrimPaint.getColor();
-            final int tonal = ColorUtils.blendARGB(oldColor, DesignEngine.color(ColorRole.SURFACE_CONTAINER), lift);
             final boolean isThemeLight = resourceProvider != null ? !resourceProvider.isDark() : !Theme.isCurrentThemeDark();
+            final int tonal = isThemeLight ? ColorUtils.blendARGB(oldColor, DesignEngine.color(ColorRole.SURFACE_CONTAINER), lift) : primmHeaderColor();
             final int blurAlpha = isThemeLight ? 216 : ChatActivity.ACTION_BAR_BLUR_ALPHA;
             scrimPaint.setColor(tonal);
             scrimPaint.setAlpha(blur ? (int) (255 + (blurAlpha - 255) * lift) : Color.alpha(oldColor));
             canvas.drawRect(rectTmp, scrimPaint);
             scrimPaint.setColor(oldColor);
+            // A glow from the top corner that is gone before the lower edge, so the header has no seam.
             int accent = getThemedColor(Theme.key_windowBackgroundWhiteBlueText);
             int width = Math.max(1, getWidth());
             if (prismWidth != width || prismColor != accent) {
                 prismWidth = width;
                 prismColor = accent;
-                prismLight.setShader(new android.graphics.LinearGradient(0, 0, width, 0,
-                        ColorUtils.setAlphaComponent(accent, 4), ColorUtils.setAlphaComponent(accent, 34),
+                prismLight.setShader(new android.graphics.RadialGradient(width * .86f, 0, dp(150),
+                        ColorUtils.setAlphaComponent(accent, isThemeLight ? 30 : 38), ColorUtils.setAlphaComponent(accent, 0),
                         android.graphics.Shader.TileMode.CLAMP));
             }
             prismLight.setAlpha((int) (Color.alpha(oldColor) * (1f - lift * .72f)));
-            canvas.drawRect(rectTmp, prismLight);
+            canvas.save();
+            canvas.clipRect(rectTmp);
+            canvas.translate(0, y < 0 ? y : 0);
+            canvas.drawRect(0, 0, width, dp(150), prismLight);
+            canvas.restore();
             if (primmHeaderLift.isRunning()) {
                 invalidate();
             }
@@ -4746,7 +4757,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         topBubblesFadeView = new DialogsActivityTopBubblesFadeView(context);
-        topBubblesFadeView.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+        topBubblesFadeView.setColor(primmHeaderColor());
         contentView.addView(topBubblesFadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 100, Gravity.TOP));
 
         searchViewPagerIndex = contentView.getChildCount();
@@ -14708,7 +14719,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         topPanelLayout.updateColors();
                     }
                     if (topBubblesFadeView != null) {
-                        topBubblesFadeView.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+                        topBubblesFadeView.setColor(primmHeaderColor());
                     }
                     if (fragmentContextView != null) {
                         fragmentContextView.updateColors();

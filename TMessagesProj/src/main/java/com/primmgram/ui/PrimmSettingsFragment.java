@@ -2,6 +2,7 @@
 package com.primmgram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
+import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
 import android.graphics.Paint;
@@ -15,8 +16,11 @@ import com.primmgram.design.GlassPower;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
+import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
+import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
 import org.telegram.ui.Components.UniversalRecyclerView;
 
@@ -31,7 +35,11 @@ public abstract class PrimmSettingsFragment extends UniversalFragment {
         list.setSectionsDrawingMode(RecyclerListView.SectionsDrawingMode.FULL_BACKGROUND);
         float radius = DesignEngine.isPixel() ? 6 : DesignEngine.isPrism() ? 17
                 : DesignEngine.isGlass() ? 26 : DesignEngine.isMaterial() ? 22 : 13;
-        list.setSections(dp(12), dp(radius), false);
+        // A header stands above its card, not inside it as one more row.
+        list.setSections(view -> {
+            if (view.getParent() != list) return false;
+            return isRow(list.getChildViewHolder(view).getItemViewType());
+        }, type -> !isRow(type), dp(12), dp(radius), false);
         list.setSectionsDrawBackground(true);
         if (!DesignEngine.hasCustomButtons()) return;
 
@@ -57,11 +65,23 @@ public abstract class PrimmSettingsFragment extends UniversalFragment {
         });
     }
 
+    private static boolean isRow(int type) {
+        return !UniversalAdapter.isShadow(type) && type != UniversalAdapter.VIEW_TYPE_HEADER;
+    }
+
     @Override
     public View createView(Context context) {
         controls.clear();
         sliders.clear();
+        grids.clear();
         View root = super.createView(context);
+        if (actionBar != null && !useSimpleActionBar()) {
+            // One sheet from the title down, without a coloured band on top.
+            ThemeBind.backgroundColor(actionBar, Theme.key_windowBackgroundGray);
+            actionBar.setCastShadows(false);
+        }
+        listView.setPadding(0, dp(6), 0, dp(12));
+        listView.setClipToPadding(false);
         styleSections(listView);
         return root;
     }
@@ -69,6 +89,61 @@ public abstract class PrimmSettingsFragment extends UniversalFragment {
     @Override public void onResume() {
         super.onResume();
         if (listView != null) styleSections(listView);
+    }
+
+    /** A row with a sign in a tile. {@code subtitle} may be null. */
+    protected static UItem row(int id, int icon, CharSequence title, CharSequence subtitle) {
+        return row(id, icon, title, subtitle, null);
+    }
+
+    protected static UItem row(int id, int icon, CharSequence title, CharSequence subtitle, CharSequence value) {
+        final int color = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
+        return org.telegram.ui.SettingsActivity.SettingCell.Factory.of(id, color, color, icon, title, subtitle, value);
+    }
+
+    protected static UItem danger(int id, int icon, CharSequence title) {
+        final int color = Theme.getColor(Theme.key_text_RedRegular);
+        return org.telegram.ui.SettingsActivity.SettingCell.Factory.of(id, color, color, icon, title, null, null);
+    }
+
+    private final SparseArray<ChoiceGrid> grids = new SparseArray<>();
+    private Luxe.Intro intro;
+
+    /** The sign of the screen and what it is for, at the top. */
+    protected UItem intro(int icon, int text) {
+        if (intro == null || intro.getContext() != getContext()) intro = new Luxe.Intro(getContext(), icon, getString(text));
+        intro.updateColors();
+        return UItem.asCustomShadow(intro, LayoutHelper.WRAP_CONTENT);
+    }
+
+    protected UItem choice(int id, int columns, String[] labels, int value, ChoiceGrid.Art art, Utilities.Callback<Integer> commit) {
+        ChoiceGrid grid = grids.get(id);
+        if (grid == null || grid.getContext() != getContext() || grid.getChildCount() != labels.length) {
+            grid = new ChoiceGrid(getContext(), columns, labels, art, commit);
+            grids.put(id, grid);
+        }
+        grid.select(value);
+        return UItem.asCustom(grid, ChoiceGrid.height(labels.length, columns)).setId(id);
+    }
+
+    /** One sentence under a card; the rest of it opens on a tap. */
+    protected UItem note(int brief, int title, int full) {
+        final android.text.SpannableStringBuilder text = new android.text.SpannableStringBuilder(getString(brief)).append(' ');
+        final int from = text.length();
+        text.append(getString(R.string.PgMore));
+        text.setSpan(new android.text.style.ClickableSpan() {
+            @Override public void onClick(View view) {
+                if (getParentActivity() == null) return;
+                showDialog(new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                        .setTitle(getString(title)).setMessage(getString(full)).setPositiveButton(getString(R.string.OK), null).create());
+            }
+
+            @Override public void updateDrawState(android.text.TextPaint paint) {
+                paint.setColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText));
+                paint.setUnderlineText(false);
+            }
+        }, from, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return UItem.asShadow(text);
     }
 
     /** Named steps. Without a title the names stand under the track. */
@@ -99,7 +174,7 @@ public abstract class PrimmSettingsFragment extends UniversalFragment {
     /** The edge of Liquid Glass, for the screens that show the glass settings. */
     protected void addGlassEdge(java.util.ArrayList<UItem> items) {
         if (!GlassPower.available()) return;
-        items.add(UItem.asSwitchNoIcon(GLASS_LIGHT, org.telegram.messenger.LocaleController.getString(R.string.PgGlassLight)).setChecked(GlassPower.isOn()));
+        items.add(UItem.asSwitchNoIcon(GLASS_LIGHT, getString(R.string.PgGlassLight)).setChecked(GlassPower.isOn()));
         if (!GlassPower.isOn()) return;
         addGlassEdge(items, GLASS_BEND, R.string.PgGlassBend, com.primmgram.design.Studio.Option.BEND);
         addGlassEdge(items, GLASS_RAINBOW, R.string.PgGlassRainbow, com.primmgram.design.Studio.Option.RAINBOW);
@@ -114,7 +189,7 @@ public abstract class PrimmSettingsFragment extends UniversalFragment {
     }
 
     private void addGlassEdge(java.util.ArrayList<UItem> items, int id, int title, com.primmgram.design.Studio.Option option) {
-        items.add(slider(id, org.telegram.messenger.LocaleController.getString(title), 100 / GLASS_STEP + 1, option.get() / GLASS_STEP,
+        items.add(slider(id, getString(title), 100 / GLASS_STEP + 1, option.get() / GLASS_STEP,
                 step -> step * GLASS_STEP + "%", step -> {}, step -> option.set(step * GLASS_STEP)));
     }
 

@@ -6,15 +6,24 @@
 
 package com.primmgram.ui;
 
+import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 
+import androidx.core.graphics.ColorUtils;
+
+import com.primmgram.design.ColorRole;
+import com.primmgram.design.ColorScheme;
 import com.primmgram.design.DesignEngine;
 import com.primmgram.design.DesignSettings;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.ui.Components.LayoutHelper;
@@ -33,10 +42,11 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
 
     private static final int ID_STYLE = 30, ID_GLASS_LEVEL = 33;
     private StylePicker stylePicker;
-    private static final int ID_LIGHT = 1, ID_DARK = 2, ID_SYSTEM = 3, ID_SCHEDULED = 4;
-    private static final int ID_DYNAMIC = 10, ID_PRIMMGRAM = 11, ID_CUSTOM = 12, ID_THEME = 13, ID_SWATCHES = 14;
+    private static final int ID_LIGHT = 1, ID_SCHEDULED = 4;
+    private static final int ID_DYNAMIC = 10, ID_SWATCHES = 14;
     private static final int ID_CHAT_THEMES = 20;
 
+    private final java.util.EnumMap<DesignSettings.ColorSource, ColorScheme> previews = new java.util.EnumMap<>(DesignSettings.ColorSource.class);
     private ColorSwatchesView swatches;
     private FrameLayout glassChatThemes;
 
@@ -96,22 +106,29 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
                 : DesignEngine.isMaterial() ? R.string.PgMaterialInfo : R.string.PgClassicInfo;
         items.add(UItem.asShadow(getString(description)));
 
+        if (DesignEngine.isMaterial()) addMaterialColors(items);
+
         final int mode = ThemeMode.current();
         items.add(UItem.asHeader(getString(R.string.PrimmThemeMode)));
-        items.add(UItem.asRadio(ID_LIGHT, getString(R.string.PrimmThemeLight)).setChecked(mode == ThemeMode.LIGHT));
-        items.add(UItem.asRadio(ID_DARK, getString(R.string.PrimmThemeDark)).setChecked(mode == ThemeMode.DARK));
-        if (ThemeMode.isSystemSupported()) {
-            items.add(UItem.asRadio(ID_SYSTEM, getString(R.string.PrimmThemeSystem)).setChecked(mode == ThemeMode.SYSTEM));
+        final ArrayList<Integer> modes = new ArrayList<>(java.util.Arrays.asList(ThemeMode.LIGHT, ThemeMode.DARK));
+        if (ThemeMode.isSystemSupported()) modes.add(ThemeMode.SYSTEM);
+        // Telegram's own night schedule: shown while it is on, and edited in its own screen
+        if (mode == ThemeMode.SCHEDULED) modes.add(ThemeMode.SCHEDULED);
+        final String[] names = new String[modes.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = getString(modes.get(i) == ThemeMode.LIGHT ? R.string.PrimmThemeLight : modes.get(i) == ThemeMode.DARK ? R.string.PrimmThemeDark
+                    : modes.get(i) == ThemeMode.SYSTEM ? R.string.PgThemeSystem : R.string.PgThemeScheduled);
         }
-        if (mode == ThemeMode.SCHEDULED) {
-            // Telegram's scheduled or brightness-based night mode is on: shown, and editable in its own screen
-            items.add(UItem.asRadio(ID_SCHEDULED, getString(R.string.PrimmThemeScheduled)).setChecked(true));
-        }
+        items.add(choice(ID_LIGHT, names.length, names, modes.indexOf(mode), 
+                (canvas, place, index, color, paint) -> drawMode(canvas, place, modes.get(index), color, paint), index -> {
+            ThemeMode.set(modes.get(index));
+            listView.adapter.update(true);
+        }));
+        if (mode == ThemeMode.SCHEDULED) items.add(row(ID_SCHEDULED, R.drawable.primm_timer, getString(R.string.PrimmThemeScheduled), null));
         items.add(UItem.asShadow(null));
 
-        if (DesignEngine.isMaterial()) addMaterialColors(items);
         if (!DesignEngine.isGlass()) {
-            items.add(UItem.asButton(ID_CHAT_THEMES, R.drawable.msg_palette, getString(R.string.PrimmChatThemes)));
+            items.add(row(ID_CHAT_THEMES, R.drawable.primm_settings_design, getString(R.string.PrimmChatThemes), null));
         } else {
             // Let the user try the press and drag effect without leaving Appearance.
             if (glassChatThemes == null || glassChatThemes.getContext() != getContext()) {
@@ -126,59 +143,108 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
         items.add(UItem.asShadow(null));
     }
 
+    private static final DesignSettings.ColorSource[] SOURCES = {DesignSettings.ColorSource.SIGNATURE, DesignSettings.ColorSource.PRIMMGRAM,
+            DesignSettings.ColorSource.DYNAMIC, DesignSettings.ColorSource.CUSTOM, DesignSettings.ColorSource.THEME};
+    private static final int[] SOURCE_NAMES = {R.string.PgColorSignature, R.string.PgColorViolet, R.string.PgColorDynamic, R.string.PgColorCustom, R.string.PgColorTheme};
+
     private void addMaterialColors(ArrayList<UItem> items) {
         final DesignSettings.ColorSource source = DesignSettings.colorSource();
+        final ArrayList<Integer> offered = new ArrayList<>();
+        for (int i = 0; i < SOURCES.length; i++) {
+            if (SOURCES[i] != DesignSettings.ColorSource.DYNAMIC || DesignSettings.isDynamicColorSupported()) offered.add(i);
+        }
+        final String[] names = new String[offered.size()];
+        int chosen = 0;
+        for (int i = 0; i < names.length; i++) {
+            names[i] = getString(SOURCE_NAMES[offered.get(i)]);
+            if (SOURCES[offered.get(i)] == source) chosen = i;
+        }
+        previews.clear();
         items.add(UItem.asHeader(getString(R.string.PrimmColors)));
-        if (DesignSettings.isDynamicColorSupported()) {
-            items.add(UItem.asRadio(ID_DYNAMIC, getString(R.string.PrimmColorDynamic)).setChecked(source == DesignSettings.ColorSource.DYNAMIC));
+        items.add(choice(ID_DYNAMIC, 3, names, chosen, (canvas, place, index, color, paint) -> drawColors(canvas, place, SOURCES[offered.get(index)], paint), index -> {
+            DesignEngine.setColorSource(SOURCES[offered.get(index)], DesignSettings.customSeed());
+            listView.adapter.update(true);
+        }));
+        if (source == DesignSettings.ColorSource.CUSTOM) {
+            if (swatches == null || swatches.getContext() != getContext()) {
+                swatches = new ColorSwatchesView(getContext(), seed -> DesignEngine.setColorSource(DesignSettings.ColorSource.CUSTOM, seed));
+            }
+            swatches.setSelectedSeed(DesignSettings.customSeed(), true);
+            items.add(UItem.asCustom(swatches, 64).setId(ID_SWATCHES));
         }
-        items.add(UItem.asRadio(ID_PRIMMGRAM, getString(R.string.PrimmColorPrimmGram)).setChecked(source == DesignSettings.ColorSource.PRIMMGRAM));
-        items.add(UItem.asRadio(ID_CUSTOM, getString(R.string.PrimmColorCustom)).setChecked(source == DesignSettings.ColorSource.CUSTOM));
-        if (swatches == null) {
-            swatches = new ColorSwatchesView(getContext(), seed -> DesignEngine.setColorSource(DesignSettings.ColorSource.CUSTOM, seed));
-        }
-        swatches.setSelectedSeed(source == DesignSettings.ColorSource.CUSTOM ? DesignSettings.customSeed() : 0, true);
-        items.add(UItem.asCustom(swatches, 64).setId(ID_SWATCHES));
-        items.add(UItem.asRadio(ID_THEME, getString(R.string.PrimmColorTheme)).setChecked(source == DesignSettings.ColorSource.THEME));
         items.add(UItem.asShadow(getString(R.string.PrimmColorsInfo)));
+    }
+
+    /** The surface, the message and the accent of a colour set, as a coin. */
+    private void drawColors(Canvas canvas, RectF place, DesignSettings.ColorSource source, Paint paint) {
+        final float r = place.height() / 2, x = place.centerX(), y = place.centerY();
+        final int base, bubble, accent;
+        if (source == DesignSettings.ColorSource.THEME) {
+            base = 0xff17212b;
+            bubble = 0xff2b5278;
+            accent = 0xff64b5ef;
+        } else {
+            ColorScheme scheme = previews.get(source);
+            if (scheme == null) previews.put(source, scheme = DesignEngine.preview(source, true));
+            base = scheme.get(ColorRole.SURFACE_CONTAINER);
+            bubble = scheme.get(ColorRole.PRIMARY_CONTAINER);
+            accent = scheme.get(ColorRole.PRIMARY);
+        }
+        paint.setColor(accent);
+        canvas.drawCircle(x, y, r, paint);
+        paint.setColor(base);
+        canvas.drawCircle(x, y, r - AndroidUtilities.dpf2(2), paint);
+        paint.setColor(bubble);
+        canvas.drawArc(x - r + dp(5), y - r + dp(5), x + r - dp(5), y + r - dp(5), 0, 180, true, paint);
+        paint.setColor(accent);
+        canvas.drawCircle(x, y, r * .38f, paint);
+    }
+
+    /** A small chat by day, by night, or cut in half. */
+    private static void drawMode(Canvas canvas, RectF place, int mode, int color, Paint paint) {
+        final float half = dp(27), l = place.centerX() - half, r = place.centerX() + half;
+        final float corner = dp(9);
+        if (mode == ThemeMode.SCHEDULED) {
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(2));
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setColor(color);
+            final float x = place.centerX(), y = place.centerY();
+            canvas.drawCircle(x, y, dp(16), paint);
+            canvas.drawLine(x, y, x, y - dp(9), paint);
+            canvas.drawLine(x, y, x + dp(6), y + dp(4), paint);
+            paint.setStyle(Paint.Style.FILL);
+            return;
+        }
+        for (int side = 0; side < 2; side++) {
+            final boolean dark = mode == ThemeMode.DARK || mode == ThemeMode.SYSTEM && side == 1;
+            canvas.save();
+            canvas.clipRect(side == 0 ? l : place.centerX(), place.top, side == 0 ? place.centerX() : r, place.bottom);
+            paint.setColor(dark ? 0xff17171b : 0xffffffff);
+            canvas.drawRoundRect(l, place.top, r, place.bottom, corner, corner, paint);
+            paint.setColor(dark ? 0xff34343b : 0xffe6e2dc);
+            canvas.drawRoundRect(l + dp(6), place.top + dp(8), l + dp(34), place.top + dp(18), dp(5), dp(5), paint);
+            paint.setColor(dark ? 0xffe7c894 : 0xffd8b67c);
+            canvas.drawRoundRect(r - dp(32), place.top + dp(23), r - dp(6), place.top + dp(33), dp(5), dp(5), paint);
+            canvas.restore();
+        }
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(AndroidUtilities.dpf2(1));
+        paint.setColor(ColorUtils.setAlphaComponent(color, 80));
+        canvas.drawRoundRect(l, place.top, r, place.bottom, corner, corner, paint);
+        paint.setStyle(Paint.Style.FILL);
     }
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         if (clickGlass(item)) return;
         switch (item.id) {
-            case ID_LIGHT:
-                ThemeMode.set(ThemeMode.LIGHT);
-                break;
-            case ID_DARK:
-                ThemeMode.set(ThemeMode.DARK);
-                break;
-            case ID_SYSTEM:
-                ThemeMode.set(ThemeMode.SYSTEM);
-                break;
             case ID_SCHEDULED:
                 presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_NIGHT));
-                return;
-            case ID_DYNAMIC:
-                DesignEngine.setColorSource(DesignSettings.ColorSource.DYNAMIC, DesignSettings.customSeed());
-                break;
-            case ID_PRIMMGRAM:
-                DesignEngine.setColorSource(DesignSettings.ColorSource.PRIMMGRAM, DesignSettings.customSeed());
-                break;
-            case ID_CUSTOM:
-                DesignEngine.setColorSource(DesignSettings.ColorSource.CUSTOM, DesignSettings.customSeed());
-                break;
-            case ID_THEME:
-                DesignEngine.setColorSource(DesignSettings.ColorSource.THEME, DesignSettings.customSeed());
                 break;
             case ID_CHAT_THEMES:
                 presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
-                return;
-            default:
-                return;
-        }
-        if (listView != null) {
-            listView.adapter.update(true);
+                break;
         }
     }
 

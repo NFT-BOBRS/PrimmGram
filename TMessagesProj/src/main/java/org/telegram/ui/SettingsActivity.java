@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-22: grouped sections, mod settings card, profile style, current song and scroll title.
+// Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-26: grouped sections, mod settings card, one metal for the icon tiles, profile style, current song and scroll title.
 // Modified for PrimmGram (unofficial client), 2026-12-15: dedicated mod settings;
 // Material list items in Settings (tonal round icon containers, Material row heights).
 
@@ -440,6 +440,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         cameraImageView = new ImageView(context);
         cameraImageView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         cameraImageView.setImageResource(R.drawable.filled_premium_camera);
+        // PrimmGram: a white sign disappears on the light champagne button.
+        ThemeBind.colorFilter(cameraImageView, Theme.key_featuredStickers_buttonText, getResourceProvider(), PorterDuff.Mode.SRC_IN);
         cameraBackground.addView(cameraImageView, LayoutHelper.createFrame(22, 22, Gravity.CENTER));
         cameraButton.addView(cameraBackground, LayoutHelper.createFrame(30, 30));
         // over the avatar, so it scales and hides with it; its touches go to the place of the avatar in the list
@@ -740,7 +742,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
     }
 
-    private com.primmgram.ui.Prism.PaletteCard modCard;
+    private com.primmgram.ui.Luxe.Card modCard;
     private ArrayList<Integer> accountNumbers = new ArrayList<>();
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         if (searchItem.isSearchFieldVisible2()) {
@@ -824,12 +826,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
 
         if (modCard == null || modCard.getContext() != getContext()) {
-            modCard = new com.primmgram.ui.Prism.PaletteCard(getContext(), getString(R.string.PrimmModTitle),
-                    com.primmgram.ui.StylePicker.currentName());
+            modCard = new com.primmgram.ui.Luxe.Card(getContext(), getString(R.string.PrimmModTitle), getString(R.string.PgModCard), null);
             modCard.setOnClickListener(v -> presentSettingFragment(new com.primmgram.ui.ModSettingsActivity()));
         }
-        modCard.setAction(com.primmgram.ui.StylePicker.currentName());
-        items.add(UItem.asCustomShadow(modCard, 116).setId(30));
+        modCard.invalidate();
+        items.add(UItem.asCustomShadow(modCard, 112).setId(30));
 
         items.add(UItem.asHeader(getString(R.string.PrimmAccountGroup)));
         items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));
@@ -1489,13 +1490,27 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             /** PrimmGram: a tonal rounded square (tone 90 light, 30 dark) of the item's hue; the icon in tone 10 / 90. */
             void setMaterial(boolean dark) {
-                final TonalPalette palette = TonalPalette.fromColor(topColor, 40);
                 material = true;
+                if (DesignEngine.isSignature() && !warning(topColor)) {
+                    // Graphite and champagne: one metal for every sign.
+                    tonal = new LinearGradient(0, 0, dp(40), dp(40), dark ? 0xff37322a : 0xfff9f0df,
+                            dark ? 0xff25221e : 0xfff0e1c6, Shader.TileMode.CLAMP);
+                    pixelFill = dark ? 0xff2e2a24 : 0xfff5e8d2;
+                    materialIconColor = dark ? com.primmgram.design.ColorScheme.CHAMPAGNE : 0xff6f4d17;
+                    invalidateSelf();
+                    return;
+                }
+                final TonalPalette palette = TonalPalette.fromColor(topColor, 40);
                 tonal = new LinearGradient(0, 0, dp(40), dp(40), palette.tone(dark ? 38 : 94),
                         palette.tone(dark ? 23 : 81), Shader.TileMode.CLAMP);
                 pixelFill = palette.tone(dark ? 30 : 88);
                 materialIconColor = palette.tone(dark ? 96 : 20);
                 invalidateSelf();
+            }
+
+            /** Deleting keeps its red in every scheme. */
+            private static boolean warning(int color) {
+                return color == Theme.getColor(Theme.key_text_RedRegular);
             }
 
             void clearMaterial() {

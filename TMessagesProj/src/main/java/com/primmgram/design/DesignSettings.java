@@ -19,6 +19,8 @@ public final class DesignSettings {
 
     /** Where the colour scheme comes from. */
     public enum ColorSource {
+        /** Graphite and champagne, PrimmGram's own look and the default. */
+        SIGNATURE("signature"),
         /** Android 12+ wallpaper colours (Material You). */
         DYNAMIC("dynamic"),
         /** PrimmGram's own violet. */
@@ -76,10 +78,10 @@ public final class DesignSettings {
         final SharedPreferences p = prefs();
         ColorSource source = p == null ? null : ColorSource.fromId(p.getString("color_source", ""));
         if (source == null) {
-            source = isDynamicColorSupported() ? ColorSource.DYNAMIC : ColorSource.PRIMMGRAM;
+            source = ColorSource.SIGNATURE;
         }
         if (source == ColorSource.DYNAMIC && !isDynamicColorSupported()) {
-            source = ColorSource.PRIMMGRAM;
+            source = ColorSource.SIGNATURE;
         }
         return source;
     }

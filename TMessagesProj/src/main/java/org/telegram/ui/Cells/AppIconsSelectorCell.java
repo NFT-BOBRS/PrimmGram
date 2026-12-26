@@ -1,4 +1,5 @@
 // Modified for PrimmGram (unofficial client), 2026-12-16: can list only PrimmGram launcher icons.
+// Modified for PrimmGram (unofficial client), 2026-12-26: the icon cells follow the theme.
 package org.telegram.ui.Cells;
 
 import android.animation.ValueAnimator;
@@ -246,7 +247,6 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
             outlinePaint.setStyle(Paint.Style.STROKE);
             outlinePaint.setStrokeWidth(Math.max(2, AndroidUtilities.dp(0.5f)));
 
-            fillPaint.setColor(Color.WHITE);
         }
 
         @Override
@@ -276,6 +276,9 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
         private void setProgress(float progress) {
             this.progress = progress;
             progressApplied = true;
+
+            // PrimmGram: the cell follows the theme, white squares looked foreign in the dark.
+            fillPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
 
             titleView.setTextColor(ColorUtils.blendARGB(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText), Theme.getColor(Theme.key_windowBackgroundWhiteValueText), progress));
             outlinePaint.setColor(ColorUtils.blendARGB(ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_switchTrack), 0x3F), Theme.getColor(Theme.key_windowBackgroundWhiteValueText), progress));
