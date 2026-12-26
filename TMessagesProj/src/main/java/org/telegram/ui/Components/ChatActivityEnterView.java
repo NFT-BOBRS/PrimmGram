@@ -10,6 +10,8 @@
  * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-20: style-dependent composer corners and send button; chat font.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-24: plugins may change plain text before it is sent.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-26: a live message can be sent past the plugins.
  */
 
 package org.telegram.ui.Components;
@@ -11809,6 +11811,22 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
         });
         return true;
+    }
+
+    /** False while a recording, a rich draft or an answer of the plugins waits in the field. */
+    public boolean canSendExactly() {
+        return messageEditText != null && audioToSend == null && videoToSendMessageObject == null && !richDraftActive && !pluginsRunning && !isInScheduleMode();
+    }
+
+    /** Sends exactly this text at once, with the reply that is chosen now. */
+    public void sendExactly(CharSequence text) {
+        setFieldText(text, false);
+        pluginsDone = true;
+        try {
+            sendMessageInternal(true, 0, 0, 0, false);
+        } finally {
+            pluginsDone = false;
+        }
     }
 
     protected boolean sendMessageInternal(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, boolean allowConfirm) {

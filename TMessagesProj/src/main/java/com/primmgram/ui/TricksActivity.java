@@ -47,6 +47,7 @@ public final class TricksActivity extends PrimmSettingsFragment {
     @Override protected CharSequence getTitle() { return getString(R.string.PgTricks); }
 
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(UItem.asShadow(getString(R.string.PgTricksInfo)));
         items.add(UItem.asHeader(getString(R.string.PgVoice)));
         for (VoiceMask.Voice voice : VoiceMask.Voice.values()) {
             items.add(UItem.asRadio(VOICE + voice.ordinal(), VoiceMask.title(voice)).setChecked(PrimmGramSettings.voice() == voice));

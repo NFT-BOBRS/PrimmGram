@@ -2,11 +2,31 @@
 
 PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 (GPL v2 or later).
 
-## 1.2-beta5 (7432), 2026-12-26
+## 1.2 (beta)
+
+One release. Its test builds differ only in the build number; the first ones were named 1.2-beta1 to
+1.2-beta5.
+
+### Build 7433, 2026-12-26
+
+Tested: the code compiles and the unit tests pass. The portrait picture was checked as a rendered
+preview with made-up data. **Not tested on a phone yet.**
+
+#### Added
+- “Tricks” in the menu of a chat. The voice changer moved there from its own item.
+- Live messages: a text types itself, decodes itself, or comes after a countdown or hearts. It is one
+  message with up to nine edits, about a second apart, so every Telegram app shows it. If Telegram limits
+  the edits, the full text is put in place at once. Not in secret chats, slow mode or paid messages.
+- Emoji cipher: a text locked with a password (AES-256-GCM, key from PBKDF2 with HMAC-SHA256) and written
+  in emoji. Passwords stay in memory until the app is closed. This does not replace secret chats.
+- Chat portrait: a picture with who writes more, favourite emoji and words and the busiest hour. It counts
+  up to 12,000 messages this phone already has and sends nothing by itself. Not for chats that forbid saving.
+
+### Build 7432, 2026-12-26
 
 Tested: the code compiles and the unit tests pass. **Not tested on a phone yet.**
 
-### Added
+#### Added
 - “Tricks” at the top of the PrimmGram settings.
 - Voice changer for voice messages and round videos: deep, chipmunk, robot, alien, radio and echo. The
   change happens on the phone while recording, so any Telegram app plays it. It is also in the chat menu,
@@ -17,37 +37,37 @@ Tested: the code compiles and the unit tests pass. **Not tested on a phone yet.*
   phone. It works for edits received while it is on, if the phone already had the message. Secret chats,
   spoilers, protected and disappearing messages are left out. Deleting a message or a chat deletes its history.
 
-## 1.2-beta4 (7431), 2026-12-25
+### Build 7431, 2026-12-25
 
 Tested: the code compiles and the unit tests pass. **Not tested on a phone yet.**
 
-### Fixed
+#### Fixed
 - A round video sent from PrimmGram arrived as an unsupported message for both sides. The likely
   cause is its size: Telegram's own library takes round videos up to 640 x 640, and PrimmGram
   offered 720p and 1080p. Round videos already sent this way cannot be repaired.
 
-### Changed
+#### Changed
 - Round video quality: 640p replaces 720p and 1080p, and the bitrate goes up to 2 Mbps, as in
   Telegram. A higher saved choice becomes 640p. The camera still records from up to 1080p.
 
-## 1.2-beta3 (7430), 2026-12-25
+### Build 7430, 2026-12-25
 
 Tested: the code compiles and the unit tests pass. **Not tested on a phone yet.**
 
-### Fixed
+#### Fixed
 - Messages that Telegram's server marks as unsupported stayed that way in the cache. A chat now asks
   for each of them again once per start of the app, and the button on the message does it any time.
 - If the server still does not send the content, PrimmGram says so and offers to open the message in
   the official Telegram app. It no longer asks to update Telegram.
 - “Update” prompts linked to the wrong repository.
 
-## 1.2-beta2 (7429), 2026-12-24
+### Build 7429, 2026-12-24
 
 Tested: the code compiles and the unit tests pass. The glass shader was compiled with Android's
 shader compiler, and its picture was checked on a computer. **Nothing in this beta has been tested
 on a phone yet.**
 
-### Added
+#### Added
 - Liquid Glass and Prism: a new lens for glass surfaces. The middle stays clear and the edge bends
   the background, with a thin rainbow and a line of light on the rim. The full effect needs Android 13
   or later and a phone that is not in Telegram's lowest performance class.
@@ -57,24 +77,24 @@ on a phone yet.**
 - iPhone switches and sliders show the track through the same lens while they are held.
 - Studio and Appearance: a “Light refraction” switch with “Edge bend” and “Rainbow edge” sliders.
 
-### Fixed
+#### Fixed
 - The glass styles showed no refraction unless “Liquid Glass” was switched on in Telegram's power
   settings, where it is off by default. A glass style now turns it on once, together with blur. A
   later choice of the user is kept.
 
-### Changed
+#### Changed
 - Screens, sheets, dialogs, menus, tab pages and pressed buttons move on springs. Screens still cover
   nine tenths of the way in about the same time as before.
 - A swipe back goes on at the speed of the finger, and a sheet that is let go no longer crawls back.
 - Glass at the medium and high transparency levels lets more of the background through.
 
-## 1.2-beta1 (7428), 2026-12-24
+### Build 7428, 2026-12-24
 
 Tested: the code compiles, the unit tests pass, the plugin sandbox passes its test in desktop
 Chromium, and switches, sliders and story rings were rendered on a computer. **Nothing in this beta
 has been tested on a phone yet.**
 
-### Added
+#### Added
 - Studio → Switches and sliders: iPhone and Android switches with a spring. They grow while they are
   pressed, and the iPhone one turns to glass. “By style” picks one for the current style, “Previous”
   keeps the switches of 1.1.
@@ -84,7 +104,7 @@ has been tested on a phone yet.**
   Three are built in and off by default. Others install from a file or from the clipboard. See
   [PLUGINS.md](PLUGINS.md) (in Russian).
 
-### Changed
+#### Changed
 - PrimmGram's settings with several levels are now chosen with sliders.
 
 ## 1.1 (7427), 2026-12-24

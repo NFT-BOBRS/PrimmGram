@@ -271,7 +271,7 @@ All changes in this table were made on 2026-12-24.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | Lens width, tint and rim light of the glass styles |
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | The main tab bar draws the selection; accent icon in Liquid Glass |
 | `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | One selection for the whole bar, dragged by a finger, a lens in the glass styles |
-| `gradle.properties` | Version 1.2-beta4, 7431 |
+| `gradle.properties` | Version 1.2-beta, build 7433 |
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,
@@ -280,7 +280,7 @@ New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShap
 `res/raw/primm_glass_shader.agsl`; `assets/primm_plugins/*`; their unit tests; `tools/test_plugins.js`;
 `docs/PLUGINS.md`.
 
-## 1.2-beta3: unsupported messages
+## 1.2: unsupported messages
 
 | File | Date | Change |
 |---|---|---|
@@ -294,7 +294,7 @@ New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShap
 
 New PrimmGram files: `com/primmgram/UnsupportedMessages` and its unit test.
 
-## Voice masks, live words, edit history (1.2-beta5)
+## Voice masks, live words, edit history, chat tricks (1.2)
 
 | File | Date | Change |
 |---|---|---|
@@ -303,7 +303,9 @@ New PrimmGram files: `com/primmgram/UnsupportedMessages` and its unit test.
 | `TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCodecRecorder.java` | 2026-12-26 | The same for round videos |
 | `TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java` | 2026-12-26 | The text before an edit can be kept in the opt-in edit history |
 | `TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java` | 2026-12-26 | Deleted messages and cleared chats lose their edit history |
-| `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java` | 2026-12-26 | Live words, edit history in the message menu, voice in the chat menu |
+| `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java` | 2026-12-26 | Live words, edit history and unlocking in the message menu, tricks in the chat menu |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java` | 2026-12-26 | A live message can be sent past the plugins |
 
-New PrimmGram files: `com/primmgram/VoiceMask`, `LiveWords`, `EditHistory`, `ui/LiveWordsView`, `ui/TricksActivity`,
-the icon `primm_tricks` and two unit tests.
+New PrimmGram files: `com/primmgram/VoiceMask`, `LiveWords`, `EditHistory`, `LiveText`, `LiveMessage`,
+`EmojiCipher`, `ChatPortrait`, `ui/LiveWordsView`, `ui/TricksActivity`, `ui/ChatTricks`, `ui/PortraitActivity`,
+`ui/PortraitCard`, the icon `primm_tricks` and unit tests.

@@ -13,7 +13,7 @@
  *
  * Modified for PrimmGram (unofficial client), 2026-12-25: unsupported messages are requested again or opened in the official app.
  *
- * Modified for PrimmGram (unofficial client), 2026-12-26: live words, edit history and the voice for recordings.
+ * Modified for PrimmGram (unofficial client), 2026-12-26: live words, edit history and the tricks menu.
  */
 
 package org.telegram.ui;
@@ -1732,7 +1732,7 @@ public class ChatActivity extends BaseFragment implements
     private static final int PRIMM_STREAK = 2091;
     private static final int PRIMM_WALL = 72941;
     private static final int PRIMM_BIN = 72942;
-    private static final int PRIMM_VOICE = 72943;
+    private static final int PRIMM_TRICKS = 72943;
 
     private final static int topic_close = 60;
     private final static int open_forum = 61;
@@ -4109,8 +4109,8 @@ public class ChatActivity extends BaseFragment implements
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/settings", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
                 } else if (id == PRIMM_BIN) {
                     openPrimmBin();
-                } else if (id == PRIMM_VOICE) {
-                    com.primmgram.ui.TricksActivity.chooseVoice(ChatActivity.this);
+                } else if (id == PRIMM_TRICKS) {
+                    openPrimmTricks();
                 } else if (id == PRIMM_WALL) {
                     com.primmgram.ui.StudioActivity.chooseWall(ChatActivity.this, currentAccount, dialog_id, () -> {
                         if (contentView != null) contentView.refreshStudioWall();
@@ -4530,8 +4530,8 @@ public class ChatActivity extends BaseFragment implements
             }
             if (dialog_id != 0 && parentThemeDelegate == null && !isCompactMode()) {
                 headerItem.lazilyAddSubItem(PRIMM_WALL, R.drawable.msg_palette, getString(R.string.PgLocalWall));
-                if (chatMode == MODE_DEFAULT && (currentChat == null || ChatObject.canSendVoice(currentChat) || ChatObject.canSendRoundVideo(currentChat))) {
-                    headerItem.lazilyAddSubItem(PRIMM_VOICE, R.drawable.primm_record, getString(R.string.PgVoice));
+                if (chatMode == MODE_DEFAULT) {
+                    headerItem.lazilyAddSubItem(PRIMM_TRICKS, R.drawable.primm_tricks, getString(R.string.PgTricks));
                 }
             }
             if (isPrimmStreakPeer()) {
@@ -32827,6 +32827,7 @@ public class ChatActivity extends BaseFragment implements
                 fillMessageMenu(primaryMessage, icons, items, options);
                 addPluginActions(icons, items, options);
                 addEditHistory(icons, items, options);
+                addUnlocking(icons, items, options);
             }
 
             if (selectedObject != null && selectedObject.isHiddenSensitive() && !selectedObject.isMediaSpoilersRevealed) {
@@ -35198,6 +35199,45 @@ public class ChatActivity extends BaseFragment implements
         MediaController.saveFile(path, getParentActivity(), messageObject.isVideo() ? 1 : 0, null, null);
     }
 
+    private boolean canWriteNow() {
+        return chatActivityEnterView != null && chatActivityEnterView.getVisibility() == View.VISIBLE
+                && !chatActivityEnterView.isEditingMessage() && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE);
+    }
+
+    private void openPrimmTricks() {
+        // Slow mode allows one message at a time, and secret chats have no edits.
+        final boolean writable = canWriteNow() && currentEncryptedChat == null && chatActivityEnterView.canSendExactly() && chatActivityEnterView.getSlowModeTimer() == null
+                && (currentChat == null || ChatObject.canSendPlain(currentChat));
+        final boolean voice = canWriteNow() && (currentChat == null || ChatObject.canSendVoice(currentChat) || ChatObject.canSendRoundVideo(currentChat));
+        com.primmgram.ui.ChatTricks.show(this, currentAccount, dialog_id, voice, !writable ? null : new com.primmgram.ui.ChatTricks.Composer() {
+            @Override
+            public CharSequence text() {
+                return chatActivityEnterView.getFieldText();
+            }
+
+            @Override
+            public void put(String text) {
+                chatActivityEnterView.setFieldText(Emoji.replaceEmoji(text, chatActivityEnterView.getEditField().getPaint().getFontMetricsInt(), false), false);
+            }
+
+            @Override
+            public void send(String text) {
+                chatActivityEnterView.sendExactly(text);
+            }
+        });
+    }
+
+    private static final int OPTION_UNLOCK = 8998;
+
+    private void addUnlocking(ArrayList<Integer> icons, ArrayList<CharSequence> items, ArrayList<Integer> options) {
+        if (options.isEmpty() || selectedObject.messageOwner == null || !com.primmgram.EmojiCipher.looks(selectedObject.messageOwner.message)) {
+            return;
+        }
+        items.add(0, getString(R.string.PgCipherOpen));
+        options.add(0, OPTION_UNLOCK);
+        icons.add(0, R.drawable.msg_secret);
+    }
+
     private static final int OPTION_EDITS = 8999;
 
     /** Shown only for an edited message, and only while the history is switched on. */
@@ -35263,12 +35303,14 @@ public class ChatActivity extends BaseFragment implements
         if (selectedObject == null || getParentActivity() == null) {
             return;
         }
+        if (option == OPTION_UNLOCK) {
+            com.primmgram.ui.ChatTricks.unlock(this, currentAccount, selectedObject.getDialogId(), selectedObject.messageOwner.message);
+        }
         if (option == OPTION_EDITS && getEditedMessage() != null) {
             com.primmgram.ui.TricksActivity.showEdits(this, getEditedMessage());
         }
         if (option >= OPTION_PLUGIN && option < OPTION_PLUGIN + pluginActions.size()) {
-            final boolean canWrite = chatActivityEnterView != null && chatActivityEnterView.getVisibility() == View.VISIBLE
-                    && !chatActivityEnterView.isEditingMessage() && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE);
+            final boolean canWrite = canWriteNow();
             com.primmgram.plugins.PluginUi.run(this, pluginActions.get(option - OPTION_PLUGIN), String.valueOf(getPluginText()), !canWrite ? null : text -> {
                 final CharSequence draft = chatActivityEnterView.getFieldText();
                 chatActivityEnterView.setFieldText(TextUtils.isEmpty(draft) ? text : TextUtils.concat(draft, "\n", text), false);

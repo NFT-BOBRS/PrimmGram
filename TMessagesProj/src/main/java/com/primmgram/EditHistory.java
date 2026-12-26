@@ -58,7 +58,8 @@ public final class EditHistory {
         final ArrayList<TLRPC.Message> fresh = new ArrayList<>();
         for (MessageObject object : edited) {
             final TLRPC.Message message = object.messageOwner;
-            if (available(account, object.getDialogId()) && !temporary(message)) fresh.add(message);
+            if (available(account, object.getDialogId()) && !temporary(message)
+                    && !LiveMessage.played(account, object.getDialogId(), message.id)) fresh.add(message);
         }
         if (fresh.isEmpty()) return;
         final MessagesStorage storage = MessagesStorage.getInstance(account);
