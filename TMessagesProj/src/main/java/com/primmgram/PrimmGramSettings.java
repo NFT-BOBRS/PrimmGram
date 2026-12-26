@@ -37,6 +37,35 @@ public final class PrimmGramSettings {
         prefs().edit().putInt("motion_trail", Math.max(0, Math.min(3, strength))).apply();
     }
 
+    /** The voice for new recordings. */
+    public static VoiceMask.Voice voice() {
+        final String name = prefs().getString("voice_mask", "");
+        for (VoiceMask.Voice voice : VoiceMask.Voice.values()) {
+            if (voice.name().equals(name)) return voice;
+        }
+        return VoiceMask.Voice.NORMAL;
+    }
+
+    public static void setVoice(VoiceMask.Voice voice) {
+        prefs().edit().putString("voice_mask", voice.name()).apply();
+    }
+
+    public static boolean liveWords() {
+        return prefs().getBoolean("live_words", true);
+    }
+
+    public static void setLiveWords(boolean enabled) {
+        prefs().edit().putBoolean("live_words", enabled).apply();
+    }
+
+    public static java.util.ArrayList<LiveWords.Pair> ownWords() {
+        return LiveWords.read(prefs().getString("live_words_own", ""));
+    }
+
+    public static void setOwnWords(java.util.List<LiveWords.Pair> pairs) {
+        prefs().edit().putString("live_words_own", LiveWords.write(pairs)).apply();
+    }
+
     public static boolean snowEnabled() {
         return prefs().getBoolean("chat_list_snow", false);
     }

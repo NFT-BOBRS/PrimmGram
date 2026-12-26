@@ -10,6 +10,8 @@
  * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-18: ghost mode suppresses online status, typing and read receipts; streak events.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-25: unsupported messages can be requested again; a failed reload can be repeated.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-26: the text before an edit can be kept in the opt-in edit history.
  */
 
 package org.telegram.messenger;
@@ -18155,6 +18157,7 @@ public class MessagesController extends BaseController implements NotificationCe
             for (int b = 0, size = editingMessages.size(); b < size; b++) {
                 TLRPC.TL_messages_messages messagesRes = new TLRPC.TL_messages_messages();
                 ArrayList<MessageObject> messageObjects = editingMessages.valueAt(b);
+                com.primmgram.EditHistory.capture(currentAccount, messageObjects);
                 for (int a = 0, size2 = messageObjects.size(); a < size2; a++) {
                     messagesRes.messages.add(messageObjects.get(a).messageOwner);
                 }

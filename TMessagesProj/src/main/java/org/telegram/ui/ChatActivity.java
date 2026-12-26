@@ -12,6 +12,8 @@
  * Modified for PrimmGram (unofficial client), 2026-12-24: plugin actions in the message menu.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-25: unsupported messages are requested again or opened in the official app.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-26: live words, edit history and the voice for recordings.
  */
 
 package org.telegram.ui;
@@ -1730,6 +1732,7 @@ public class ChatActivity extends BaseFragment implements
     private static final int PRIMM_STREAK = 2091;
     private static final int PRIMM_WALL = 72941;
     private static final int PRIMM_BIN = 72942;
+    private static final int PRIMM_VOICE = 72943;
 
     private final static int topic_close = 60;
     private final static int open_forum = 61;
@@ -4106,6 +4109,8 @@ public class ChatActivity extends BaseFragment implements
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/settings", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
                 } else if (id == PRIMM_BIN) {
                     openPrimmBin();
+                } else if (id == PRIMM_VOICE) {
+                    com.primmgram.ui.TricksActivity.chooseVoice(ChatActivity.this);
                 } else if (id == PRIMM_WALL) {
                     com.primmgram.ui.StudioActivity.chooseWall(ChatActivity.this, currentAccount, dialog_id, () -> {
                         if (contentView != null) contentView.refreshStudioWall();
@@ -4525,6 +4530,9 @@ public class ChatActivity extends BaseFragment implements
             }
             if (dialog_id != 0 && parentThemeDelegate == null && !isCompactMode()) {
                 headerItem.lazilyAddSubItem(PRIMM_WALL, R.drawable.msg_palette, getString(R.string.PgLocalWall));
+                if (chatMode == MODE_DEFAULT && (currentChat == null || ChatObject.canSendVoice(currentChat) || ChatObject.canSendRoundVideo(currentChat))) {
+                    headerItem.lazilyAddSubItem(PRIMM_VOICE, R.drawable.primm_record, getString(R.string.PgVoice));
+                }
             }
             if (isPrimmStreakPeer()) {
                 primmStreakItem = headerItem.lazilyAddSubItem(PRIMM_STREAK, R.drawable.msg_fave, getString(R.string.PrimmStreakMenu));
@@ -26899,6 +26907,7 @@ public class ChatActivity extends BaseFragment implements
     }
     private void processNewMessages(ArrayList<MessageObject> arr, final boolean animatedFromBottom) {
         FileLog.d("processNewMessages " + arr.size() + " messages");
+        playLiveWords(arr);
         layOutWidgetsForSideMenu(arr);
 
         final boolean isBot = UserObject.isBot(currentUser);
@@ -32817,6 +32826,7 @@ public class ChatActivity extends BaseFragment implements
                 selectedObjectGroup = groupedMessages;
                 fillMessageMenu(primaryMessage, icons, items, options);
                 addPluginActions(icons, items, options);
+                addEditHistory(icons, items, options);
             }
 
             if (selectedObject != null && selectedObject.isHiddenSensitive() && !selectedObject.isMediaSpoilersRevealed) {
@@ -35188,6 +35198,41 @@ public class ChatActivity extends BaseFragment implements
         MediaController.saveFile(path, getParentActivity(), messageObject.isVideo() ? 1 : 0, null, null);
     }
 
+    private static final int OPTION_EDITS = 8999;
+
+    /** Shown only for an edited message, and only while the history is switched on. */
+    private void addEditHistory(ArrayList<Integer> icons, ArrayList<CharSequence> items, ArrayList<Integer> options) {
+        final MessageObject message = getEditedMessage();
+        if (message == null || options.isEmpty() || !com.primmgram.EditHistory.available(currentAccount, message.getDialogId())) {
+            return;
+        }
+        final int place = options.indexOf(OPTION_COPY) + 1;
+        items.add(place, getString(R.string.PgEdits));
+        options.add(place, OPTION_EDITS);
+        icons.add(place, R.drawable.msg_edit);
+    }
+
+    private MessageObject getEditedMessage() {
+        if (selectedObjectGroup != null) {
+            for (MessageObject message : selectedObjectGroup.messages) {
+                if (!TextUtils.isEmpty(message.messageOwner.message) && message.messageOwner.edit_date != 0) return message;
+            }
+        }
+        return selectedObject != null && selectedObject.messageOwner != null && selectedObject.messageOwner.edit_date != 0 ? selectedObject : null;
+    }
+
+    /** A phrase in a message that has just come or been sent plays an effect. */
+    private void playLiveWords(ArrayList<MessageObject> messages) {
+        if (chatMode != MODE_DEFAULT || isPaused || inPreviewMode || !isFullyVisible || !com.primmgram.PrimmGramSettings.liveWords()) return;
+        final int now = getConnectionsManager().getCurrentTime();
+        for (MessageObject message : messages) {
+            if (message.messageOwner == null || message.messageOwner.action != null || message.isSponsored()
+                    || Math.abs(now - message.messageOwner.date) > 60) continue;
+            final com.primmgram.LiveWords.Effect effect = com.primmgram.LiveWords.find(message.messageOwner.message, com.primmgram.PrimmGramSettings.ownWords());
+            if (effect != null && com.primmgram.ui.LiveWordsView.play(contentView, effect)) return;
+        }
+    }
+
     private static final int OPTION_PLUGIN = 9000;
     private java.util.List<com.primmgram.plugins.Plugins.MenuAction> pluginActions = java.util.Collections.emptyList();
 
@@ -35217,6 +35262,9 @@ public class ChatActivity extends BaseFragment implements
     private void processSelectedOption(int option) {
         if (selectedObject == null || getParentActivity() == null) {
             return;
+        }
+        if (option == OPTION_EDITS && getEditedMessage() != null) {
+            com.primmgram.ui.TricksActivity.showEdits(this, getEditedMessage());
         }
         if (option >= OPTION_PLUGIN && option < OPTION_PLUGIN + pluginActions.size()) {
             final boolean canWrite = chatActivityEnterView != null && chatActivityEnterView.getVisibility() == View.VISIBLE

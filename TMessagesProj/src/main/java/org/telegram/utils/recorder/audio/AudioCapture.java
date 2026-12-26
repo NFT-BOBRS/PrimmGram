@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-26: voice masks.
 package org.telegram.utils.recorder.audio;
 
 import android.media.AudioFormat;
@@ -53,6 +54,7 @@ final class AudioCapture {
     private final long prefixStartMs;
     private final long prefixEndMs;
     private final AudioRecordingSession.NoiseSuppression noiseSuppression;
+    private com.primmgram.VoiceMask voiceMask;
     private final AudioRecorderDiagnostics diagnostics;
     private final Callback callback;
     private final HandlerThread captureThread;
@@ -250,6 +252,7 @@ final class AudioCapture {
                             + ", captureFrameSamples=" + FRAME_SAMPLES);
                 }
             }
+            voiceMask = com.primmgram.VoiceMask.begin(SAMPLE_RATE);
             long initialFileSize = encoder.flush();
             diagnostics.log("Opus encoder started: prefix="
                     + (prefixFile == null ? "none" : prefixFile.getName()
@@ -331,6 +334,8 @@ final class AudioCapture {
             frameBuffer.position(0);
             frameBuffer.limit(byteCount);
         }
+        // After the noise suppressor, which expects a real voice.
+        if (voiceMask != null) voiceMask.apply(frameBuffer, byteCount);
         if (encoder == null || encoder.writeFrame(frameBuffer, byteCount) == 0) {
             throw new IllegalStateException("Native Opus encoding failed");
         }

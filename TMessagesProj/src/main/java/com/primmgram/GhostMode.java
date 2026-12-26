@@ -8,7 +8,9 @@ import org.telegram.messenger.UserConfig;
 public enum GhostMode {
     PRESENCE("primm.ghost.presence"),
     RECEIPTS("primm.ghost.receipts"),
-    BIN("primm.ghost.bin");
+    BIN("primm.ghost.bin"),
+    /** Earlier texts of edited messages, see EditHistory. */
+    EDITS("primm.edits");
 
     private final String key;
 

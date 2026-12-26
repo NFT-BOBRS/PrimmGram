@@ -29,7 +29,7 @@ import java.util.ArrayList;
 /** PrimmGram controls shared by accounts on this device. */
 public class ModSettingsActivity extends PrimmSettingsFragment {
     private static final int STYLE = 1, TITLE = 3, SCROLL = 4;
-    private static final int BACKGROUND = 60, BATTERY = 61, PLUGINS = 62;
+    private static final int BACKGROUND = 60, BATTERY = 61, PLUGINS = 62, TRICKS = 63;
     private static final int STREAKS = 5, COUNTERS = 6, NEWS = 7, SNOW = 8, SNOW_LEVEL = 10, TRAIL_LEVEL = 11, FONT = 20;
     private AppIconsSelectorCell icons;
     private Prism.PaletteCard paletteCard;
@@ -64,6 +64,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         }
         paletteCard.invalidate();
         items.add(UItem.asCustomShadow(paletteCard, 116));
+        items.add(UItem.asButton(TRICKS, R.drawable.primm_tricks, getString(R.string.PgTricks), getString(R.string.PgTricksShort)));
         items.add(UItem.asButton(50, R.drawable.primm_studio, getString(R.string.PgStudio)));
         items.add(UItem.asButton(53, R.drawable.primm_ghost, getString(R.string.PgGhost)));
         items.add(UItem.asButton(PLUGINS, R.drawable.primm_widget, getString(R.string.PgPlugins)));
@@ -161,6 +162,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case TRICKS: presentFragment(new TricksActivity(currentAccount)); return;
             case PLUGINS: presentFragment(new com.primmgram.plugins.PluginsActivity()); return;
             case 56: presentFragment(new CameraEffectsActivity()); return;
             case BATTERY: KeepAlive.openBatterySettings(getContext()); return;

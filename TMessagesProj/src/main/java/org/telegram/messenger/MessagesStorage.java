@@ -6,6 +6,8 @@
  * Copyright Nikolai Kudashov, 2013-2018.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-18: remote deletions can keep incoming private text in the opt-in ghost bin.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-26: deleted messages and cleared chats lose their edit history.
  */
 
 package org.telegram.messenger;
@@ -5220,6 +5222,7 @@ public class MessagesStorage extends BaseController {
                 }
                 // Mode 3 removes an empty dialog after a remote deletion, not a user-initiated clear.
                 if (messagesOnly != 3) GhostArchive.clearChat(database, currentAccount, did);
+                if (messagesOnly != 3) com.primmgram.EditHistory.clearChat(database, currentAccount, did);
                 if (DialogObject.isEncryptedDialog(did) || messagesOnly == 2) {
                     cursor = database.queryFinalized("SELECT data FROM messages_v2 WHERE uid = " + did);
                     ArrayList<File> filesToDelete = new ArrayList<>();
@@ -15562,6 +15565,7 @@ public class MessagesStorage extends BaseController {
                 HashMap<TopicKey, int[]> topicsMessagesToUpdate = new HashMap<>();
                 LongSparseArray<ArrayList<Integer>> messagesByDialogs = new LongSparseArray<>();
                 String ids = TextUtils.join(",", messages);
+                com.primmgram.EditHistory.forget(database, currentAccount, dialogId, ids);
                 ArrayList<File> filesToDelete = new ArrayList<>();
                 ArrayList<String> namesToDelete = new ArrayList<>();
                 ArrayList<Pair<Long, Integer>> idsToDelete = new ArrayList<>();

@@ -293,3 +293,17 @@ New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShap
 | `TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java` | 2026-12-25 | Unsupported messages explain themselves instead of asking to update Telegram |
 
 New PrimmGram files: `com/primmgram/UnsupportedMessages` and its unit test.
+
+## Voice masks, live words, edit history (1.2-beta5)
+
+| File | Date | Change |
+|---|---|---|
+| `TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java` | 2026-12-26 | A voice mask can change recorded sound before it is encoded |
+| `TMessagesProj/src/main/java/org/telegram/utils/recorder/audio/AudioCapture.java` | 2026-12-26 | The same, after noise suppression |
+| `TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCodecRecorder.java` | 2026-12-26 | The same for round videos |
+| `TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java` | 2026-12-26 | The text before an edit can be kept in the opt-in edit history |
+| `TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java` | 2026-12-26 | Deleted messages and cleared chats lose their edit history |
+| `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java` | 2026-12-26 | Live words, edit history in the message menu, voice in the chat menu |
+
+New PrimmGram files: `com/primmgram/VoiceMask`, `LiveWords`, `EditHistory`, `ui/LiveWordsView`, `ui/TricksActivity`,
+the icon `primm_tricks` and two unit tests.

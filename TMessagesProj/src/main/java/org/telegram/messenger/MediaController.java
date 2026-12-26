@@ -4,6 +4,8 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ *
+ * Modified for PrimmGram (unofficial client), 2026-12-26: voice masks.
  */
 
 package org.telegram.messenger;
@@ -1264,6 +1266,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     private Runnable recordStartRunnable;
     private DispatchQueue2 recordQueue;
     private DispatchQueue2 fileEncodingQueue;
+    /** Only used on the record queue. */
+    private com.primmgram.VoiceMask voiceMask;
     private Runnable recordRunnable = new Runnable() {
         @Override
         public void run() {
@@ -1281,6 +1285,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 if (len > 0) {
                     buffer.limit(len);
                     VoiceLiveTap.feed(buffer, len, sampleRate, VoiceLiveTap.SOURCE_LEGACY); // [VOICE-LIVE] live transcript tap (no-op without a sink)
+                    if (voiceMask != null) voiceMask.apply(buffer, len);
                     double sum = 0;
                     try {
                         long newSamplesCount = samplesCount + len / 2;
@@ -5197,6 +5202,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                         writtenFrame = 0;
                         samplesCount = 0;
                         fileBuffer.rewind();
+                        voiceMask = com.primmgram.VoiceMask.begin(sampleRate);
                         audioRecorder.startRecording();
                         recordQueue.postRunnable(recordRunnable);
 
@@ -5311,6 +5317,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 recordSendMessageChatArguments = sendMessageChatArguments;
                 fileBuffer.rewind();
 
+                voiceMask = com.primmgram.VoiceMask.begin(sampleRate);
                 audioRecorder.startRecording();
             } catch (Exception e) {
                 FileLog.e(e);

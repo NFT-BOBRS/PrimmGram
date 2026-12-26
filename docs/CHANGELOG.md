@@ -2,6 +2,21 @@
 
 PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 (GPL v2 or later).
 
+## 1.2-beta5 (7432), 2026-12-26
+
+Tested: the code compiles and the unit tests pass. **Not tested on a phone yet.**
+
+### Added
+- “Tricks” at the top of the PrimmGram settings.
+- Voice changer for voice messages and round videos: deep, chipmunk, robot, alien, radio and echo. The
+  change happens on the phone while recording, so any Telegram app plays it. It is also in the chat menu,
+  and a short notice names the voice when a recording starts. Off by default; calls are not changed.
+- Live words: phrases such as “happy new year” play a short effect in the open chat. Own phrases with
+  own emoji can be added. On by default; follows the system animation setting and the power saver.
+- Edit history: hold an edited message to read its earlier texts. Off by default and kept only on the
+  phone. It works for edits received while it is on, if the phone already had the message. Secret chats,
+  spoilers, protected and disappearing messages are left out. Deleting a message or a chat deletes its history.
+
 ## 1.2-beta4 (7431), 2026-12-25
 
 Tested: the code compiles and the unit tests pass. **Not tested on a phone yet.**

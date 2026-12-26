@@ -1,4 +1,5 @@
 // Modified for PrimmGram (unofficial client), 2026-12-23: optional noise suppression.
+// Modified for PrimmGram (unofficial client), 2026-12-26: voice masks.
 package org.telegram.utils.recorder.round;
 
 import android.media.AudioFormat;
@@ -389,6 +390,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
     private void captureAndEncodeAudio() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO);
         MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+        final com.primmgram.VoiceMask voiceMask = com.primmgram.VoiceMask.begin(AUDIO_SAMPLE_RATE);
         long submittedFrames = 0;
         long audioBasePtsUs = Long.MIN_VALUE;
         boolean inputEnded = false;
@@ -430,6 +432,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
                     audioCodec.queueInputBuffer(index, 0, 0, ptsUs, 0);
                     continue;
                 }
+                if (voiceMask != null) voiceMask.apply(buffer, bytesRead);
                 int framesRead = bytesRead / AUDIO_BYTES_PER_FRAME;
                 if (audioBasePtsUs == Long.MIN_VALUE) {
                     audioBasePtsUs = resolveAudioBasePtsUs(framesRead);
