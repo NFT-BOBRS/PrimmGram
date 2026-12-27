@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-26: grouped sections, mod settings card, one metal for the icon tiles, profile style, current song and scroll title.
+// Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-26: grouped sections, mod settings card, one metal for the icon tiles, profile style, current song and scroll title, the own phone number can be hidden.
 // Modified for PrimmGram (unofficial client), 2026-12-15: dedicated mod settings;
 // Material list items in Settings (tonal round icon containers, Material row heights).
 

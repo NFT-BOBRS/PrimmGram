@@ -67,7 +67,7 @@ final class PetStage extends View {
         final float center = w / 2f, floor = dp(142);
         stage.draw(canvas, w, h, floor);
         if (picture != null) {
-            final float scale = Math.min(dpf2(170) / picture.getWidth(), dpf2(118) / picture.getHeight());
+            final float scale = Math.min(dpf2(170) / picture.getWidth(), dpf2(100) / picture.getHeight());
             final float width = picture.getWidth() * scale, height = picture.getHeight() * scale;
             place.set(center - width / 2, floor - height, center + width / 2, floor);
             canvas.drawBitmap(picture, null, place, null);

@@ -95,7 +95,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         items.add(row(FONT, R.drawable.primm_font, getString(R.string.PgFontIcon), getString(R.string.PgFontIconInfo)));
         items.add(row(EFFECTS, R.drawable.primm_sparkle, getString(R.string.PgEffectsPage), getString(R.string.PgEffectsPageInfo)));
         items.add(row(LIST, R.drawable.primm_list, getString(R.string.PgListPage), getString(R.string.PgListPageInfo)));
-        items.add(row(SETUP, R.drawable.primm_repeat, getString(R.string.PgSetup), getString(R.string.PgSetupInfo)));
+        items.add(row(SETUP, R.drawable.primm_tricks, getString(R.string.PgSetup), getString(R.string.PgSetupInfo)));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.PgTalk)));
@@ -138,7 +138,7 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         grid.add(FeatureGrid.Art.SIGN, R.drawable.primm_year, getString(R.string.PgYear), getString(R.string.PgYearTile),
                 () -> presentFragment(new YearActivity()));
         plugins = grid.add(FeatureGrid.Art.SIGN, R.drawable.primm_widget, getString(R.string.PgPlugins), "", () -> presentFragment(new PluginsActivity()));
-        grid.add(FeatureGrid.Art.SIGN, R.drawable.primm_wrapped, getString(R.string.PgFeatureWrapped), getString(R.string.PgFeatureWrappedInfo),
+        grid.add(FeatureGrid.Art.SIGN, R.drawable.primm_wrapped, getString(R.string.PgWrapped), getString(R.string.PgFeatureWrappedInfo),
                 () -> presentFragment(new WrappedActivity()));
         refreshPictures();
     }

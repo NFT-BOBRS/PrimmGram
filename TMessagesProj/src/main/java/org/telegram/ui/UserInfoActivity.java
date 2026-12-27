@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-17: editor for the name colour and badge stored in the bio.
+// Modified for PrimmGram (unofficial client), 2026-12-17: editor for the name colour and badge stored in the bio. 2026-12-26: the own phone number can be hidden.
 package org.telegram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;

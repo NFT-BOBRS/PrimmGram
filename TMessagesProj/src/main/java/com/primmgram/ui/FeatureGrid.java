@@ -216,7 +216,7 @@ final class FeatureGrid extends ViewGroup {
             paint.setShader(null);
             canvas.restore();
             if (picture == null) return;
-            final float scale = Math.min(dpf2(132) / picture.getWidth(), dpf2(86) / picture.getHeight());
+            final float scale = Math.min(dpf2(132) / picture.getWidth(), dpf2(74) / picture.getHeight());
             final float width = picture.getWidth() * scale, height = picture.getHeight() * scale;
             place.set((w - width) / 2, dp(102) - height, (w + width) / 2, dp(102));
             paint.setColor(0x1f000000);

@@ -271,7 +271,7 @@ All changes in this table were made on 2026-12-24.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | Lens width, tint and rim light of the glass styles |
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | The main tab bar draws the selection; accent icon in Liquid Glass |
 | `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | One selection for the whole bar, dragged by a finger, a lens in the glass styles |
-| `gradle.properties` | Version 1.2-beta, build 7436 |
+| `gradle.properties` | Version 1.3-beta, build 7437 |
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,
@@ -329,3 +329,33 @@ New PrimmGram files: `com/primmgram/pet/*`, the icon `primm_paw`, a unit test an
 | `TMessagesProj/src/main/java/org/telegram/messenger/NotificationCenter.java` | 2026-12-26 | An event for the banner |
 
 New PrimmGram files: `com/primmgram/banner/*` and a unit test.
+
+## PrimmGram 1.3 beta
+
+| File | Date | Change |
+|---|---|---|
+| `TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java` | 2026-12-26 | Hidden chats leave the suggestions |
+| `TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java` | 2026-12-26 | A filtered message becomes one service line |
+| `TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java` | 2026-12-26 | Hidden chats leave the lists; sent messages count for achievements |
+| `TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java` | 2026-12-26 | Hidden chats leave the unread counters and widgets |
+| `TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java` | 2026-12-26 | Hidden chats notify without a name or text |
+| `TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java` | 2026-12-26 | Hidden chats are forgotten at logout |
+| `TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java` | 2026-12-26 | Hidden chats leave the search |
+| `TMessagesProj/src/main/java/org/telegram/ui/Adapters/SearchAdapterHelper.java` | 2026-12-26 | The same |
+| `TMessagesProj/src/main/java/org/telegram/ui/FilteredSearchView.java` | 2026-12-26 | The same for found messages |
+| `TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java` | 2026-12-26 | A tap opens a filtered message |
+| `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java` | 2026-12-26 | Repeat, forward without author and details; the filter; the PIN before a hidden chat |
+| `TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java` | 2026-12-26 | The PIN before a hidden chat |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java` | 2026-12-26 | An optional question before voice messages, stickers and GIFs |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java` | 2026-12-26 | Hidden chats leave the list |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java` | 2026-12-26 | An optional question before a call |
+| `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java` | 2026-12-26 | Long press on the title opens hidden chats; stories can be hidden; the quick setup after installation |
+| `TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java` | 2026-12-26 | Hidden chats lock when the app is left |
+| `TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java` | 2026-12-26 | The own phone number can be hidden |
+| `TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java` | 2026-12-26 | The same |
+| `TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java` | 2026-12-26 | The same |
+| `TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java` | 2026-12-26 | Long press on the small stories |
+| `TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java` | 2026-12-26 | Stories can be hidden |
+
+New PrimmGram files: `com/primmgram/hidden/*`, `awards/*`, `year/*`, `pet/PetWear`, `FilterWords`, `MessageFilter`,
+`MessageDetails`, `Guard`, `ui/FirstRunActivity`, `ui/ModIndex`, drawn icons `primm_*` and unit tests.

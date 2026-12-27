@@ -153,6 +153,9 @@ public class ExpressiveButton extends TextView {
         final float radius = round + (Math.min(round, pressedRadius(h)) - round) * Math.max(0f, Math.min(1.2f, p));
         rect.set(0, 0, getWidth(), h);
         final boolean enabled = isEnabled();
+        // A single centred line is scrolled into the view; the shape must not scroll with it.
+        canvas.save();
+        canvas.translate(getScrollX(), getScrollY());
         if (style == Style.FILLED || style == Style.TONAL) {
             if (!enabled) {
                 fillPaint.setAlpha(31);
@@ -170,6 +173,7 @@ public class ExpressiveButton extends TextView {
             statePaint.setColor(ColorUtils.setAlphaComponent(labelColor, (int) (25 * Math.min(1f, p))));
             drawShape(canvas, radius, statePaint);
         }
+        canvas.restore();
         super.draw(canvas);
         if (press.isRunning()) {
             invalidate();

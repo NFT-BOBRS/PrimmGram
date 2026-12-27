@@ -254,7 +254,7 @@ final class YearCards {
                 final String best = month(YearStats.top(stats.months), "LLLL");
                 write(canvas, best.substring(0, 1).toUpperCase(Locale.getDefault()) + best.substring(1), 180, mid - 96, 48, 312, metal, true, in);
                 bars(canvas, stats.months, mid + 110, 130, in);
-                for (int i = 0; i < 12; i++) write(canvas, month(i, "LLLLL").toUpperCase(Locale.getDefault()), 40 + 280 / 12f * (i + .5f), mid + 131, 12, 22, PALE, false, in);
+                for (int i = 0; i < 12; i++) write(canvas, month(i, "LLLL").substring(0, 1).toUpperCase(Locale.getDefault()), 40 + 280 / 12f * (i + .5f), mid + 131, 12, 22, PALE, false, in);
                 write(canvas, formatString(R.string.PgYearDayCount, number(stats.months[YearStats.top(stats.months)])), 180, mid + 172, 16, 300, WHITE, false, in);
                 break;
             }

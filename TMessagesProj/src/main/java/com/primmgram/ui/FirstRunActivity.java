@@ -88,7 +88,7 @@ public final class FirstRunActivity extends DesignSettingsActivity {
     }
 
     private void label() {
-        next.setText(getString(step == STEPS - 1 ? R.string.Done : R.string.Next));
+        next.setText(getString(step == STEPS - 1 ? R.string.Done : R.string.PgNext));
         next.updateColors();
     }
 

@@ -9,7 +9,7 @@
  *
  * Modified for PrimmGram (unofficial client), 2026-12-24: the profile photo follows the avatar shape.
  *
- * Modified for PrimmGram (unofficial client), 2026-12-26: a banner behind the profile photo.
+ * Modified for PrimmGram (unofficial client), 2026-12-26: a banner behind the profile photo; the own phone number can be hidden.
  */
 
 package org.telegram.ui;

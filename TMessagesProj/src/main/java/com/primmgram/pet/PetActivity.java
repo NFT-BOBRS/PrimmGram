@@ -82,7 +82,7 @@ public final class PetActivity extends PrimmSettingsFragment {
         }
         items.add(UItem.asHeader(getString(hats ? R.string.PgWearHats : R.string.PgWearGlasses)));
         // Names change when a level opens something, so the row is built for each level.
-        items.add(choice((hats ? HATS : GLASSES) + level * 10, 3, names, offered.indexOf(hats ? Pets.hat() : Pets.glasses()), (canvas, place, index, color, paint) -> {
+        items.add(choice((hats ? HATS : GLASSES) + level * 10, hats ? 3 : 2, names, offered.indexOf(hats ? Pets.hat() : Pets.glasses()), (canvas, place, index, color, paint) -> {
             final PetWear wear = offered.get(index);
             if (wear.level > level) {
                 paint.setAlpha(255);

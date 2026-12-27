@@ -2,6 +2,34 @@
 
 PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 (GPL v2 or later).
 
+## 1.3 (beta)
+
+### Build 7437, 2026-12-27
+
+Tested: the code compiles, the unit tests pass, and the new screens were drawn on a test bench outside the app,
+in light and dark. **Not tested on a phone yet**, including notifications, the fingerprint and sending.
+
+#### Added
+- Hidden chats behind a PIN or a fingerprint. A long press on the title above the chat list opens them. They leave
+  the lists, search, forwarding and widgets, and their notifications show neither name nor text. They lock a minute
+  after the app is left and when the screen goes off. Other Telegram apps still show them. A forgotten PIN is reset
+  only by logging out.
+- In the message menu: repeat, forward without author, and details with the exact time, the ID and the file size.
+  Each can be switched off. Protected, secret and self-destructing messages cannot be repeated or forwarded.
+- An optional question before a call, a voice or round message, a sticker or a GIF.
+- A filter for channels and groups. It folds posts marked as advertising and messages with chosen words into one
+  line; a tap shows them. Telegram's own sponsored messages are not touched.
+- Stories above the chats and the own phone number can be hidden on this phone.
+- Hats and glasses for the pet that open with levels. It sleeps at night and is glad about new messages.
+- 15 achievements on a graphite card. Voice messages, round videos and stickers are counted from this version on.
+- The year in review as stories, with a picture to share that has no names. It counts private messages stored on
+  this phone.
+- A quick setup after a new installation: style, colours and pet. It is also in the mod settings.
+- Search in the mod settings.
+
+#### Fixed
+- The background of some buttons could be drawn outside them.
+
 ## 1.2 (beta)
 
 One release. Its test builds differ only in the build number; the first ones were named 1.2-beta1 to

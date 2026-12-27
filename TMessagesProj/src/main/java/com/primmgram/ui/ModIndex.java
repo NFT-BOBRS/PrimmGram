@@ -63,7 +63,7 @@ final class ModIndex {
         if (DesignEngine.isMaterial()) add(R.drawable.primm_settings_design, R.string.PrimmColors, R.string.PrimmDesignTitle, design, R.string.PgColorSignature, R.string.PgColorViolet);
         if (DesignEngine.isGlass()) add(R.drawable.primm_settings_design, R.string.PrimmGlassTransparency, R.string.PrimmDesignTitle, design);
         add(R.drawable.primm_studio, R.string.PgFeatureStudio, 0, studio, R.string.PgFeatureStudioInfo, R.string.PgStudioForms, R.string.PgStudioScene, R.string.PgStudioGestures);
-        add(R.drawable.primm_sparkle, R.string.PgSetup, 0, account -> new FirstRunActivity(), R.string.PgSetupInfo);
+        add(R.drawable.primm_tricks, R.string.PgSetup, 0, account -> new FirstRunActivity(), R.string.PgSetupInfo);
         page(Page.FONT, R.drawable.primm_font, R.string.PrimmFont);
         page(Page.FONT, R.drawable.primm_font, R.string.PrimmModIcons);
         add(R.drawable.primm_signature, R.string.PrimmLabels, R.string.PgFontIcon, account -> new UserInfoActivity(), R.string.PrimmLabelsHint);
@@ -97,7 +97,7 @@ final class ModIndex {
         add(R.drawable.primm_paw, R.string.PgWearGlasses, R.string.PgPet, pet, R.string.PgWearEyes);
         add(R.drawable.msg_photos, R.string.PgBanner, 0, account -> new BannerActivity(), R.string.PgFeatureBanner);
         add(R.drawable.primm_medal, R.string.PgAwards, 0, AwardsActivity::new);
-        add(R.drawable.primm_year, R.string.PgYear, 0, account -> new YearActivity());
+        add(R.drawable.primm_year, R.string.PgYear, 0, account -> new YearActivity(), R.string.PgYearTile);
         add(R.drawable.primm_wrapped, R.string.PgWrapped, 0, account -> new WrappedActivity());
         add(R.drawable.primm_widget, R.string.PgPlugins, 0, account -> new PluginsActivity());
         if (!KeepAlive.hasPush()) {

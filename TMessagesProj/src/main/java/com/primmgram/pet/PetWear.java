@@ -25,9 +25,9 @@ public enum PetWear {
     }
 
     /** Where things sit on a picture, in shares of its width and height; the last value is the tilt in degrees. */
-    private static final float[][] HEAD = {{.36f, .035f, .46f, -2}, {.62f, .2f, .42f, 22}, {.41f, .16f, .36f, -9}, {.565f, .1f, .62f, 0}, {.5f, .06f, .5f, 0}};
+    private static final float[][] HEAD = {{.36f, .035f, .46f, -2}, {.62f, .2f, .42f, 22}, {.41f, .16f, .36f, -9}, {.565f, .1f, .52f, 0}, {.5f, .06f, .5f, 0}};
     private static final float[][] EYES = {{.325f, .152f, .42f, -3}, {.555f, .375f, .62f, 26}, null, {.53f, .335f, .5f, 0}, {.5f, .32f, .5f, 0}};
-    private static final int INK = 0xff17171b, GOLD = 0xffe8c27a, DEEP = 0xffa67a34, RED = 0xffd9485f, WHITE = 0xfff7f5f1, BLUE = 0xff3f6fb5;
+    private static final int INK = 0xff17171b, RIM = 0xff85858f, GOLD = 0xffe8c27a, DEEP = 0xffa67a34, RED = 0xffd9485f, WHITE = 0xfff7f5f1, BLUE = 0xff3f6fb5;
     private static final Paint PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Path PATH = new Path();
 
@@ -66,6 +66,8 @@ public enum PetWear {
         canvas.save();
         canvas.translate(place.centerX(), hat ? place.centerY() + 38 * unit : place.centerY());
         canvas.scale(unit, unit);
+        // The bow is worn on one side and is flat.
+        if (this == BOW) canvas.translate(-26, -24);
         PAINT.setStyle(Paint.Style.FILL);
         shape(canvas);
         canvas.restore();
@@ -145,6 +147,9 @@ public enum PetWear {
                 dot(canvas, -3, -79, 3, 0x99ffffff);
                 break;
             case CYLINDER:
+                // A light rim keeps black things visible on a dark background.
+                box(canvas, -29.5f, -59.5f, 29.5f, 2, 6, RIM);
+                box(canvas, -49.5f, -6.5f, 49.5f, 7.5f, 7, RIM);
                 box(canvas, -28, -58, 28, 2, 5, INK);
                 box(canvas, -28, -18, 28, -6, 0, RED);
                 box(canvas, -48, -5, 48, 6, 5.5f, 0xff24242a);
@@ -183,6 +188,11 @@ public enum PetWear {
                 break;
             case DARK:
                 for (int side = -1; side <= 1; side += 2) {
+                    PATH.moveTo(side * 5, -11);
+                    PATH.lineTo(side * 48, -14);
+                    PATH.cubicTo(side * 49, 10, side * 38, 17, side * 26, 17);
+                    PATH.cubicTo(side * 13, 17, side * 5, 8, side * 5, -11);
+                    line(canvas, RIM, 3);
                     PATH.moveTo(side * 5, -11);
                     PATH.lineTo(side * 48, -14);
                     PATH.cubicTo(side * 49, 10, side * 38, 17, side * 26, 17);

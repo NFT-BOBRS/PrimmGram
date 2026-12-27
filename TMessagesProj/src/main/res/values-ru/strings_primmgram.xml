@@ -751,4 +751,5 @@
     <string name="PgSetupPet">Поверх чатов может жить питомец. Он ест сообщения, спит ночью и растёт.</string>
     <string name="PgSetupNoPet">Без питомца</string>
     <string name="PgSetupPetInfo">Его можно двигать пальцем. Долгое нажатие откроет меню.</string>
+    <string name="PgNext">Далее</string>
 </resources>

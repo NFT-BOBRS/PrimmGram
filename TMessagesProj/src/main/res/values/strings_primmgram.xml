@@ -638,4 +638,5 @@
     <string name="PgSetupPet">A pet can live over your chats. It eats messages, sleeps at night and grows.</string>
     <string name="PgSetupNoPet">No pet</string>
     <string name="PgSetupPetInfo">You can move it with a finger. A long press opens its menu.</string>
+    <string name="PgNext">Next</string>
 </resources>
