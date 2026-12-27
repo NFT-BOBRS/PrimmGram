@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-27: messages of hidden chats are not found.
 package org.telegram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -704,6 +705,9 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                     int n = res.messages.size();
                     for (int i = 0; i < n; i++) {
                         MessageObject messageObject = new MessageObject(currentAccount, res.messages.get(i), false, true);
+                        if (com.primmgram.hidden.HiddenChats.isHidden(currentAccount, messageObject)) {
+                            continue;
+                        }
                         messageObject.setQuery(finalQuery);
                         messageObjects.add(messageObject);
                     }

@@ -12,6 +12,7 @@
  * Modified for PrimmGram (unofficial client), 2026-12-25: unsupported messages can be requested again; a failed reload can be repeated.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-26: the text before an edit can be kept in the opt-in edit history; sent messages feed the pet.
+ * Modified for PrimmGram (unofficial client), 2026-12-27: hidden chats are left out of every chat list.
  */
 
 package org.telegram.messenger;
@@ -20769,6 +20770,9 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
                 for (int a = 0, N = allDialogs.size(); a < N; a++) {
                     final TLRPC.Dialog d = allDialogs.get(a);
+                    if (d != null && com.primmgram.hidden.HiddenChats.isHidden(currentAccount, d.id)) {
+                        continue;
+                    }
                     final boolean isCommunity = d instanceof TLRPC.TL_dialogCommunity;
                     if (d instanceof TLRPC.TL_dialog || isCommunity) {
                         long dialogId = d.id;
@@ -20811,6 +20815,9 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         for (int a = 0, N = allDialogs.size(); a < N; a++) {
             TLRPC.Dialog d = allDialogs.get(a);
+            if (d instanceof TLRPC.TL_dialog && com.primmgram.hidden.HiddenChats.isHidden(currentAccount, d.id)) {
+                continue;
+            }
             if (d instanceof TLRPC.TL_dialog) {
                 ArrayList<MessageObject> messageObjects = dialogMessage.get(d.id);
                 if (messageObjects != null) {

@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-24: story rings follow the avatar shape.
+// Modified for PrimmGram (unofficial client), 2026-12-24 to 2026-12-27: story rings follow the avatar shape and can be switched off.
 package org.telegram.ui.Stories;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -140,6 +140,10 @@ public class StoriesUtilities {
         }
         if (params.drawHiddenStoriesAsSegments) {
             hasStories = storiesController.hasHiddenStories();
+        }
+
+        if (com.primmgram.PrimmGramSettings.storiesHidden()) {
+            hasStories = false;
         }
 
         if (params.storyItem != null) {
@@ -563,7 +567,7 @@ public class StoriesUtilities {
     }
 
     public static int getPredictiveUnreadState(StoriesController storiesController, long dialogId) {
-        if (dialogId == 0) {
+        if (dialogId == 0 || com.primmgram.PrimmGramSettings.storiesHidden()) {
             return STATE_EMPTY;
         }
         if (dialogId > 0) {

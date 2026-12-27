@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-27: hidden groups with topics open after the PIN.
 package org.telegram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -2666,6 +2667,9 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
 
     @Override
     public boolean onFragmentCreate() {
+        if (com.primmgram.hidden.HiddenChats.refuses(this, currentAccount, arguments)) {
+            return false;
+        }
         getMessagesController().loadFullChat(chatId, 0, true);
         retainedReadDialog = getMessagesController().retainReadDialog(-chatId);
         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.storiesUpdated);
@@ -2701,6 +2705,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
 
     @Override
     public void onFragmentDestroy() {
+        com.primmgram.hidden.HiddenChats.leftScreen(this);
         notificationsLocker.unlock();
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.storiesUpdated);
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.chatWasBoostedByUser);
@@ -3877,6 +3882,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
     @Override
     public void onResume() {
         super.onResume();
+        com.primmgram.hidden.HiddenChats.resumed(this, currentAccount, arguments);
         getMessagesController().getTopicsController().onTopicFragmentResume(chatId);
         animatedUpdateEnabled = false;
         AndroidUtilities.updateVisibleRows(recyclerListView);

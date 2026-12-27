@@ -4,6 +4,7 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ * Modified for PrimmGram (unofficial client), 2026-12-27: hidden chats are not suggested.
  */
 
 package org.telegram.messenger;
@@ -5252,6 +5253,7 @@ public class MediaDataController extends BaseController {
                         getMessagesController().putChats(chats, true);
                         loading = false;
                         loaded = true;
+                        com.primmgram.hidden.HiddenChats.strip(currentAccount, hintsNew, null);
                         hints = hintsNew;
                         inlineBots = inlineBotsNew;
                         guestBots = guestsBotsNew;
@@ -5302,6 +5304,7 @@ public class MediaDataController extends BaseController {
                             guestBots = category.peers;
                             getUserConfig().botGuestRatingLoadTime = time;
                         } else {
+                            com.primmgram.hidden.HiddenChats.strip(currentAccount, category.peers, null);
                             hints = category.peers;
                             long selfUserId = getUserConfig().getClientUserId();
                             for (int b = 0; b < hints.size(); b++) {

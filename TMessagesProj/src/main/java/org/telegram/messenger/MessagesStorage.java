@@ -8,6 +8,7 @@
  * Modified for PrimmGram (unofficial client), 2026-12-18: remote deletions can keep incoming private text in the opt-in ghost bin.
  *
  * Modified for PrimmGram (unofficial client), 2026-12-26: deleted messages and cleared chats lose their edit history.
+ * Modified for PrimmGram (unofficial client), 2026-12-27: hidden chats are left out of unread counters and home screen widgets.
  */
 
 package org.telegram.messenger;
@@ -3580,6 +3581,9 @@ public class MessagesStorage extends BaseController {
             while (cursor.next()) {
                 int folderId = cursor.intValue(1);
                 long did = cursor.longValue(0);
+                if (com.primmgram.hidden.HiddenChats.isHidden(currentAccount, did)) {
+                    continue;
+                }
                 int unread;
                 int mentions = 0;
                 if (isForum(did, FORUM_TYPE_CHAT | FORUM_TYPE_BOT | FORUM_TYPE_DIRECT)) {
@@ -7014,6 +7018,9 @@ public class MessagesStorage extends BaseController {
                     continue;
                 }
                 long did = array.keyAt(a);
+                if (com.primmgram.hidden.HiddenChats.isHidden(currentAccount, did)) {
+                    continue;
+                }
                 if (read) {
                     if (b == 0) {
                         dialogsWithUnread.remove(did);
@@ -11031,7 +11038,7 @@ public class MessagesStorage extends BaseController {
         return result[0] != null ? result : null;
     }
 
-    private void updateWidgets(long did) {
+    public void updateWidgets(long did) {
         ArrayList<Long> dids = new ArrayList<>();
         dids.add(did);
         updateWidgets(dids);
@@ -11200,7 +11207,7 @@ public class MessagesStorage extends BaseController {
                 cursor = database.queryFinalized(String.format(Locale.US, "SELECT did FROM shortcut_widget WHERE id = %d ORDER BY ord ASC", widgetId));
                 while (cursor.next()) {
                     long id = cursor.longValue(0);
-                    if (id == -1) {
+                    if (id == -1 || com.primmgram.hidden.HiddenChats.isHidden(currentAccount, id)) {
                         continue;
                     }
                     dids.add(id);
@@ -11234,7 +11241,7 @@ public class MessagesStorage extends BaseController {
                 }
                 while (cursor.next()) {
                     long dialogId = cursor.longValue(0);
-                    if (DialogObject.isFolderDialogId(dialogId)) {
+                    if (DialogObject.isFolderDialogId(dialogId) || com.primmgram.hidden.HiddenChats.isHidden(currentAccount, dialogId)) {
                         continue;
                     }
                     if (add) {

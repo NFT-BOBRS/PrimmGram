@@ -5,7 +5,7 @@
  *
  * Copyright Nikolai Kudashov, 2013-2018.
  *
- * Modified for PrimmGram (unofficial client), 2026-12-18 to 2026-12-24: refreshes the streak widget and the keep-alive service when an account changes.
+ * Modified for PrimmGram (unofficial client), 2026-12-18 to 2026-12-27: refreshes the streak widget, the keep-alive service and the hidden chats when an account changes.
  */
 
 package org.telegram.messenger;
@@ -471,6 +471,7 @@ public class UserConfig extends BaseController {
         clientUserId = 0;
         com.primmgram.ui.StreakWidget.refresh();
         com.primmgram.KeepAlive.accountChanged();
+        com.primmgram.hidden.HiddenChats.forget(currentAccount);
         registeredForPush = false;
         contactsSavedCount = 0;
         lastSendMessageId = -210000;

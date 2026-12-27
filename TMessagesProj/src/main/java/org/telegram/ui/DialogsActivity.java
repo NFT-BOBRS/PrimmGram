@@ -10,7 +10,7 @@
  * scroll-responsive: flat and opaque at the top of the list, tonal with the frosted blur showing
  * once content scrolls under it (drawMaterialHeader).
  *
- * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-26: PrimmGram title, header light, list motion, streak updates and extended compose button.
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-27: PrimmGram title, header light, list motion, streak updates and extended compose button; stories can be hidden; a long press on the title opens hidden chats.
  */
 
 package org.telegram.ui;
@@ -3565,6 +3565,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             actionBar.setCastShadows(false);
             actionBar.setClipContent(true);
         //}
+        if (!onlySelect && initialDialogsType == DIALOGS_TYPE_DEFAULT && folderId == 0 && communityId == 0) {
+            actionBar.setOnLongClickListener(v -> openHiddenChats());
+        }
         actionBar.setTitleActionRunnable(() -> {
             if (initialDialogsType != DIALOGS_TYPE_WIDGET) {
                 hideFloatingButton(false);
@@ -5365,6 +5368,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 filterOptions.setGravity(Gravity.LEFT)
                         .translate(dp(-8), dp(-10))
                         .show();
+            }
+
+            @Override
+            public void onMiniListLongClicked() {
+                openHiddenChats();
             }
 
             @Override
@@ -11331,6 +11339,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ArrayList<TLRPC.Dialog> botShareDialogs;
 
     @NonNull
+    /** A long press on the title. Before the first chat is hidden it explains itself with a request for a new PIN. */
+    private boolean openHiddenChats() {
+        if (actionBar == null || actionBar.isSearchFieldVisible() || actionBar.isActionModeShowed()) {
+            return false;
+        }
+        presentFragment(new com.primmgram.hidden.HiddenChatsActivity(currentAccount));
+        return true;
+    }
+
     public ArrayList<TLRPC.Dialog> getDialogsArray(int currentAccount, int dialogsType, int folderId, boolean frozen) {
         if (frozen && frozenDialogsList != null) {
             return frozenDialogsList;
@@ -12870,6 +12887,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         boolean newVisibility;
         if (communityId != 0) {
             newVisibility = false;
+        } else if (com.primmgram.PrimmGramSettings.storiesHidden()) {
+            newVisibility = onlySelfStories = false;
         } else if (isArchive()) {
             newVisibility = !getStoriesController().getHiddenList().isEmpty();
         } else {

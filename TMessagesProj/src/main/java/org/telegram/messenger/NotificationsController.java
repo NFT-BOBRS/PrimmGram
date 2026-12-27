@@ -4,6 +4,7 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ * Modified for PrimmGram (unofficial client), 2026-12-27: hidden chats are announced without a name or a text; filtered messages are not announced.
  */
 
 package org.telegram.messenger;
@@ -1087,7 +1088,8 @@ public class NotificationsController extends BaseController implements Notificat
         });
     }
 
-    public void processNewMessages(ArrayList<MessageObject> messageObjects, boolean isLast, boolean isFcm, CountDownLatch countDownLatch) {
+    public void processNewMessages(ArrayList<MessageObject> incoming, boolean isLast, boolean isFcm, CountDownLatch countDownLatch) {
+        final ArrayList<MessageObject> messageObjects = com.primmgram.MessageFilter.notifying(com.primmgram.hidden.HiddenNotice.take(currentAccount, incoming));
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("NotificationsController: processNewMessages msgs.size()=" + (messageObjects == null ? "null" : messageObjects.size()) + " isLast=" + isLast + " isFcm=" + isFcm + ")");
         }
@@ -1457,7 +1459,7 @@ public class NotificationsController extends BaseController implements Notificat
             for (int b = 0; b < dialogsToUpdate.size(); b++) {
                 long dialogId = dialogsToUpdate.keyAt(b);
                 Integer currentCount = pushDialogs.get(dialogId);
-                int newCount = dialogsToUpdate.get(dialogId);
+                int newCount = com.primmgram.hidden.HiddenChats.isHidden(currentAccount, dialogId) ? 0 : dialogsToUpdate.get(dialogId);
                 boolean forum = false;
                 if (DialogObject.isChatDialog(dialogId)) {
                     TLRPC.Chat chat = getMessagesController().getChat(-dialogId);
@@ -1618,6 +1620,9 @@ public class NotificationsController extends BaseController implements Notificat
                         personalCount++;
                     }
                     long dialog_id = messageObject.getDialogId();
+                    if (com.primmgram.hidden.HiddenChats.isHidden(currentAccount, dialog_id)) {
+                        continue;
+                    }
                     long original_dialog_id = dialog_id;
                     long topicId = MessageObject.getTopicId(currentAccount, messageObject.messageOwner, getMessagesController().isForum(messageObject));
                     if (messageObject.messageOwner.mentioned) {
@@ -1653,6 +1658,9 @@ public class NotificationsController extends BaseController implements Notificat
             }
             for (int a = 0; a < dialogs.size(); a++) {
                 long dialog_id = dialogs.keyAt(a);
+                if (com.primmgram.hidden.HiddenChats.isHidden(currentAccount, dialog_id)) {
+                    continue;
+                }
                 int index = settingsCache.indexOfKey(dialog_id);
                 boolean value;
                 if (index >= 0) {
@@ -1684,6 +1692,9 @@ public class NotificationsController extends BaseController implements Notificat
             if (push != null) {
                 for (int a = 0; a < push.size(); a++) {
                     MessageObject messageObject = push.get(a);
+                    if (com.primmgram.hidden.HiddenChats.isHidden(currentAccount, messageObject.getDialogId())) {
+                        continue;
+                    }
                     int mid = messageObject.getId();
                     if (pushMessagesDict.indexOfKey(mid) >= 0) {
                         continue;
@@ -1810,6 +1821,9 @@ public class NotificationsController extends BaseController implements Notificat
                         final ArrayList<TLRPC.Dialog> dialogs = new ArrayList<>(MessagesController.getInstance(a).allDialogs);
                         for (int i = 0, N = dialogs.size(); i < N; i++) {
                             TLRPC.Dialog dialog = dialogs.get(i);
+                            if (dialog != null && com.primmgram.hidden.HiddenChats.isHidden(a, dialog.id)) {
+                                continue;
+                            }
                             if (dialog != null && DialogObject.isChatDialog(dialog.id)) {
                                 TLRPC.Chat chat = getMessagesController().getChat(-dialog.id);
                                 if (ChatObject.isNotInChat(chat) || ChatObject.isCommunity(chat)) {
@@ -1831,6 +1845,9 @@ public class NotificationsController extends BaseController implements Notificat
                     try {
                         for (int i = 0, N = MessagesController.getInstance(a).allDialogs.size(); i < N; i++) {
                             TLRPC.Dialog dialog = MessagesController.getInstance(a).allDialogs.get(i);
+                            if (com.primmgram.hidden.HiddenChats.isHidden(a, dialog.id)) {
+                                continue;
+                            }
                             if (DialogObject.isChatDialog(dialog.id)) {
                                 TLRPC.Chat chat = getMessagesController().getChat(-dialog.id);
                                 if (ChatObject.isNotInChat(chat) || ChatObject.isCommunity(chat)) {

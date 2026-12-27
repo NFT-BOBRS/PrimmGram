@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-27: a question before a call, when it is switched on.
 package org.telegram.ui.Components.voip;
 
 import android.Manifest;
@@ -113,7 +114,7 @@ public class VoIPHelper {
 				permissions.add(Manifest.permission.CAMERA);
 			}
 			if (permissions.isEmpty()) {
-				initiateCall(user, null, null, videoCall, canVideoCall, false, null, activity, null, accountInstance);
+				com.primmgram.Guard.CALL.ask(activity, null, () -> initiateCall(user, null, null, videoCall, canVideoCall, false, null, activity, null, accountInstance));
 			} else {
 				activity.requestPermissions(permissions.toArray(new String[0]), videoCall ? 102 : 101);
 			}
@@ -150,7 +151,7 @@ public class VoIPHelper {
 			return;
 		}
 
-		initiateCall(null, chat, hash, false, false, createCall, checkJoiner, activity, fragment, accountInstance);
+		com.primmgram.Guard.CALL.ask(activity, null, () -> initiateCall(null, chat, hash, false, false, createCall, checkJoiner, activity, fragment, accountInstance));
 	}
 
 	private static void initiateCall(TLRPC.User user, TLRPC.Chat chat, String hash, boolean videoCall, boolean canVideoCall, boolean createCall, Boolean checkJoiner, final Activity activity, BaseFragment fragment, AccountInstance accountInstance) {

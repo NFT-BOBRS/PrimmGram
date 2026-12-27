@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-24: story backgrounds follow the avatar shape.
+// Modified for PrimmGram (unofficial client), 2026-12-24 to 2026-12-27: a long press on the title; story backgrounds follow the avatar shape.
 // Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-17: PrimmGram title in place of the Telegram logo.
 package org.telegram.ui.Stories;
 
@@ -223,6 +223,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         miniItemsClickArea.setDelegate(this::onMiniListClicked);
         miniItemsClickArea.setLongPress(() -> {
             if (!BuildConfig.DEBUG_PRIVATE_VERSION) {
+                onMiniListLongClicked();
                 return;
             }
 
@@ -451,6 +452,10 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         checkUi_titleVisibility();
 
         updateItems(false, false);
+    }
+
+    public void onMiniListLongClicked() {
+
     }
 
     public void onMiniListClicked() {

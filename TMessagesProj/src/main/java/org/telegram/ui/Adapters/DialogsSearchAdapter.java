@@ -4,6 +4,7 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ * Modified for PrimmGram (unofficial client), 2026-12-27: hidden chats are not found.
  */
 
 package org.telegram.ui.Adapters;
@@ -284,6 +285,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
     }
 
     private boolean filter(Object obj) {
+        if (com.primmgram.hidden.HiddenChats.isHidden(currentAccount, obj)) {
+            return false;
+        }
         if (dialogsType != DialogsActivity.DIALOGS_TYPE_START_ATTACH_BOT) {
             return true;
         }
@@ -468,7 +472,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                             TLRPC.Message message = res.messages.get(a);
                             long did = MessageObject.getDialogId(message);
                             int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);
-                            if (maxId != 0 && message.id <= maxId) {
+                            if (maxId != 0 && message.id <= maxId || com.primmgram.hidden.HiddenChats.isHidden(currentAccount, did)) {
                                 continue;
                             }
                             searchForumResultMessages.add(messageObjects.get(a));
@@ -626,7 +630,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                             TLRPC.Message message = res.messages.get(a);
                             long did = MessageObject.getDialogId(message);
                             int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);
-                            if (maxId != 0 && message.id <= maxId) {
+                            if (maxId != 0 && message.id <= maxId || com.primmgram.hidden.HiddenChats.isHidden(currentAccount, did)) {
                                 continue;
                             }
                             MessageObject msg = messageObjects.get(a);
@@ -1008,6 +1012,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                 searchResultMessages.clear();
             }
             searchWas = true;
+            com.primmgram.hidden.HiddenChats.strip(currentAccount, result, names);
             for (int i = 0; i < result.size(); ++i) {
                 if (!filter(result.get(i))) {
                     result.remove(i);

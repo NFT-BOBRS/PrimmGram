@@ -4,6 +4,7 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ * Modified for PrimmGram (unofficial client), 2026-12-27: the line of a filtered message.
  */
 
 package org.telegram.ui.Cells;
@@ -2284,7 +2285,9 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
         CharSequence text = null;
         MessageObject messageObject = currentMessageObject;
         if (messageObject != null) {
-            if (hasWalletActionLayout()) {
+            if (messageObject.primmFiltered != 0) {
+                text = getString(messageObject.primmAlbum == 0 ? R.string.PgFilterLine : R.string.PgFilterLineAlbum);
+            } else if (hasWalletActionLayout()) {
                 final TLRPC.TL_messageActionGramTransfer action = (TLRPC.TL_messageActionGramTransfer) messageObject.messageOwner.action;
                 final CharSequence worth = GramWallet.getInstance(currentAccount).formatCurrency(action.amount);
                 if (!TextUtils.isEmpty(worth)) {

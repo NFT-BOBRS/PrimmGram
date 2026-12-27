@@ -14,6 +14,7 @@ import android.view.View;
 import com.primmgram.KeepAlive;
 import com.primmgram.LocalDiagnostics;
 import com.primmgram.banner.BannerActivity;
+import com.primmgram.hidden.HiddenChatsActivity;
 import com.primmgram.pet.PetActivity;
 import com.primmgram.pet.Pets;
 import com.primmgram.plugins.Plugins.Plugin;
@@ -28,7 +29,7 @@ import java.util.ArrayList;
 
 /** The mod's front page: its features as tiles, and everything else in a few sections. */
 public class ModSettingsActivity extends PrimmSettingsFragment {
-    private static final int STYLE = 1, FONT = 2, EFFECTS = 3, LIST = 4, CAMERA = 5, STREAKS = 6, BACKGROUND = 7, CRASHES = 8;
+    private static final int STYLE = 1, FONT = 2, EFFECTS = 3, LIST = 4, CAMERA = 5, STREAKS = 6, BACKGROUND = 7, CRASHES = 8, MESSAGES = 9, FILTER = 10, HIDDEN = 11, CLEAN = 12;
     private Luxe.Card card;
     private FeatureGrid grid;
     private FeatureGrid.Tile pet, banner, plugins;
@@ -53,8 +54,15 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.PgTalk)));
+        items.add(row(MESSAGES, R.drawable.primm_repeat, getString(R.string.PgMessagesPage), getString(R.string.PgMessagesPageInfo)));
+        items.add(row(FILTER, R.drawable.primm_filter, getString(R.string.PgFilterPage), getString(R.string.PgFilterPageInfo)));
         items.add(row(CAMERA, R.drawable.primm_record, getString(R.string.PgCameraPage), getString(R.string.PgCameraPageInfo)));
         items.add(row(STREAKS, R.drawable.primm_flame, getString(R.string.PrimmModStreaks), getString(R.string.PgStreaksPageInfo)));
+        items.add(UItem.asShadow(null));
+
+        items.add(UItem.asHeader(getString(R.string.PgPrivacy)));
+        items.add(row(HIDDEN, R.drawable.primm_lock, getString(R.string.PgHidden), getString(R.string.PgHiddenTile)));
+        items.add(row(CLEAN, R.drawable.primm_clean, getString(R.string.PgCleanPage), getString(R.string.PgCleanPageInfo)));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.PgApp)));
@@ -100,6 +108,10 @@ public class ModSettingsActivity extends PrimmSettingsFragment {
             case CAMERA: open(ModPageActivity.Page.CAMERA); break;
             case STREAKS: open(ModPageActivity.Page.STREAKS); break;
             case BACKGROUND: open(ModPageActivity.Page.BACKGROUND); break;
+            case MESSAGES: open(ModPageActivity.Page.MESSAGES); break;
+            case FILTER: open(ModPageActivity.Page.FILTER); break;
+            case CLEAN: open(ModPageActivity.Page.CLEAN); break;
+            case HIDDEN: presentFragment(new HiddenChatsActivity(currentAccount)); break;
             case CRASHES: LocalDiagnostics.show(this); break;
         }
     }

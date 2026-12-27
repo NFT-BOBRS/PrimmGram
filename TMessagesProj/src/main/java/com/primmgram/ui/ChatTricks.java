@@ -15,6 +15,9 @@ import com.primmgram.EmojiCipher;
 import com.primmgram.LiveMessage;
 import com.primmgram.LiveText;
 
+import com.primmgram.hidden.HiddenChats;
+import com.primmgram.hidden.HiddenChatsActivity;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MessagesController;
@@ -63,6 +66,10 @@ public final class ChatTricks {
         if (voice) add(names, icons, actions, R.string.PgVoice, R.drawable.primm_record, () -> TricksActivity.chooseVoice(fragment));
         if (PortraitActivity.available(account, dialogId)) {
             add(names, icons, actions, R.string.PgPortrait, R.drawable.primm_wrapped, () -> fragment.presentFragment(new PortraitActivity(account, dialogId)));
+        }
+        if (!HiddenChats.isHidden(account, dialogId)) {
+            add(names, icons, actions, R.string.PgHideChat, R.drawable.primm_lock,
+                    () -> fragment.presentFragment(new HiddenChatsActivity(account).hiding(dialogId), true));
         }
         add(names, icons, actions, R.string.PgTricksMore, R.drawable.primm_tricks, () -> fragment.presentFragment(new TricksActivity(account)));
         final int[] pictures = new int[icons.size()];

@@ -7,7 +7,7 @@
  *
  * Modified for PrimmGram (unofficial client), 2026-12-14: own contact MIME types.
  * Modified for PrimmGram, 2026-12-15: refresh the design engine on configuration changes.
- * Modified for PrimmGram (unofficial client), 2026-12-26: the pet sits over the main window.
+ * Modified for PrimmGram (unofficial client), 2026-12-26 to 2026-12-27: the pet sits over the main window; hidden chats close when the app has been away.
  */
 
 package org.telegram.ui;
@@ -6922,6 +6922,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onPause() {
         super.onPause();
+        com.primmgram.hidden.HiddenChats.left();
         isResumed = false;
         WidgetMedia.onAppPaused(true);
         PipCoordinator.getInstance().onActivityPause(this);
@@ -7238,6 +7239,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     @Override
     protected void onResume() {
+        com.primmgram.hidden.HiddenChats.back();
         super.onResume();
         WidgetMedia.onAppPaused(false);
         isResumed = true;

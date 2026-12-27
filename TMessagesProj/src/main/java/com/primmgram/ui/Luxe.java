@@ -242,6 +242,11 @@ public final class Luxe {
         }
     }
 
+    /** The sign of a screen alone, for a place 96dp wide. */
+    public static View medal(Context context, int icon) {
+        return new Medal(context, icon);
+    }
+
     private static final class Medal extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path shape = new Path();

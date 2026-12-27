@@ -105,6 +105,49 @@ public final class PrimmGramSettings {
         return android.graphics.Typeface.create(family, bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
     }
 
+    public static boolean storiesHidden() {
+        return prefs().getBoolean("hide_stories", false);
+    }
+
+    public static void setStoriesHidden(boolean hidden) {
+        prefs().edit().putBoolean("hide_stories", hidden).apply();
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (UserConfig.getInstance(a).isClientActivated()) NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.storiesUpdated);
+        }
+    }
+
+    public static boolean phoneHidden() {
+        return prefs().getBoolean("hide_phone", false);
+    }
+
+    public static void setPhoneHidden(boolean hidden) {
+        prefs().edit().putBoolean("hide_phone", hidden).apply();
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (UserConfig.getInstance(a).isClientActivated()) {
+                NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.updateInterfaces, org.telegram.messenger.MessagesController.UPDATE_MASK_PHONE);
+            }
+        }
+    }
+
+    /** The number of the account itself as its own screens write it: only the last two digits while it is hidden. */
+    public static String ownPhone(String phone) {
+        if (!phoneHidden()) return org.telegram.PhoneFormat.PhoneFormat.getInstance().format("+" + phone);
+        return phone == null || phone.length() < 6 ? "•••" : "+••• ••• •• " + phone.substring(phone.length() - 2);
+    }
+
+    /** The extra lines of the message menu. */
+    public enum MessageItem {
+        REPEAT, PLAIN, DETAILS;
+
+        public boolean on() {
+            return prefs().getBoolean("menu_" + name(), true);
+        }
+
+        public void set(boolean on) {
+            prefs().edit().putBoolean("menu_" + name(), on).apply();
+        }
+    }
+
     private PrimmGramSettings() {
     }
 

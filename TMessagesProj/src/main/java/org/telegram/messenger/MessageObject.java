@@ -7,7 +7,7 @@
  *
  * Modified for PrimmGram (unofficial client), 2026-12-16: text layout is rebuilt when the chat font changes.
  *
- * Modified for PrimmGram (unofficial client), 2026-12-25: own text for unsupported messages.
+ * Modified for PrimmGram (unofficial client), 2026-12-25 to 2026-12-27: own text for unsupported messages; messages folded by the filter are drawn as one line.
  */
 
 package org.telegram.messenger;
@@ -407,6 +407,9 @@ public class MessageObject {
             " . "
     };
     public boolean isRepostPreview;
+    /** Folded by the message filter, see MessageFilter. */
+    public int primmFiltered;
+    public long primmAlbum;
     public boolean isRepostVideoPreview;
     public boolean business;
     public boolean forceAvatar;
@@ -7079,6 +7082,12 @@ public class MessageObject {
             updateMessageText(MessagesController.getInstance(currentAccount).getUsers(), MessagesController.getInstance(currentAccount).getChats(), null, null);
             generateThumbs(false);
         }
+        if (primmFiltered == com.primmgram.MessageFilter.FOLDED) {
+            contentType = 1;
+            type = TYPE_DATE;
+        } else if (primmFiltered == com.primmgram.MessageFilter.FOLLOWER) {
+            contentType = type = -1;
+        }
     }
 
     public boolean checkLayout() {
@@ -8156,10 +8165,10 @@ public class MessageObject {
     // only set in searching with tags
     public boolean isPrimaryGroupMessage;
     public boolean hasValidGroupId() {
-        return getGroupId() != 0 && (photoThumbs != null && !photoThumbs.isEmpty() || type == TYPE_VIDEO || type == TYPE_PHOTO || isMusic() || isDocument());
+        return primmFiltered == 0 && getGroupId() != 0 && (photoThumbs != null && !photoThumbs.isEmpty() || type == TYPE_VIDEO || type == TYPE_PHOTO || isMusic() || isDocument());
     }
     public boolean hasValidGroupIdFast() {
-        return getGroupId() != 0 && (photoThumbs != null && !photoThumbs.isEmpty() || type == TYPE_VIDEO || type == TYPE_PHOTO || type == TYPE_MUSIC || type == TYPE_FILE);
+        return primmFiltered == 0 && getGroupId() != 0 && (photoThumbs != null && !photoThumbs.isEmpty() || type == TYPE_VIDEO || type == TYPE_PHOTO || type == TYPE_MUSIC || type == TYPE_FILE);
     }
 
     public long getGroupIdForUse() {

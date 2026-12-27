@@ -13,7 +13,7 @@
  *
  * Modified for PrimmGram (unofficial client), 2026-12-25: unsupported messages are requested again or opened in the official app.
  *
- * Modified for PrimmGram (unofficial client), 2026-12-26: live words, edit history and the tricks menu.
+ * Modified for PrimmGram (unofficial client), 2026-12-26 to 2026-12-27: live words, edit history and the tricks menu; repeat, forward without the author and details of a message; messages folded by the filter; chats under a PIN.
  */
 
 package org.telegram.ui;
@@ -2723,6 +2723,9 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public boolean onFragmentCreate() {
+        if (com.primmgram.hidden.HiddenChats.refuses(this, currentAccount, arguments)) {
+            return false;
+        }
         if (arguments.getBoolean("from_news", false)) {
             getMessagesController().setSkipPeerDialogOnLoad(classGuid, true);
         }
@@ -3434,6 +3437,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onFragmentDestroy() {
         AndroidUtilities.cancelRunOnUIThread(primmDayTick);
+        com.primmgram.hidden.HiddenChats.leftScreen(this);
         AndroidUtilities.cancelRunOnUIThread(addToChatsOfferEnd); // [NEWS-ADD-CHATS]
         if (channelMembershipMenu != null) channelMembershipMenu.dismissImmediately();
         TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
@@ -8932,7 +8936,7 @@ public class ChatActivity extends BaseFragment implements
         chatScrollHelper.setAnimationCallback(chatScrollHelperCallback);
 
         flagSecure = new FlagSecureReason(getParentActivity().getWindow(), () ->
-            currentEncryptedChat != null ||
+            currentEncryptedChat != null || com.primmgram.hidden.HiddenChats.isHidden(currentAccount, dialog_id) ||
             isPeerNoForwards()
         );
 
@@ -15629,6 +15633,13 @@ public class ChatActivity extends BaseFragment implements
 
     public void showFieldPanelForForward(boolean show, ArrayList<MessageObject> messageObjectsToForward) {
         showFieldPanel(show, null, null, messageObjectsToForward, null, true, 0, null, false, 0, true);
+    }
+
+    /** The panel above the input field says that the names are hidden, and they can still be brought back there. */
+    private void hideForwardedNames() {
+        if (messagePreviewParams == null || messagePreviewParams.forwardMessages == null) return;
+        messagePreviewParams.hideForwardSendersName = true;
+        fallbackFieldPanel();
     }
 
     public void showFieldPanelForReply(MessageObject messageObjectToReply) {
@@ -22518,6 +22529,7 @@ public class ChatActivity extends BaseFragment implements
         if (currentEncryptedChat == null && chatMode != MODE_QUICK_REPLIES) {
             getMediaDataController().loadReplyMessagesForMessages(messArr, dialog_id, chatMode, 0, null, classGuid, null);
         }
+        foldFiltered(messArr);
         int approximateHeightSum = 0;
         if (!chatWasReset && (load_type == 2 || load_type == 1) && messArr.isEmpty() && !isCache) {
             forwardEndReached[0] = true;
@@ -26907,6 +26919,7 @@ public class ChatActivity extends BaseFragment implements
     }
     private void processNewMessages(ArrayList<MessageObject> arr, final boolean animatedFromBottom) {
         FileLog.d("processNewMessages " + arr.size() + " messages");
+        foldFiltered(arr);
         playLiveWords(arr);
         layOutWidgetsForSideMenu(arr);
 
@@ -28378,6 +28391,7 @@ public class ChatActivity extends BaseFragment implements
                 messageObjects.remove(a);
                 a--;
             }
+            primmFilter.carry(old, messageObject);
 
             addToPolls(messageObject, old);
             if (old.richCheckboxEcho && messageObject.type == MessageObject.TYPE_ARTICLE && old.richLayout != null && messageObject.messageOwner != null) {
@@ -31542,6 +31556,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        com.primmgram.hidden.HiddenChats.resumed(this, currentAccount, arguments);
         if (currentEncryptedChat == null) {
             AndroidUtilities.runOnUIThread(com.primmgram.plugins.Plugins::warm, 700); // after the opening animation
         }
@@ -32588,6 +32603,10 @@ public class ChatActivity extends BaseFragment implements
             factCheckHint.hide(false);
         }
         FileLog.d("open menu msg_id=" + message.getId() + (message.getDocument() != null ? " doc_id=" + message.getDocument().id : ""));
+        if (message.primmFiltered != 0) {
+            openFiltered(message);
+            return true;
+        }
         final int type = getMessageType(message);
         if (single) {
             boolean isGiveawayResultsMessage = false;
@@ -32825,6 +32844,7 @@ public class ChatActivity extends BaseFragment implements
                 selectedObject = message;
                 selectedObjectGroup = groupedMessages;
                 fillMessageMenu(primaryMessage, icons, items, options);
+                addPrimmItems(icons, items, options);
                 addPluginActions(icons, items, options);
                 addEditHistory(icons, items, options);
                 addUnlocking(icons, items, options);
@@ -35273,6 +35293,77 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
+    private static final int OPTION_REPEAT = 8995, OPTION_PLAIN = 8996, OPTION_DETAILS = 8997;
+    /** The message whose next forwarding leaves out the name of its author. */
+    private MessageObject primmPlainForward;
+
+    private void addPrimmItems(ArrayList<Integer> icons, ArrayList<CharSequence> items, ArrayList<Integer> options) {
+        if (options.isEmpty() || selectedObject.messageOwner == null || selectedObject.messageOwner.action != null || selectedObject.isSponsored()) {
+            return;
+        }
+        // Telegram itself has already left out "Forward" where it is forbidden: protected chats, secret and self-destructing messages.
+        int place = options.indexOf(OPTION_FORWARD) + 1;
+        if (place > 0) {
+            if (com.primmgram.PrimmGramSettings.MessageItem.PLAIN.on()) {
+                items.add(place, getString(R.string.PgPlainForward));
+                options.add(place, OPTION_PLAIN);
+                icons.add(place++, R.drawable.primm_plain);
+            }
+            if (com.primmgram.PrimmGramSettings.MessageItem.REPEAT.on() && chatMode == MODE_DEFAULT && canWriteNow() && currentEncryptedChat == null
+                    && (currentChat == null || SendMessagesHelper.canSendMessageToChat(currentChat, selectedObject) == 0)) {
+                items.add(place, getString(R.string.PgRepeat));
+                options.add(place, OPTION_REPEAT);
+                icons.add(place, R.drawable.primm_repeat);
+            }
+        }
+        if (com.primmgram.PrimmGramSettings.MessageItem.DETAILS.on()) {
+            items.add(getString(R.string.PgDetails));
+            options.add(OPTION_DETAILS);
+            icons.add(R.drawable.msg_info);
+        }
+    }
+
+    /** The same message once more in the same chat, as an own one. */
+    private void repeatMessage() {
+        final ArrayList<MessageObject> copy = new ArrayList<>();
+        if (selectedObjectGroup != null) copy.addAll(selectedObjectGroup.messages);
+        else copy.add(selectedObject);
+        AlertsCreator.ensurePaidMessageConfirmation(currentAccount, getDialogId(), copy.size(), payStars -> {
+            forwardMessages(copy, true, false, true, 0, payStars);
+            moveScrollToLastMessage(false);
+        });
+    }
+
+    private final com.primmgram.MessageFilter.Session primmFilter = new com.primmgram.MessageFilter.Session();
+
+    /** Messages of groups and channels only, and only in the chat itself. */
+    private void foldFiltered(ArrayList<MessageObject> messages) {
+        if (currentChat != null && chatMode == MODE_DEFAULT) primmFilter.apply(messages);
+    }
+
+    private void openFiltered(MessageObject line) {
+        final int index = messages.indexOf(line);
+        if (index < 0) return;
+        final ArrayList<MessageObject> all = primmFilter.open(line);
+        final ArrayList<MessageObject> day = messagesByDays.get(line.dateKey);
+        for (MessageObject message : all) {
+            message.stableId = lastStableId++;
+            if (message == line) continue;
+            messagesDict[message.getDialogId() == mergeDialogId ? 1 : 0].put(message.getId(), message);
+            if (day != null) day.add(message);
+        }
+        messages.remove(index);
+        messages.addAll(index, all);
+        if (line.hasValidGroupId()) {
+            final MessageObject.GroupedMessages group = new MessageObject.GroupedMessages();
+            group.groupId = line.getGroupId();
+            for (MessageObject message : all) group.messages.add(0, message);
+            groupedMessagesMap.put(group.groupId, group);
+            group.calculate();
+        }
+        if (chatAdapter != null) chatAdapter.notifyDataSetChanged(false);
+    }
+
     private static final int OPTION_PLUGIN = 9000;
     private java.util.List<com.primmgram.plugins.Plugins.MenuAction> pluginActions = java.util.Collections.emptyList();
 
@@ -35302,6 +35393,16 @@ public class ChatActivity extends BaseFragment implements
     private void processSelectedOption(int option) {
         if (selectedObject == null || getParentActivity() == null) {
             return;
+        }
+        if (option == OPTION_REPEAT) {
+            repeatMessage();
+        } else if (option == OPTION_DETAILS) {
+            com.primmgram.MessageDetails.show(this, selectedObject);
+        } else if (option == OPTION_PLAIN) {
+            primmPlainForward = selectedObject;
+            option = OPTION_FORWARD;
+        } else if (option == OPTION_FORWARD) {
+            primmPlainForward = null;
         }
         if (option == OPTION_UNLOCK) {
             com.primmgram.ui.ChatTricks.unlock(this, currentAccount, selectedObject.getDialogId(), selectedObject.messageOwner.message);
@@ -36421,6 +36522,7 @@ public class ChatActivity extends BaseFragment implements
         if ((messagePreviewParams == null && (!fragment.isQuote || replyingMessageObject == null) || fragment.isQuote && replyingMessageObject == null) && forwardingMessage == null && selectedMessagesIds[0].size() == 0 && selectedMessagesIds[1].size() == 0) {
             return false;
         }
+        final boolean plain = primmPlainForward != null && primmPlainForward == forwardingMessage;
         ArrayList<MessageObject> fmessages = new ArrayList<>();
         if (forwardingMessage != null) {
             if (forwardingMessageGroup != null) {
@@ -36490,7 +36592,7 @@ public class ChatActivity extends BaseFragment implements
                         params.suggestionParams = messageSuggestionParams;
                         getSendMessagesHelper().sendMessage(params);
                     }
-                    getSendMessagesHelper().sendMessage(fmessages, did, false, false, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
+                    getSendMessagesHelper().sendMessage(fmessages, did, plain, false, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
                 }
                 fragment.finishFragment();
                 createUndoView();
@@ -36578,6 +36680,7 @@ public class ChatActivity extends BaseFragment implements
                         chatActivity.showFieldPanelForReplyQuote(replyingMessageObject, replyingQuote);
                     } else {
                         chatActivity.showFieldPanelForForward(true, fmessages);
+                        if (plain) chatActivity.hideForwardedNames();
                     }
                     if (chatActivity.getDialogId() == getDialogId() && !AndroidUtilities.isTablet()) {
                         removeSelfFromStack();
@@ -36606,6 +36709,7 @@ public class ChatActivity extends BaseFragment implements
                     showFieldPanelForReplyQuote(replyingMessageObject, replyingQuote);
                 } else {
                     showFieldPanelForForward(true, fmessages);
+                    if (plain) hideForwardedNames();
                 }
                 if (AndroidUtilities.isTablet()) {
                     hideActionMode();

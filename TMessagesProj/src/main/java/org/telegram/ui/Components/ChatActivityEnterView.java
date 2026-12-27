@@ -11,7 +11,7 @@
  *
  * Modified for PrimmGram (unofficial client), 2026-12-24: plugins may change plain text before it is sent.
  *
- * Modified for PrimmGram (unofficial client), 2026-12-26: a live message can be sent past the plugins.
+ * Modified for PrimmGram (unofficial client), 2026-12-26 to 2026-12-27: a live message can be sent past the plugins; an optional question before a recording, a sticker or a GIF is sent.
  */
 
 package org.telegram.ui.Components;
@@ -4408,12 +4408,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                         if (!hasRecordVideo || calledRecordRunnable) {
                             startedDraggingX = -1;
                             if (hasRecordVideo && isInVideoMode()) {
-                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+                                if (asksBeforeRecording()) {
                                     if (slideText != null) {
                                         slideText.setEnabled(false);
                                     }
                                     delegate.toggleVideoRecordingPause();
-                                    AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, payStars -> {
+                                    confirmRecording(payStars -> {
                                         sendMessageInternal(true, 0, 0, payStars, false);
                                     });
                                     return true;
@@ -4424,7 +4424,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                 if (recordingAudioVideo && isInScheduleMode()) {
                                     AlertsCreator.createScheduleDatePickerDialog(parentActivity, parentFragment.getDialogId(), (notify, scheduleDate, scheduleRepeatPeriod) -> MediaController.getInstance().stopRecording(1, notify, scheduleDate, false, 0), () -> MediaController.getInstance().stopRecording(0, false, 0, false, 0), resourcesProvider);
                                 }
-                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+                                if (asksBeforeRecording()) {
                                     if (isInVideoMode()) {
                                         if (slideText != null) {
                                             slideText.setEnabled(false);
@@ -4440,7 +4440,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                             slideText.setEnabled(false);
                                         }
                                     }
-                                    AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, payStars -> {
+                                    confirmRecording(payStars -> {
                                         sendMessageInternal(true, 0, 0, payStars, false);
                                     });
                                     return true;
@@ -4555,12 +4555,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                         } else if (!hasRecordVideo || calledRecordRunnable) {
                             startedDraggingX = -1;
                             if (hasRecordVideo && isInVideoMode()) {
-                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+                                if (asksBeforeRecording()) {
                                     if (slideText != null) {
                                         slideText.setEnabled(false);
                                     }
                                     delegate.toggleVideoRecordingPause();
-                                    AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, payStars -> {
+                                    confirmRecording(payStars -> {
                                         sendMessageInternal(true, 0, 0, payStars, false);
                                     });
                                     return true;
@@ -4574,7 +4574,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                             } else if (!sendVoiceEnabled) {
                                 delegate.needShowMediaBanHint();
                             } else {
-                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+                                if (asksBeforeRecording()) {
                                     if (sendButtonVisible) {
                                         calledRecordRunnable = true;
                                     }
@@ -4583,7 +4583,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                     if (slideText != null) {
                                         slideText.setEnabled(false);
                                     }
-                                    AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, payStars -> {
+                                    confirmRecording(payStars -> {
                                         sendMessageInternal(true, 0, 0, payStars, false);
                                     });
                                     return true;
@@ -17088,7 +17088,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         }
                         return;
                     }
-                    AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, stars -> {
+                    com.primmgram.Guard.STICKER.ask(getContext(), resourcesProvider, () -> AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, stars -> {
                         Runnable runnable = () -> {
                             if (stickersExpanded) {
                                 if (searchingType != 0) {
@@ -17183,7 +17183,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         if (!showConfirmAlert(runnable)) {
                             runnable.run();
                         }
-                    });
+                    }));
                 }
             }
 
@@ -17430,7 +17430,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (isInScheduleMode() && scheduleDate == 0) {
             AlertsCreator.createScheduleDatePickerDialog(parentActivity, parentFragment.getDialogId(), (n, s, r) -> onStickerSelected(sticker, query, parent, sendAnimationData, clearsInputField, n, s, r), resourcesProvider);
         } else {
-            AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, stars -> {
+            com.primmgram.Guard.STICKER.ask(getContext(), resourcesProvider, () -> AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, stars -> {
                 final Runnable runnable = () -> {
                     if (slowModeTimer > 0 && !isInScheduleMode()) {
                         if (delegate != null) {
@@ -17457,7 +17457,20 @@ public class ChatActivityEnterView extends FrameLayout implements
                 if (!showConfirmAlert(runnable)) {
                     runnable.run();
                 }
-            });
+            }));
+        }
+    }
+
+    /** The recording is paused while the question is open, so "no" leaves it ready to be heard, sent or deleted. */
+    private boolean asksBeforeRecording() {
+        return AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id) || com.primmgram.Guard.VOICE.on() && !isInScheduleMode();
+    }
+
+    private void confirmRecording(Utilities.Callback<Long> send) {
+        if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+            AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, send);
+        } else {
+            com.primmgram.Guard.VOICE.ask(getContext(), resourcesProvider, () -> AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, send));
         }
     }
 

@@ -4,6 +4,7 @@
  * You should have received a copy of the license in this archive (see LICENSE).
  *
  * Copyright Nikolai Kudashov, 2013-2018.
+ * Modified for PrimmGram (unofficial client), 2026-12-27: hidden chats are not offered.
  */
 
 package org.telegram.ui.Components;
@@ -2903,7 +2904,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                 if (!(dialog instanceof TLRPC.TL_dialog)) {
                     continue;
                 }
-                if (dialog.id == selfUserId) {
+                if (dialog.id == selfUserId || com.primmgram.hidden.HiddenChats.isHidden(currentAccount, dialog.id)) {
                     continue;
                 }
                 if (!DialogObject.isEncryptedDialog(dialog.id)) {
@@ -3355,6 +3356,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                 }
                 int oldItemCount = getItemCount();
                 internalDialogsIsSearching = false;
+                com.primmgram.hidden.HiddenChats.strip(currentAccount, result, null);
                 lastLocalSearchId = searchId;
                 if (lastGlobalSearchId != searchId) {
                     searchAdapterHelper.clear();
