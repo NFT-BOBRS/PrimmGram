@@ -71,6 +71,7 @@ final class PetStage extends View {
             final float width = picture.getWidth() * scale, height = picture.getHeight() * scale;
             place.set(center - width / 2, floor - height, center + width / 2, floor);
             canvas.drawBitmap(picture, null, place, null);
+            PetWear.draw(canvas, kind, place, Pets.life().asleep());
         }
         text.setTypeface(PixelArt.heading());
         text.setTextSize(dp(19));

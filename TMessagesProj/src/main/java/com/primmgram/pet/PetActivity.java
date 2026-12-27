@@ -2,6 +2,7 @@
 package com.primmgram.pet;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
+import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.app.Activity;
@@ -38,7 +39,7 @@ import java.util.ArrayList;
 
 /** Choosing a pet, its name and its size. */
 public final class PetActivity extends PrimmSettingsFragment {
-    private static final int SHOWN = 1, NAME = 2, SIZE = 3, PICTURE = 4, PLACE = 5, PICK = 7402;
+    private static final int SHOWN = 1, NAME = 2, SIZE = 3, PICTURE = 4, PLACE = 5, EYES = 6, PICK = 7402, HATS = 1001, GLASSES = 1002;
     private Picker picker;
     private PetStage stage;
 
@@ -54,11 +55,52 @@ public final class PetActivity extends PrimmSettingsFragment {
         items.add(UItem.asCustom(picker, 132).setId(21));
         items.add(row(PICTURE, R.drawable.msg_photos, getString(R.string.PgPetPicture), null));
         items.add(UItem.asShadow(getString(R.string.PgPetPictureInfo)));
+        addWear(items, true);
+        if (PetWear.hasEyes(Pets.kind())) addWear(items, false);
+        if (Pets.kind() == Pets.Kind.OWN && Pets.glasses() != PetWear.NO_GLASSES) {
+            items.add(slider(EYES, getString(R.string.PgWearEyes), 13, Math.round((Pets.eyes() - .1f) / .05f), step -> 10 + step * 5 + "%", step -> {}, step -> {
+                Pets.setEyes(.1f + step * .05f);
+                stage.invalidate();
+            }));
+        }
+        items.add(UItem.asShadow(getString(R.string.PgWearInfo)));
         items.add(UItem.asSwitchNoIcon(SHOWN, getString(R.string.PgPetShown)).setChecked(Pets.shown()));
         items.add(UItem.asButton(NAME, getString(R.string.PgPetName), Pets.name()));
         items.add(slider(SIZE, getString(R.string.PgPetSize), Pets.SIZES, Pets.size(), step -> Pets.sizeDp(step) + " dp", step -> {}, Pets::setSize));
         items.add(UItem.asButton(PLACE, getString(R.string.PgPetPlace)));
         items.add(note(R.string.PgPetIntro, R.string.PgPet, R.string.PgPetInfo));
+    }
+
+    private void addWear(ArrayList<UItem> items, boolean hats) {
+        final ArrayList<PetWear> offered = new ArrayList<>();
+        for (PetWear wear : PetWear.values()) if (wear.hat == hats) offered.add(wear);
+        final int level = Pets.life().level();
+        final String[] names = new String[offered.size()];
+        for (int i = 0; i < names.length; i++) {
+            final PetWear wear = offered.get(i);
+            names[i] = level >= wear.level ? getString(wear.title) : formatString(R.string.PgWearFrom, wear.level);
+        }
+        items.add(UItem.asHeader(getString(hats ? R.string.PgWearHats : R.string.PgWearGlasses)));
+        // Names change when a level opens something, so the row is built for each level.
+        items.add(choice((hats ? HATS : GLASSES) + level * 10, 3, names, offered.indexOf(hats ? Pets.hat() : Pets.glasses()), (canvas, place, index, color, paint) -> {
+            final PetWear wear = offered.get(index);
+            if (wear.level > level) {
+                paint.setAlpha(255);
+                canvas.saveLayerAlpha(place.left - dp(20), place.top - dp(20), place.right + dp(20), place.bottom + dp(20), 70);
+                wear.preview(canvas, place);
+                canvas.restore();
+            } else if (wear.level == 1) {
+                paint.setColor(color);
+                canvas.drawRoundRect(place.centerX() - dp(9), place.centerY() - dp(1), place.centerX() + dp(9), place.centerY() + dp(1), dp(1), dp(1), paint);
+            } else {
+                wear.preview(canvas, place);
+            }
+        }, index -> {
+            final PetWear wear = offered.get(index);
+            if (wear.level > level) BulletinFactory.of(this).createErrorBulletin(formatString(R.string.PgWearLocked, wear.level)).show();
+            else Pets.wear(wear);
+            listView.adapter.update(true);
+        }));
     }
 
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {

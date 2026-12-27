@@ -41,7 +41,7 @@ final class PetMenu {
         box.addView(new Needs(context, life), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 108, 24, 4, 24, 8));
         row(box, dialog, R.drawable.primm_bowl, R.string.PgPetFeed, layer::feed);
         row(box, dialog, R.drawable.primm_ball, R.string.PgPetPlay, layer::play);
-        row(box, dialog, life.asleep() ? R.drawable.primm_sparkle : R.drawable.primm_moon, life.asleep() ? R.string.PgPetWake : R.string.PgPetBed, layer::sleepOrWake);
+        row(box, dialog, layer.sleeping() ? R.drawable.primm_sparkle : R.drawable.primm_moon, layer.sleeping() ? R.string.PgPetWake : R.string.PgPetBed, layer::sleepOrWake);
         row(box, dialog, R.drawable.primm_paw, R.string.PgPetSettings, () -> fragment.presentFragment(new PetActivity()));
         row(box, dialog, R.drawable.primm_unseen, R.string.PgPetHide, () -> Pets.show(false));
         dialog[0] = new AlertDialog.Builder(fragment.getParentActivity(), fragment.getResourceProvider())

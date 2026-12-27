@@ -82,6 +82,13 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        addStyles(items);
+        addColors(items);
+        addMode(items);
+        addChatThemes(items);
+    }
+
+    protected final void addStyles(ArrayList<UItem> items) {
         items.add(UItem.asHeader(getString(R.string.PrimmDesignSystem)));
         if (stylePicker == null || stylePicker.getContext() != getContext()) {
             stylePicker = new StylePicker(getContext(), () -> {
@@ -105,9 +112,9 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
                 : DesignEngine.isPixel() ? R.string.PgPixelInfo
                 : DesignEngine.isMaterial() ? R.string.PgMaterialInfo : R.string.PgClassicInfo;
         items.add(UItem.asShadow(getString(description)));
+    }
 
-        if (DesignEngine.isMaterial()) addMaterialColors(items);
-
+    protected final void addMode(ArrayList<UItem> items) {
         final int mode = ThemeMode.current();
         items.add(UItem.asHeader(getString(R.string.PrimmThemeMode)));
         final ArrayList<Integer> modes = new ArrayList<>(java.util.Arrays.asList(ThemeMode.LIGHT, ThemeMode.DARK));
@@ -126,7 +133,9 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
         }));
         if (mode == ThemeMode.SCHEDULED) items.add(row(ID_SCHEDULED, R.drawable.primm_timer, getString(R.string.PrimmThemeScheduled), null));
         items.add(UItem.asShadow(null));
+    }
 
+    private void addChatThemes(ArrayList<UItem> items) {
         if (!DesignEngine.isGlass()) {
             items.add(row(ID_CHAT_THEMES, R.drawable.primm_settings_design, getString(R.string.PrimmChatThemes), null));
         } else {
@@ -147,7 +156,9 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
             DesignSettings.ColorSource.DYNAMIC, DesignSettings.ColorSource.CUSTOM, DesignSettings.ColorSource.THEME};
     private static final int[] SOURCE_NAMES = {R.string.PgColorSignature, R.string.PgColorViolet, R.string.PgColorDynamic, R.string.PgColorCustom, R.string.PgColorTheme};
 
-    private void addMaterialColors(ArrayList<UItem> items) {
+    /** Only the Material style takes its colours from a set. */
+    protected final void addColors(ArrayList<UItem> items) {
+        if (!DesignEngine.isMaterial()) return;
         final DesignSettings.ColorSource source = DesignSettings.colorSource();
         final ArrayList<Integer> offered = new ArrayList<>();
         for (int i = 0; i < SOURCES.length; i++) {

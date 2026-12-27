@@ -10,7 +10,7 @@
  * scroll-responsive: flat and opaque at the top of the list, tonal with the frosted blur showing
  * once content scrolls under it (drawMaterialHeader).
  *
- * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-27: PrimmGram title, header light, list motion, streak updates and extended compose button; stories can be hidden; a long press on the title opens hidden chats.
+ * Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-27: PrimmGram title, header light, list motion, streak updates and extended compose button; stories can be hidden; a long press on the title opens hidden chats; the quick setup after the installation.
  */
 
 package org.telegram.ui;
@@ -7143,6 +7143,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        if (!onlySelect && initialDialogsType == DIALOGS_TYPE_DEFAULT && folderId == 0 && communityId == 0) {
+            com.primmgram.ui.FirstRunActivity.offer();
+        }
         AndroidUtilities.cancelRunOnUIThread(primmListTick);
         primmListTick.run();
         refreshChatMotion();

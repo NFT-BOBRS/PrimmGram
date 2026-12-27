@@ -43,7 +43,7 @@ final class FeatureGrid extends ViewGroup {
     enum Art { SIGN, PET, BANNER }
 
     private static final int GAP = 10, TALL = 168, LOW = 104;
-    private static final int[] ROWS = {2, 3, 2};
+    private static final int[] ROWS = {2, 3, 3, 2};
 
     FeatureGrid(Context context) {
         super(context);
@@ -57,7 +57,7 @@ final class FeatureGrid extends ViewGroup {
     }
 
     static int height() {
-        return TALL + LOW * 2 + GAP * 2 + 16;
+        return TALL + LOW * (ROWS.length - 1) + GAP * (ROWS.length - 1) + 16;
     }
 
     @Override protected void onMeasure(int widthSpec, int heightSpec) {
@@ -223,6 +223,7 @@ final class FeatureGrid extends ViewGroup {
             canvas.drawOval(w / 2f - width * .34f, dp(99), w / 2f + width * .34f, dp(106), paint);
             paint.setColor(0xffffffff);
             canvas.drawBitmap(picture, null, place, paint);
+            com.primmgram.pet.PetWear.draw(canvas, Pets.kind(), place, false);
         }
 
         /** A small profile: the banner, or a dusk over hills until there is one, and the photo over it. */

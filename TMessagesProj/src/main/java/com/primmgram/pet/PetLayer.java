@@ -11,6 +11,8 @@ import android.animation.PropertyValuesHolder;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.os.SystemClock;
 import android.view.Gravity;
@@ -29,13 +31,20 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.primmgram.hidden.HiddenChats;
 import com.primmgram.ui.MotionPolicy;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.DialogObject;
+import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
+
+import java.util.ArrayList;
 
 /**
  * The pet over the main window. Only the pet itself takes touches, everything else goes to the screen below.
@@ -56,6 +65,10 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
     private boolean registered, dragging, menuOpened;
     private float downX, downY, startX, startY;
     private int level, request, keyboard;
+    private boolean asleep;
+    /** When the person last touched it: at night it falls asleep a little later. */
+    private long touched, glad;
+    private static final long BEFORE_SLEEP = 90_000, BETWEEN_JOYS = 20_000;
     private Animator move;
 
     public PetLayer(Context context) {
@@ -71,7 +84,17 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
             }
         };
         pet.setClipChildren(false);
-        body = new ImageView(context);
+        body = new ImageView(context) {
+            private final RectF place = new RectF();
+
+            @Override protected void onDraw(Canvas canvas) {
+                super.onDraw(canvas);
+                if (kind == null || getDrawable() == null) return;
+                place.set(0, 0, getDrawable().getIntrinsicWidth(), getDrawable().getIntrinsicHeight());
+                getImageMatrix().mapRect(place);
+                PetWear.draw(canvas, kind, place, asleep);
+            }
+        };
         body.setScaleType(ImageView.ScaleType.FIT_END);
         pet.addView(body, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
         pet.setOnTouchListener(this::onPetTouch);
@@ -89,6 +112,7 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
         super.onAttachedToWindow();
         registered = true;
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.primmPetChanged);
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.didReceiveNewMessages);
         getViewTreeObserver().addOnGlobalLayoutListener(layoutChanged);
         refresh();
     }
@@ -96,6 +120,7 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
     @Override protected void onDetachedFromWindow() {
         registered = false;
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.primmPetChanged);
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.didReceiveNewMessages);
         getViewTreeObserver().removeOnGlobalLayoutListener(layoutChanged);
         removeCallbacks(idle);
         removeCallbacks(hush);
@@ -103,8 +128,48 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
         super.onDetachedFromWindow();
     }
 
-    @Override public void didReceivedNotification(int id, int account, Object... args) {
+    @Override @SuppressWarnings("unchecked") public void didReceivedNotification(int id, int account, Object... args) {
+        if (id == NotificationCenter.didReceiveNewMessages) {
+            if (!(Boolean) args[2]) news(account, (Long) args[0], (ArrayList<MessageObject>) args[1]);
+            return;
+        }
         refresh();
+    }
+
+    /** Glad when a person writes. It never says who: the screen may be seen by others. */
+    private void news(int account, long dialogId, ArrayList<MessageObject> messages) {
+        if (!registered || !Pets.shown() || !DialogObject.isUserDialog(dialogId) || HiddenChats.isHidden(account, dialogId)
+                || MessagesController.getInstance(account).isDialogMuted(dialogId, 0)) return;
+        boolean incoming = false;
+        for (MessageObject message : messages) incoming |= !message.isOut() && message.messageOwner != null && message.messageOwner.action == null;
+        final long now = SystemClock.elapsedRealtime();
+        if (!incoming || glad != 0 && now - glad < BETWEEN_JOYS) return;
+        glad = now;
+        final PetLife life = Pets.life();
+        life.received();
+        Pets.save();
+        if (asleep || dragging || !hasWindowFocus() || !isShown()) return;
+        hop(2, 20);
+        fly("💌", 2);
+        if (Utilities.fastRandom.nextInt(3) == 0) say(getString(R.string.PgPetNews), 2400);
+    }
+
+    /** Follows the real state; at night it dozes off by itself, even when it is not tired. */
+    private void doze() {
+        final PetLife life = Pets.life();
+        if (!life.asleep() && Pets.night() && SystemClock.elapsedRealtime() - touched > BEFORE_SLEEP) {
+            life.sleep(true);
+            if (life.asleep()) Pets.save();
+            setAsleep(true);
+        } else {
+            setAsleep(life.asleep());
+        }
+    }
+
+    private void setAsleep(boolean on) {
+        if (asleep == on) return;
+        asleep = on;
+        body.invalidate();
     }
 
     private void refresh() {
@@ -125,6 +190,8 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
         final long time = chosen == Pets.Kind.OWN ? Pets.ownPicture().lastModified() : 0;
         pet.setContentDescription(formatString(R.string.PgPetHint, Pets.name()));
         level = Pets.life().level();
+        setAsleep(Pets.life().asleep());
+        body.invalidate();
         if (chosen != kind || time != pictureTime) {
             kind = chosen;
             pictureTime = time;
@@ -180,6 +247,7 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
     private boolean onPetTouch(View view, MotionEvent event) {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
+                touched = SystemClock.elapsedRealtime();
                 downX = event.getRawX();
                 downY = event.getRawY();
                 startX = pet.getX();
@@ -235,7 +303,7 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
 
     private void stroke() {
         final PetLife life = Pets.life();
-        if (life.asleep()) {
+        if (life.asleep() || asleep) {
             wake();
             return;
         }
@@ -250,6 +318,7 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
     void feed() {
         final PetLife life = Pets.life();
         if (life.asleep()) life.sleep(false);
+        awake();
         if (!life.feed()) {
             say(getString(R.string.PgPetFull), 2600);
             shake();
@@ -270,6 +339,7 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
 
     void play() {
         final PetLife life = Pets.life();
+        awake();
         if (life.asleep() || !life.play()) {
             say(getString(R.string.PgPetTired), 2600);
             return;
@@ -288,12 +358,13 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
 
     void sleepOrWake() {
         final PetLife life = Pets.life();
-        if (life.asleep()) {
+        if (life.asleep() || asleep) {
             wake();
             return;
         }
         life.sleep(true);
         Pets.save();
+        setAsleep(life.asleep());
         if (life.asleep()) {
             say(getString(R.string.PgPetSleep), 2400);
             fly("💤", 2);
@@ -303,8 +374,18 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
         idleLater();
     }
 
+    private void awake() {
+        touched = SystemClock.elapsedRealtime();
+        setAsleep(Pets.life().asleep());
+    }
+
+    boolean sleeping() {
+        return asleep;
+    }
+
     private void wake() {
         Pets.life().sleep(false);
+        awake();
         Pets.save();
         say(getString(R.string.PgPetWoken), 2400);
         hop(1, 22);
@@ -314,7 +395,11 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
         Pets.save();
         if (life.level() > level) {
             level = life.level();
-            say(formatString(R.string.PgPetLevelUp, level), 4000);
+            String news = formatString(R.string.PgPetLevelUp, level);
+            for (PetWear wear : PetWear.values()) {
+                if (wear.level == level && level > 1) news += " " + formatString(R.string.PgPetGift, getString(wear.title));
+            }
+            say(news, 5000);
             fly("🎉", 5);
         }
     }
@@ -333,7 +418,8 @@ public final class PetLayer extends FrameLayout implements NotificationCenter.No
     private void idle() {
         if (registered && Pets.shown() && !dragging && hasWindowFocus() && isShown()) {
             final PetLife life = Pets.life();
-            final PetLife.Mood mood = life.mood();
+            doze();
+            final PetLife.Mood mood = asleep ? PetLife.Mood.ASLEEP : life.mood();
             if (life.level() > level) changed(life);
             final long now = SystemClock.elapsedRealtime();
             if (mood.ordinal() >= PetLife.Mood.HUNGRY.ordinal() && mood.ordinal() <= PetLife.Mood.SAD.ordinal() && (lastWords == 0 || now - lastWords > QUIET)) {

@@ -23,8 +23,8 @@ import org.telegram.messenger.Utilities;
 import org.telegram.ui.Components.ScaleStateListAnimator;
 
 /** One choice out of a few, each shown by a small drawing instead of a line of text. */
-final class ChoiceGrid extends ViewGroup {
-    interface Art {
+public final class ChoiceGrid extends ViewGroup {
+    public interface Art {
         void draw(Canvas canvas, RectF place, int index, int color, Paint paint);
     }
 

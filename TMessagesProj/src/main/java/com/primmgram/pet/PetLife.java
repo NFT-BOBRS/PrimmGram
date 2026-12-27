@@ -69,6 +69,11 @@ public final class PetLife {
         xp++;
     }
 
+    /** Somebody wrote to the person. */
+    public void received() {
+        joy = limit(joy + 2);
+    }
+
     public void sleep(boolean sleep) {
         asleep = sleep && energy < 99;
     }

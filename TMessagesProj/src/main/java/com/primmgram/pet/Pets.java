@@ -117,6 +117,46 @@ public final class Pets {
         changed();
     }
 
+    // What it wears
+
+    private static PetWear wear(String key, PetWear none) {
+        final String name = prefs().getString(key, "");
+        for (PetWear wear : PetWear.values()) if (wear.hat == none.hat && wear.name().equals(name) && life().level() >= wear.level) return wear;
+        return none;
+    }
+
+    public static PetWear hat() {
+        return wear("hat", PetWear.NO_HAT);
+    }
+
+    public static PetWear glasses() {
+        return wear("glasses", PetWear.NO_GLASSES);
+    }
+
+    public static void wear(PetWear wear) {
+        prefs().edit().putString(wear.hat ? "hat" : "glasses", wear.name()).apply();
+        changed();
+    }
+
+    /** How high the eyes of an own picture are, as a share of its height from the top. */
+    public static float eyes() {
+        return prefs().getFloat("eyes", .32f);
+    }
+
+    public static void setEyes(float eyes) {
+        prefs().edit().putFloat("eyes", eyes).apply();
+        changed();
+    }
+
+    /** From eleven at night to seven in the morning by this phone's clock. */
+    public static boolean night() {
+        return night(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY));
+    }
+
+    static boolean night(int hour) {
+        return hour >= 23 || hour < 7;
+    }
+
     /** True once: the pet explains how to handle it. */
     public static boolean firstMeeting() {
         if (prefs().getBoolean("met", false)) return false;
