@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: avatars can have any of the forms chosen in Studio.
 /*
  * This is the source code of Telegram for Android v. 1.3.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -898,6 +899,30 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         return avatarRadius;
     }
 
+    private com.primmgram.design.AvatarShape.Cutout cutout;
+
+    /** The outline of an avatar that is cut to a form, or null when round corners are enough. */
+    private Path avatarForm() {
+        if (!avatar || !useRoundRadius || !isRoundRect || roundRadius[0] <= 0 || imageW <= 0 || imageH <= 0
+                || !com.primmgram.design.AvatarShape.formed()) {
+            return null;
+        }
+        if (cutout == null) {
+            cutout = new com.primmgram.design.AvatarShape.Cutout();
+        }
+        return cutout.get(imageX, imageY, imageX + imageW, imageY + imageH,
+                com.primmgram.design.AvatarShape.open(roundRadius[0], Math.min(imageW, imageH)));
+    }
+
+    private void drawRounded(Canvas canvas, RectF rect, float radius, BackgroundThreadDrawHolder holder) {
+        final Path form = holder == null ? avatarForm() : null;
+        if (form != null) {
+            canvas.drawPath(form, roundPaint);
+        } else {
+            canvas.drawRoundRect(rect, radius, radius, roundPaint);
+        }
+    }
+
     /** A copy for transitions that continue from this image. */
     public int[] getDrawnRadius() {
         return getRoundRadius(true) == roundRadius ? drawnRadius().clone() : emptyRoundRadius.clone();
@@ -1270,6 +1295,19 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     }
 
     private void drawDrawable(Canvas canvas, Drawable drawable, int alpha, BitmapShader shader, int orientation, int invert,  BackgroundThreadDrawHolder backgroundThreadDrawHolder) {
+        // a moving photo rounds its own corners only, so a form is cut out of the canvas
+        final Path form = drawable instanceof AnimatedFileDrawable && canvas != null && backgroundThreadDrawHolder == null ? avatarForm() : null;
+        if (form == null) {
+            drawPressed(canvas, drawable, alpha, shader, orientation, invert, backgroundThreadDrawHolder);
+            return;
+        }
+        canvas.save();
+        canvas.clipPath(form);
+        drawPressed(canvas, drawable, alpha, shader, orientation, invert, null);
+        canvas.restore();
+    }
+
+    private void drawPressed(Canvas canvas, Drawable drawable, int alpha, BitmapShader shader, int orientation, int invert, BackgroundThreadDrawHolder backgroundThreadDrawHolder) {
         if (isPressed == 0 && pressedProgress != 0) {
             pressedProgress -= 16 / 150f;
             if (pressedProgress < 0) {
@@ -1324,7 +1362,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             } else if (drawable instanceof AnimatedFileDrawable) {
                 ((AnimatedFileDrawable) drawable).skipFrameUpdate = skipUpdateFrame;
                 if (avatar && useRoundRadius && backgroundThreadDrawHolder == null) {
-                    ((AnimatedFileDrawable) drawable).followRoundRadius(roundRadius);
+                    ((AnimatedFileDrawable) drawable).followRoundRadius(avatarForm() != null ? emptyRoundRadius : roundRadius);
                 }
             }
 
@@ -1440,7 +1478,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                                     if (roundRadius[0] == 0) {
                                         canvas.drawRect(roundRect, roundPaint);
                                     } else {
-                                        canvas.drawRoundRect(roundRect, roundRadius[0], roundRadius[0], roundPaint);
+                                        drawRounded(canvas, roundRect, roundRadius[0], backgroundThreadDrawHolder);
                                     }
                                 }
                             } catch (Exception e) {
@@ -1556,7 +1594,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                                             canvas.drawRect(roundRect, roundPaint);
                                         }
                                     } else {
-                                        canvas.drawRoundRect(roundRect, roundRadius[0], roundRadius[0], roundPaint);
+                                        drawRounded(canvas, roundRect, roundRadius[0], backgroundThreadDrawHolder);
                                     }
                                 }
                             } catch (Exception e) {
@@ -1987,7 +2025,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             if (!useRoundRadius) roundRadius = emptyRoundRadius;
 
             if (animation != null) {
-                animation.setRoundRadius(roundRadius);
+                animation.setRoundRadius(!drawInBackground && avatarForm() != null ? emptyRoundRadius : roundRadius);
             }
             if ((animation != null || lottieDrawable != null) && !animationNotReady && !animationReadySent && !drawInBackground) {
                 animationReadySent = true;
@@ -2103,7 +2141,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                                 radii[a * 2 + 1] = roundRadius[a];
                             }
                             roundPath.addRoundRect(AndroidUtilities.rectTmp, radii, Path.Direction.CW);
-                            canvas.clipPath(roundPath);
+                            final Path form = drawInBackground ? null : avatarForm();
+                            canvas.clipPath(form != null ? form : roundPath);
                             float s = 1f + crossfadeByScale * (1f - CubicBezierInterpolator.EASE_IN.getInterpolation(crossfadeProgress));
                             canvas.scale(s, s, getCenterX(), getCenterY());
                         }

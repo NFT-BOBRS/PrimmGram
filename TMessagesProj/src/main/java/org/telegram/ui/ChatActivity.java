@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: the dotted wallpaper of the Nothing style.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -18411,7 +18412,7 @@ public class ChatActivity extends BaseFragment implements
         @Override protected void drawPrimmWallpaper(Canvas canvas, com.primmgram.ui.MotionPolicy.AmbientView host) {
             if (parentThemeDelegate != null || isCompactMode()) return;
             int wall = studioWall < 0 ? com.primmgram.design.Studio.wallpaper().get() : studioWall;
-            if (studioWall < 0 && wall == 4 && com.primmgram.design.DesignEngine.isPixel()
+            if (studioWall < 0 && wall == 4 && (com.primmgram.design.DesignEngine.isPixel() || com.primmgram.design.DesignEngine.isNothing())
                     && ((themeDelegate != null && (themeDelegate.wallpaper != null || themeDelegate.chatTheme != null))
                     || (Theme.getActiveTheme() != null && Theme.getActiveTheme().overrideWallpaper != null))) return;
             studioArt.draw(canvas, host, wall, false);

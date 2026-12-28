@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: story rings follow the avatar form.
 // Modified for PrimmGram (unofficial client), 2026-12-24 to 2026-12-27: story rings follow the avatar shape and can be switched off.
 package org.telegram.ui.Stories;
 
@@ -135,7 +136,11 @@ public class StoriesUtilities {
         boolean isForum = ChatObject.isForum(UserConfig.selectedAccount, dialogId) && !params.isDialogStoriesCell;
         final int shape = com.primmgram.design.AvatarShape.level();
         ringCorner = shape == 0 ? -1 : (isForum ? 0.64f : 1f) * (100 - shape) / 100f;
-        if (shape > 0) {
+        ringForm = com.primmgram.design.AvatarShape.formed();
+        if (ringForm) {
+            ringCorner = 0; // the ring takes the outline of the form
+        }
+        if (shape > 0 || ringForm) {
             isForum = false; // the shaped ring below covers topic groups as well
         }
         if (params.drawHiddenStoriesAsSegments) {
@@ -673,6 +678,8 @@ public class StoriesUtilities {
 
     /** Corner of the ring as a share of half its size, or -1 for a circle. */
     private static float ringCorner = -1;
+    private static boolean ringForm;
+    private static final com.primmgram.design.AvatarShape.Cutout ringCutout = new com.primmgram.design.AvatarShape.Cutout();
     private static final Path ringPath = new Path(), ringPart = new Path();
     private static final PathMeasure ringMeasure = new PathMeasure();
 
@@ -689,6 +696,10 @@ public class StoriesUtilities {
         if (sweepAngle == 0) {
             return;
         }
+        if (ringForm) {
+            drawRingPart(canvas, ringCutout.get(rect.left, rect.top, rect.right, rect.bottom, 1), startAngle, sweepAngle, paint);
+            return;
+        }
         final float r = Math.max(dp(2), rect.width() / 2f * ringCorner), d = 2 * r;
         ringPath.rewind();
         ringPath.moveTo(rect.centerX(), rect.top);
@@ -701,11 +712,16 @@ public class StoriesUtilities {
         ringPath.lineTo(rect.left, rect.top + r);
         ringPath.arcTo(rect.left, rect.top, rect.left + d, rect.top + d, 180, 90, false);
         ringPath.close();
+        drawRingPart(canvas, ringPath, startAngle, sweepAngle, paint);
+    }
+
+    /** A part of an outline that starts at the top and goes clockwise. */
+    private static void drawRingPart(Canvas canvas, Path outline, float startAngle, float sweepAngle, Paint paint) {
         if (sweepAngle >= 360) {
-            canvas.drawPath(ringPath, paint);
+            canvas.drawPath(outline, paint);
             return;
         }
-        ringMeasure.setPath(ringPath, false);
+        ringMeasure.setPath(outline, false);
         final float length = ringMeasure.getLength();
         float from = ((startAngle + 90) % 360 + 360) % 360 / 360f;
         final float to = from + sweepAngle / 360f;

@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: avatar forms.
 // Modified for PrimmGram (unofficial client), 2026-12-24: avatar shape chosen in Studio.
 package org.telegram.messenger;
 
@@ -179,7 +180,11 @@ class ChatsRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory {
                 roundPaint.setShader(shader);
                 bitmapRect.set(0, 0, bitmap.getWidth(), bitmap.getHeight());
                 final float corner = com.primmgram.design.AvatarShape.radius(bitmap.getWidth(), bitmap.getWidth(), com.primmgram.design.AvatarShape.level());
-                canvas.drawRoundRect(bitmapRect, corner, corner, roundPaint);
+                if (com.primmgram.design.AvatarShape.formed()) {
+                    canvas.drawPath(new com.primmgram.design.AvatarShape.Cutout().get(0, 0, bitmap.getWidth(), bitmap.getHeight(), 1), roundPaint);
+                } else {
+                    canvas.drawRoundRect(bitmapRect, corner, corner, roundPaint);
+                }
                 canvas.restore();
             }
             canvas.setBitmap(null);

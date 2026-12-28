@@ -93,6 +93,12 @@ public class PrimmTabIconDrawable extends Drawable {
             if (selection.isRunning()) invalidateSelf();
             return;
         }
+        if (style == DesignSystem.NOTHING) {
+            fillPaint.setAlpha(alpha);
+            PixelArt.dots(canvas, fillPaint, glyph, b.exactCenterX(), b.exactCenterY(), Math.min(b.width(), b.height()) * .92f, clamped);
+            if (selection.isRunning()) invalidateSelf();
+            return;
+        }
         // swells mid-way; the spring's overshoot (p > 1) gives a short squash before it settles
         boolean classic = style == DesignSystem.CLASSIC;
         boolean glass = style == DesignSystem.LIQUID_GLASS;

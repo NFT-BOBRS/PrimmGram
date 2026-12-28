@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: avatar forms.
 // Modified for PrimmGram (unofficial client), 2026-12-24: avatar shape chosen in Studio.
 package org.telegram.ui.Components;
 
@@ -111,6 +112,8 @@ public class VectorAvatarThumbDrawable extends Drawable implements AnimatedEmoji
         }
     }
 
+    private com.primmgram.design.AvatarShape.Cutout cutout;
+
     @Override
     public void draw(@NonNull Canvas canvas) {
         gradientTools.setBounds(getBounds().left, getBounds().top, getBounds().right, getBounds().bottom);
@@ -120,6 +123,10 @@ public class VectorAvatarThumbDrawable extends Drawable implements AnimatedEmoji
         }
         if (roundRadius == 0) {
             canvas.drawRect(getBounds(), gradientTools.paint);
+        } else if (com.primmgram.design.AvatarShape.formed()) {
+            if (cutout == null) cutout = new com.primmgram.design.AvatarShape.Cutout();
+            canvas.drawPath(cutout.get(getBounds().left, getBounds().top, getBounds().right, getBounds().bottom,
+                    com.primmgram.design.AvatarShape.open(roundRadius, getBounds().width())), gradientTools.paint);
         } else {
             final float corner = com.primmgram.design.AvatarShape.radius(roundRadius, getBounds().width(), com.primmgram.design.AvatarShape.level());
             canvas.drawRoundRect(gradientTools.bounds, corner, corner, gradientTools.paint);

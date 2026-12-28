@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: grey icon tiles in the Nothing style.
 // Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-26: grouped sections, mod settings card, one metal for the icon tiles, profile style, current song and scroll title, the own phone number can be hidden.
 // Modified for PrimmGram (unofficial client), 2026-12-15: dedicated mod settings;
 // Material list items in Settings (tonal round icon containers, Material row heights).
@@ -1492,6 +1493,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             void setMaterial(boolean dark) {
                 material = true;
                 if (DesignEngine.isSignature() && !warning(topColor)) {
+                    if (DesignEngine.isNothing()) {
+                        pixelFill = dark ? 0xff242424 : 0xffeeeeee;
+                        tonal = new LinearGradient(0, 0, dp(40), dp(40), pixelFill, pixelFill, Shader.TileMode.CLAMP);
+                        materialIconColor = dark ? 0xffffffff : 0xff0d0d0d;
+                        invalidateSelf();
+                        return;
+                    }
                     // Graphite and champagne: one metal for every sign.
                     tonal = new LinearGradient(0, 0, dp(40), dp(40), dark ? 0xff37322a : 0xfff9f0df,
                             dark ? 0xff25221e : 0xfff0e1c6, Shader.TileMode.CLAMP);

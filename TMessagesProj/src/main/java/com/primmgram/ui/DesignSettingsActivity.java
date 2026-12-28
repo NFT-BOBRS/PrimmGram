@@ -110,6 +110,7 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
         int description = DesignEngine.isPrism() ? R.string.PgPrismInfo
                 : DesignEngine.isGlass() ? R.string.PrimmGlassInfo
                 : DesignEngine.isPixel() ? R.string.PgPixelInfo
+                : DesignEngine.isNothing() ? R.string.PgNothingInfo
                 : DesignEngine.isMaterial() ? R.string.PgMaterialInfo : R.string.PgClassicInfo;
         items.add(UItem.asShadow(getString(description)));
     }
@@ -167,7 +168,7 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
         final String[] names = new String[offered.size()];
         int chosen = 0;
         for (int i = 0; i < names.length; i++) {
-            names[i] = getString(SOURCE_NAMES[offered.get(i)]);
+            names[i] = getString(DesignEngine.isNothing() && offered.get(i) == 0 ? R.string.PgColorMono : SOURCE_NAMES[offered.get(i)]);
             if (SOURCES[offered.get(i)] == source) chosen = i;
         }
         previews.clear();
@@ -235,7 +236,7 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
             canvas.drawRoundRect(l, place.top, r, place.bottom, corner, corner, paint);
             paint.setColor(dark ? 0xff34343b : 0xffe6e2dc);
             canvas.drawRoundRect(l + dp(6), place.top + dp(8), l + dp(34), place.top + dp(18), dp(5), dp(5), paint);
-            paint.setColor(dark ? 0xffe7c894 : 0xffd8b67c);
+            paint.setColor(DesignEngine.isNothing() ? ColorScheme.SIGNAL : dark ? 0xffe7c894 : 0xffd8b67c);
             canvas.drawRoundRect(r - dp(32), place.top + dp(23), r - dp(6), place.top + dp(33), dp(5), dp(5), paint);
             canvas.restore();
         }

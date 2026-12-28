@@ -19,7 +19,7 @@ public final class PixelArt {
     }
 
     public static Typeface heading() {
-        return DesignEngine.isPixel() ? font(true) : AndroidUtilities.bold();
+        return DesignEngine.isPixel() ? font(true) : DesignEngine.isNothing() ? DotArt.font() : AndroidUtilities.bold();
     }
 
     /** Plain text in the face of the current style. */
@@ -93,15 +93,31 @@ public final class PixelArt {
     private static final int[] FEED_ON = {0,0xffc,0xffc,0xc5f,0xc5d,0xffd,0xc0d,0xffd,0xc0d,0xffd,0xffe,0};
     private static final int[] PHONE_ON = {0,0x380,0x7c0,0xfc0,0xf80,0x780,0x3c0,0x1fc,0x0fe,0x07e,0x03c,0};
 
-    static void tab(Canvas c, Paint p, PrimmGlyphs.Glyph glyph,float cx,float cy,float size,boolean selected) {
-        int[] rows;
+    private static int[] tabRows(PrimmGlyphs.Glyph glyph, boolean selected) {
         switch (glyph) {
-            case SETTINGS: rows=selected ? COG_ON : COG; break;
-            case CONTACTS: rows=selected ? PERSON_ON : PERSON; break;
-            case NEWS: rows=selected ? FEED_ON : FEED; break;
-            case CALLS: rows=selected ? PHONE_ON : PHONE; break;
-            default: rows=selected ? CHAT_ON : CHAT;
+            case SETTINGS: return selected ? COG_ON : COG;
+            case CONTACTS: return selected ? PERSON_ON : PERSON;
+            case NEWS: return selected ? FEED_ON : FEED;
+            case CALLS: return selected ? PHONE_ON : PHONE;
+            default: return selected ? CHAT_ON : CHAT;
         }
+    }
+
+    /** The same signs in dots; the dots inside grow with the selection. */
+    static void dots(Canvas c, Paint p, PrimmGlyphs.Glyph glyph, float cx, float cy, float size, float selection) {
+        final int[] off = tabRows(glyph, false), on = tabRows(glyph, true);
+        final float unit = size / 12, left = cx - 6 * unit, top = cy - 6 * unit;
+        for (int row = 0; row < 12; row++) {
+            for (int i = 0; i < 12; i++) {
+                final int bit = 0x800 >> i;
+                final float full = (off[row] & bit) != 0 ? 1 - selection : 0, r = full + ((on[row] & bit) != 0 ? selection : 0);
+                if (r > .02f) c.drawCircle(left + (i + .5f) * unit, top + (row + .5f) * unit, unit * .47f * r, p);
+            }
+        }
+    }
+
+    static void tab(Canvas c, Paint p, PrimmGlyphs.Glyph glyph,float cx,float cy,float size,boolean selected) {
+        int[] rows = tabRows(glyph, selected);
         int unit=Math.max(1,Math.round(size/12));
         int left=Math.round(cx)-6*unit, top=Math.round(cy)-6*unit;
         for (int row=0; row<12; row++) {

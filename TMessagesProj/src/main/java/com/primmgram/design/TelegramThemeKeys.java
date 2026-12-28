@@ -31,6 +31,16 @@ final class TelegramThemeKeys {
     final boolean[] excluded;
     final boolean[] accentFamily;
 
+    /** What the Nothing style marks with its single red: what is on, new, running or being recorded. */
+    final int[] signalFill = {key_chats_unreadCounter, key_chats_tabUnreadActiveBackground, key_switchTrackChecked, key_switchTrackBlueChecked,
+            key_chat_messagePanelVoiceBackground, key_featuredStickers_unread, key_profile_tabSelectedLine, key_dialogLineProgress,
+            key_radioBackgroundChecked, key_dialogRadioBackgroundChecked, key_chat_goDownButtonCounterBackground};
+    final int[] signalText = {key_windowBackgroundWhiteBlueHeader, key_progressCircle, key_chat_messagePanelCursor,
+            key_windowBackgroundWhiteInputFieldActivated, key_chat_topPanelLine, key_chats_sentReadCheck, key_chat_outSentCheckRead,
+            key_chat_outSentCheckReadSelected};
+    /** What the themes paint green stays black or white there. */
+    final int[] signalInk = {key_chats_onlineCircle, key_chats_sentCheck};
+
     private static TelegramThemeKeys instance;
 
     static synchronized TelegramThemeKeys get() {

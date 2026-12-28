@@ -1,5 +1,7 @@
 Primm Grid is a static derivative of Pixelify Sans (Google Fonts, ofl/pixelifysans).
 Regular and Bold add missing Cyrillic uppercase O and Pe mappings using O and Pi.
+Primm Dots (pgdots.ttf) draws the same grid with round dots; its Cyrillic and some Latin letters are new.
+It is made by tools/primm-dots/make.py and is under the same licence.
 
 Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
 

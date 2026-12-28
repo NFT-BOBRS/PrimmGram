@@ -752,4 +752,10 @@
     <string name="PgSetupNoPet">Без питомца</string>
     <string name="PgSetupPetInfo">Его можно двигать пальцем. Долгое нажатие откроет меню.</string>
     <string name="PgNext">Далее</string>
+    <string name="PgNothingInfo">Чёрное, белое и один красный, а заголовки набраны точками. По мотивам телефонов Nothing, к самой компании отношения не имеет.</string>
+    <string name="PgColorMono">Чёрно-белый</string>
+    <string name="PgWallDots">Точки</string>
+    <string name="PgFormTitle">Форма аватарок</string>
+    <string name="PgFormRounded">Скруглённый квадрат</string>
+    <string name="PgFormNames">Круг,Сквиркл,Соты,Октагон,Пятигранник,Ромб,Треугольник,Щит,Сердце,Звезда,Печенька,Цветок,Клевер,Солнце,Вспышка,Шестерня,Капля,Лист,Арка,Овал,Галька,Медиатор,Алмаз,Облако,Котик,Мишка,Призрак,Корона,Плюс,Билет,Пиксели</string>
 </resources>

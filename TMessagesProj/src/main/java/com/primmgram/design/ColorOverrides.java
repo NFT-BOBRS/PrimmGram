@@ -33,6 +33,17 @@ public final class ColorOverrides {
         return values[key];
     }
 
+    /** The same table with one colour for the given keys. */
+    ColorOverrides with(int[] keys, int color) {
+        final int[] colors = values.clone();
+        final boolean[] own = present.clone();
+        for (int key : keys) {
+            colors[key] = color;
+            own[key] = true;
+        }
+        return new ColorOverrides(colors, own);
+    }
+
     /** Number of keys this table overrides. */
     public int size() {
         return count;

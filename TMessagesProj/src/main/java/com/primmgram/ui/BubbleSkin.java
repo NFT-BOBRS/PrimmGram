@@ -47,6 +47,13 @@ public final class BubbleSkin {
             canvas.clipPath(path);
             PixelArt.bevel(canvas,overlay,l,t,r,b,alpha,false);
             canvas.restoreToCount(save);
+        } else if (style == DesignSystem.NOTHING && fill != 2) {
+            // a hairline, so that grey on black still reads as a card
+            overlay.setStyle(Paint.Style.STROKE);
+            overlay.setStrokeWidth(org.telegram.messenger.AndroidUtilities.dpf2(.8f));
+            overlay.setColor(ColorUtils.setAlphaComponent(ColorUtils.calculateLuminance(base.getColor()) > .3 ? 0xff000000 : 0xffffffff, alpha * 26 / 255));
+            canvas.drawPath(path, overlay);
+            overlay.setStyle(Paint.Style.FILL);
         } else if (style == DesignSystem.LIQUID_GLASS || style == DesignSystem.PRISM || fill == 2) {
             if (light == null) light = new StyleFinish();
             light.draw(canvas,path,l,t,r,b,style == DesignSystem.PRISM ? style : DesignSystem.LIQUID_GLASS,

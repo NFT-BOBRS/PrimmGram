@@ -51,6 +51,10 @@ public final class Prism extends ReplacementSpan {
             PixelArt.mark(c,ink,left,top,size,primary,accent,highlight);
             return;
         }
+        if (DesignEngine.isNothing()) {
+            DotArt.mark(c, ink, left, top, size, primary);
+            return;
+        }
         int save = c.save();
         c.translate(left, top);
         c.scale(size / 100f, size / 100f);

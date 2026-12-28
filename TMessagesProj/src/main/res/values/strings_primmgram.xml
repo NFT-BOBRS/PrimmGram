@@ -639,4 +639,10 @@
     <string name="PgSetupNoPet">No pet</string>
     <string name="PgSetupPetInfo">You can move it with a finger. A long press opens its menu.</string>
     <string name="PgNext">Next</string>
+    <string name="PgNothingInfo">Black, white and one red, with headings made of dots. Inspired by Nothing phones, not affiliated with Nothing Technology.</string>
+    <string name="PgColorMono">Black &amp; white</string>
+    <string name="PgWallDots">Dots</string>
+    <string name="PgFormTitle">Avatar shape</string>
+    <string name="PgFormRounded">Rounded square</string>
+    <string name="PgFormNames">Circle,Squircle,Hexagon,Octagon,Pentagon,Diamond,Triangle,Shield,Heart,Star,Cookie,Flower,Clover,Sun,Burst,Gear,Drop,Leaf,Arch,Oval,Pebble,Pick,Gem,Cloud,Cat,Bear,Ghost,Crown,Plus,Ticket,Pixel</string>
 </resources>

@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: a page let go keeps the speed of the finger.
 // Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-24: pages move on a spring; ambient motion pauses while paging.
 package org.telegram.ui.Components;
 
@@ -85,11 +86,6 @@ public class ViewPagerFixed extends FrameLayout {
     private int maximumVelocity;
     private boolean startedTracking;
     private boolean maybeStartTracking;
-    private static final Interpolator interpolator = t -> {
-        --t;
-        return t * t * t * t * t + 1.0F;
-    };
-
     AnimationNotificationsLocker notificationsLocker = new AnimationNotificationsLocker();
 
     private final float touchSlop;
@@ -318,14 +314,14 @@ public class ViewPagerFixed extends FrameLayout {
             }
         });
         manualScrolling.setDuration(getManualScrollDuration());
-        manualScrolling.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
+        manualScrolling.setInterpolator(com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.SMOOTH, getManualScrollDuration()));
         com.primmgram.ui.MotionPolicy.during(this, manualScrolling);
         manualScrolling.start();
         return true;
     }
 
     protected long getManualScrollDuration() {
-        return com.primmgram.design.DesignEngine.isMaterial() ? 360 : 420;
+        return 400;
     }
 
     public static final int SELECTOR_TYPE_BUBBLE_STYLE = -2;
@@ -802,21 +798,9 @@ public class ViewPagerFixed extends FrameLayout {
                 ValueAnimator animator = ValueAnimator.ofFloat(0,1f);
                 animator.addUpdateListener(updateTabProgress);
                 tabsAnimation.playTogether(animator);
-                tabsAnimation.setInterpolator(interpolator);
-
-                int width = getMeasuredWidth();
-                int halfWidth = width / 2;
-                float distanceRatio = Math.min(1.0f, 1.0f * dx / (float) width);
-                float distance = (float) halfWidth + (float) halfWidth * distanceInfluenceForSnapDuration(distanceRatio);
-                velX = Math.abs(velX);
-                int duration;
-                if (velX > 0) {
-                    duration = 4 * Math.round(1000.0f * Math.abs(distance / velX));
-                } else {
-                    float pageDelta = dx / getMeasuredWidth();
-                    duration = (int) ((pageDelta + 1.0f) * 100.0f);
-                }
-                duration = Math.max(150, Math.min(duration, 600));
+                // PrimmGram: the page goes on at the speed of the finger
+                final int duration = com.primmgram.design.SoftSpring.snapMs(dx, getMeasuredWidth());
+                tabsAnimation.setInterpolator(com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.released(Math.max(0, animatingForward != backAnimation ? -velX : velX), dx, duration), duration));
 
                 tabsAnimation.setDuration(duration);
                 tabsAnimation.addListener(new AnimatorListenerAdapter() {
@@ -1069,8 +1053,8 @@ public class ViewPagerFixed extends FrameLayout {
                 tabsView.invalidate();
             });
             tabsAnimation.playTogether(animator);
-            tabsAnimation.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
-            tabsAnimation.setDuration(280);
+            tabsAnimation.setInterpolator(com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.SMOOTH, 340));
+            tabsAnimation.setDuration(340);
             tabsAnimation.addListener(new AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(Animator animator) {
@@ -1232,21 +1216,9 @@ public class ViewPagerFixed extends FrameLayout {
             ValueAnimator animator = ValueAnimator.ofFloat(0,1f);
             animator.addUpdateListener(updateTabProgress);
             tabsAnimation.playTogether(animator);
-            tabsAnimation.setInterpolator(interpolator);
-
-            int width = getMeasuredWidth();
-            int halfWidth = width / 2;
-            float distanceRatio = Math.min(1.0f, 1.0f * dx / (float) width);
-            float distance = (float) halfWidth + (float) halfWidth * distanceInfluenceForSnapDuration(distanceRatio);
-            velX = Math.abs(velX);
-            int duration;
-            if (velX > 0) {
-                duration = 4 * Math.round(1000.0f * Math.abs(distance / velX));
-            } else {
-                float pageDelta = dx / getMeasuredWidth();
-                duration = (int) ((pageDelta + 1.0f) * 100.0f);
-            }
-            duration = Math.max(150, Math.min(duration, 600));
+            // PrimmGram: the page goes on at the speed of the finger
+            final int duration = com.primmgram.design.SoftSpring.snapMs(dx, getMeasuredWidth());
+            tabsAnimation.setInterpolator(com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.released(Math.max(0, animatingForward != backAnimation ? -velX : velX), dx, duration), duration));
 
             tabsAnimation.setDuration(duration);
             tabsAnimation.addListener(new AnimatorListenerAdapter() {

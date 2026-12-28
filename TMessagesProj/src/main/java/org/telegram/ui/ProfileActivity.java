@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: the profile photo has the chosen form.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -1081,6 +1082,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             foregroundImageReceiver.setRoundRadius(value);
         }
 
+        private com.primmgram.design.AvatarShape.Cutout cutout;
+
         @Override
         protected void onDraw(Canvas canvas) {
             int thisWidth = getMeasuredWidth();
@@ -1106,7 +1109,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (shape > 0) {
                 r = Math.round(com.primmgram.design.AvatarShape.radius(r, thisWidth - 2 * inset, shape));
             }
-            if (r > 0) {
+            if (r > 0 && com.primmgram.design.AvatarShape.formed()) {
+                if (cutout == null) cutout = new com.primmgram.design.AvatarShape.Cutout();
+                canvas.clipPath(cutout.get(inset, inset, thisWidth - inset, thisHeight - inset,
+                        com.primmgram.design.AvatarShape.open(r, thisWidth - 2 * inset)));
+            } else if (r > 0) {
                 clipPath.rewind();
                 AndroidUtilities.rectTmp.set(inset, inset, thisWidth - inset, thisHeight - inset);
                 clipPath.addRoundRect(AndroidUtilities.rectTmp, r, r, Path.Direction.CW);

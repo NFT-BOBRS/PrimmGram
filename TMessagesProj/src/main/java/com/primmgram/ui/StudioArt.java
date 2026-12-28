@@ -16,6 +16,7 @@ import static com.primmgram.design.Studio.Option.*;
 
 /** Reusable, resolution-independent wallpaper. Also drives the Studio sample. */
 public final class StudioArt {
+    private final DotArt.Sheet dots = new DotArt.Sheet();
     private final PixelWallpaper landscape = new PixelWallpaper();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path wave = new Path();
@@ -28,6 +29,10 @@ public final class StudioArt {
         if (w == 0 || h == 0 || mode <= 0) return;
         boolean depth = org.telegram.messenger.camera.ProOptions.Key.DEPTH.on() && host.canAnimate();
         float drift = depth ? (float) Math.sin((SystemClock.uptimeMillis()%16000) * Math.PI/8000) : 0;
+        if (mode == 4 && DesignEngine.isNothing()) {
+            dots.draw(c, w, h, Theme.isCurrentThemeDark());
+            return;
+        }
         if (mode == 4) {
             if (depth) { c.save(); c.scale(1.055f,1.055f,w*.5f,h*.5f); c.translate(drift*w*.023f,0); }
             landscape.draw(c,0,0,w,h,Theme.isCurrentThemeDark());

@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: avatar forms; grey avatars in the Nothing style.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -607,6 +608,8 @@ public class AvatarDrawable extends Drawable {
         return customIconDrawable;
     }
 
+    private com.primmgram.design.AvatarShape.Cutout cutout;
+
     @Override
     public void draw(Canvas canvas) {
         Rect bounds = getBounds();
@@ -643,6 +646,12 @@ public class AvatarDrawable extends Drawable {
                 color = ColorUtils.blendARGB(shade, 0xffffffff, .10f);
                 color2 = ColorUtils.blendARGB(shade, 0xff101128, .32f);
                 namePaint.setColor(ColorUtils.setAlphaComponent(0xffffffff, alpha));
+                if (com.primmgram.design.DesignEngine.isNothing() && com.primmgram.design.DesignEngine.isSignature()) {
+                    // black and white: people differ by their letters and by four depths of grey
+                    final int grey = 0x26 + (idColorIndex & 3) * 0x0d;
+                    color = 0xff000000 | (grey + 0x1a) * 0x010101;
+                    color2 = 0xff000000 | grey * 0x010101;
+                }
             }
             if (gradient == null || gradientBottom != bounds.height() || gradientColor1 != color || gradientColor2 != color2 || prismGradient != prism) {
                 prismGradient = prism;
@@ -662,7 +671,11 @@ public class AvatarDrawable extends Drawable {
                 canvas.save();
                 canvas.rotate(-45, size / 2.0f, size / 2.0f);
             }
-            if (avatarType == AVATAR_TYPE_NORMAL && !rotate45Background && !drawDeleted
+            if (!rotate45Background && com.primmgram.design.AvatarShape.formed()) {
+                if (cutout == null) cutout = new com.primmgram.design.AvatarShape.Cutout();
+                canvas.drawPath(cutout.get(0, 0, size, size,
+                        roundRadius > 0 ? com.primmgram.design.AvatarShape.open(roundRadius, size) : 1), backgroundPaint);
+            } else if (avatarType == AVATAR_TYPE_NORMAL && !rotate45Background && !drawDeleted
                     && customIconDrawable == null && com.primmgram.design.DesignEngine.isPixel()
                     && com.primmgram.design.AvatarShape.level() == 0) {
                 com.primmgram.ui.PixelArt.box(canvas,backgroundPaint,0,0,size,size,Math.max(1,size/9));

@@ -36,6 +36,11 @@ public final class SoftSpring implements Interpolator {
         return new SoftSpring(8, distance <= 0 ? 0 : Math.max(1.5f, speed * durationMs / 1000f / distance));
     }
 
+    /** How long a page let go {@code distance} pixels from its place takes to settle. */
+    public static int snapMs(float distance, float width) {
+        return width <= 0 ? 240 : 240 + (int) (160 * Math.min(1, Math.abs(distance) / width));
+    }
+
     /** With a bounce: {@code damping} 1 has none, .5 passes the target by a sixth. */
     public static Interpolator bouncy(float damping) {
         final float z = Math.max(.35f, Math.min(.99f, damping)), w = 6 / z;

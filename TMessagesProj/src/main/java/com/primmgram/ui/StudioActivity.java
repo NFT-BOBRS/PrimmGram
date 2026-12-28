@@ -28,7 +28,7 @@ import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.LanguageSelectActivity;
 
 public class StudioActivity extends PrimmSettingsFragment {
-    private static final int STYLE=1, EXPORT=2, IMPORT=3, TRANSLATE=4, LANG=5, ENABLE=6, GLASS=7, AVATARS=8, SWITCHES=9, TABS=50;
+    private static final int STYLE=1, EXPORT=2, IMPORT=3, TRANSLATE=4, LANG=5, ENABLE=6, GLASS=7, AVATARS=8, SWITCHES=9, FORMS=10, TABS=50;
     private static final int AVATAR_STEP=5;
     private static final int OPTIONS=100;
     private static final Option[] choices = {CORNER, SPEED, BLUR, WALL, SHAPE, FILL, EFFECT, ORDER, ICON, HIDE, DOUBLE, MUSIC};
@@ -55,10 +55,16 @@ public class StudioActivity extends PrimmSettingsFragment {
         if (lists[index] == 0) {
             items.add(UItem.asSwitchNoIcon(OPTIONS+index, title).setChecked(option.get() == 1));
         } else {
-            UItem item = slider(OPTIONS+index,title,getString(lists[index]).split(","),option.get(),value -> change(option,value));
+            UItem item = slider(OPTIONS+index,title,wallNames(option, getString(lists[index]).split(",")),option.get(),value -> change(option,value));
             item.view.setOnLongClickListener(v -> pin(index));
             items.add(item);
         }
+    }
+
+    /** The last backdrop is drawn in the manner of the style: peaks, or dots with Nothing. */
+    private static String[] wallNames(Option option, String[] names) {
+        if (option == DOT_WALL) names[names.length - 1] = getString(R.string.PgWallDots);
+        return names;
     }
 
     private void group(ArrayList<UItem> items, int start, int end) {
@@ -99,7 +105,8 @@ public class StudioActivity extends PrimmSettingsFragment {
     private void fillForms(ArrayList<UItem> items) {
         items.add(UItem.asHeader(getString(R.string.PgAvatars)));
         items.add(UItem.asCustom(avatars, 80).setId(41));
-        items.add(slider(AVATARS, getString(R.string.PgSquareness), 100/AVATAR_STEP+1, AVATAR.get()/AVATAR_STEP,
+        items.add(row(FORMS, R.drawable.primm_studio, getString(R.string.PgFormTitle), AvatarFormsActivity.currentName()));
+        if (FORM.get() == 0) items.add(slider(AVATARS, getString(R.string.PgSquareness), 100/AVATAR_STEP+1, AVATAR.get()/AVATAR_STEP,
                 step -> step == 0 ? getString(R.string.PgAvatarRound) : step == 100/AVATAR_STEP ? getString(R.string.PgAvatarSquare) : step*AVATAR_STEP+"%",
                 step -> {
                     AvatarShape.preview(step*AVATAR_STEP);
@@ -222,6 +229,7 @@ public class StudioActivity extends PrimmSettingsFragment {
         }
         switch(item.id) {
             case STYLE: presentFragment(new DesignSettingsActivity()); return;
+            case FORMS: presentFragment(new AvatarFormsActivity()); return;
             case ENABLE: PrimmGramSettings.setSnowEnabled(!PrimmGramSettings.snowEnabled()); break;
             case LANG: presentFragment(new LanguageSelectActivity()); return;
             case TRANSLATE:

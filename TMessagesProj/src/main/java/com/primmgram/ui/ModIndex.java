@@ -58,11 +58,12 @@ final class ModIndex {
     ModIndex() {
         final Utilities.CallbackReturn<Integer, BaseFragment> design = account -> new DesignSettingsActivity(), studio = account -> new StudioActivity(),
                 ghost = GhostSettingsActivity::new, tricks = TricksActivity::new, hidden = HiddenChatsActivity::new, pet = account -> new PetActivity();
-        add(R.drawable.primm_settings_design, R.string.PrimmDesignSystem, R.string.PrimmDesignTitle, design, R.string.PrimmMaterial, R.string.PrimmGlass, R.string.PgPixel, R.string.PrimmClassic);
+        add(R.drawable.primm_settings_design, R.string.PrimmDesignSystem, R.string.PrimmDesignTitle, design, R.string.PrimmMaterial, R.string.PrimmGlass, R.string.PgPixel, R.string.PrimmClassic, R.string.PgNothingInfo);
         add(R.drawable.primm_settings_design, R.string.PrimmThemeMode, R.string.PrimmDesignTitle, design, R.string.PrimmThemeLight, R.string.PrimmThemeDark);
         if (DesignEngine.isMaterial()) add(R.drawable.primm_settings_design, R.string.PrimmColors, R.string.PrimmDesignTitle, design, R.string.PgColorSignature, R.string.PgColorViolet);
         if (DesignEngine.isGlass()) add(R.drawable.primm_settings_design, R.string.PrimmGlassTransparency, R.string.PrimmDesignTitle, design);
         add(R.drawable.primm_studio, R.string.PgFeatureStudio, 0, studio, R.string.PgFeatureStudioInfo, R.string.PgStudioForms, R.string.PgStudioScene, R.string.PgStudioGestures);
+        add(R.drawable.primm_studio, R.string.PgFormTitle, R.string.PgFeatureStudio, account -> new AvatarFormsActivity(), R.string.PgAvatars, R.string.PgFormNames, R.string.PgSquareness);
         add(R.drawable.primm_tricks, R.string.PgSetup, 0, account -> new FirstRunActivity(), R.string.PgSetupInfo);
         page(Page.FONT, R.drawable.primm_font, R.string.PrimmFont);
         page(Page.FONT, R.drawable.primm_font, R.string.PrimmModIcons);

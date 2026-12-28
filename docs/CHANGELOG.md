@@ -2,6 +2,30 @@
 
 PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 (GPL v2 or later).
 
+## 1.4 (beta)
+
+### Build 7438, 2026-12-28
+
+Tested: the code compiles, the unit tests pass, and the new screens were drawn on a test bench outside the app,
+in light and dark; opening, closing and the back swipe were run there frame by frame. **Not tested on a phone yet**,
+and no frame rate was measured.
+
+#### Added
+- The Nothing style, after the phones of the same name: black and white, one red, titles and tab icons made of
+  dots, a dotted chat wallpaper and grey avatars. The dot font “Primm Dots” was drawn for PrimmGram, with Cyrillic.
+  The project is not connected with Nothing Technology.
+- 31 avatar shapes: heart, star, cat, ghost, cloud, crown and more. They work in chats, profiles, story rings and
+  widgets, and flow into each other while being chosen. Android decides the shape in notifications.
+
+#### Changed
+- Smoother transitions. A slow frame no longer makes an animation jump; screens, sheets and menus have a longer,
+  softer end; a page let go keeps the speed of the finger; rows that change place settle on a spring.
+- On a back swipe the screen below moves too. While a screen opens or closes, it is drawn once and then only moved.
+
+#### Fixed
+- Animation curves were calculated so roughly that things could step back by a few pixels.
+- After a back swipe the hidden screen kept its graphics memory.
+
 ## 1.3 (beta)
 
 ### Build 7437, 2026-12-27

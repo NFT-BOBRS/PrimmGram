@@ -51,6 +51,15 @@ public final class DesignEngine {
         return system() == DesignSystem.PIXEL;
     }
 
+    public static boolean isNothing() {
+        return system() == DesignSystem.NOTHING;
+    }
+
+    /** The styles that bring a typeface of their own; 0 for the usual one. */
+    private static int face(DesignSystem style) {
+        return style == DesignSystem.PIXEL ? 1 : style == DesignSystem.NOTHING ? 2 : 0;
+    }
+
     public static boolean hasCustomButtons() {
         return isGlass() || isPixel();
     }
@@ -142,7 +151,7 @@ public final class DesignEngine {
     public static int seedColor() {
         switch (DesignSettings.colorSource()) {
             case SIGNATURE:
-                return ColorScheme.CHAMPAGNE;
+                return isNothing() ? ColorScheme.SIGNAL : ColorScheme.CHAMPAGNE;
             case CUSTOM:
                 return DesignSettings.customSeed();
             case DYNAMIC:
@@ -171,7 +180,9 @@ public final class DesignEngine {
                 FileLog.e(e);
             }
         }
-        if (source == DesignSettings.ColorSource.SIGNATURE) return ColorScheme.signature(dark);
+        if (source == DesignSettings.ColorSource.SIGNATURE) {
+            return isNothing() ? ColorScheme.nothing(dark) : ColorScheme.signature(dark);
+        }
         return ColorScheme.fromSeed(source == DesignSettings.ColorSource.CUSTOM ? DesignSettings.customSeed() : DesignSettings.PRIMMGRAM_SEED, dark);
     }
 
@@ -193,7 +204,10 @@ public final class DesignEngine {
             if (ColorMath.chroma(accentColor) >= ThemeColorMapper.NEUTRAL_CHROMA) {
                 accentHue = ColorMath.hue(accentColor);
             }
-            return ThemeColorMapper.map(base, scheme(theme.isDark()), accentHue, keys.roleLight, keys.roleDark, keys.excluded, keys.accentFamily);
+            final ColorScheme scheme = scheme(theme.isDark());
+            final ColorOverrides colors = ThemeColorMapper.map(base, scheme, accentHue, keys.roleLight, keys.roleDark, keys.excluded, keys.accentFamily);
+            return scheme.mono ? colors.with(keys.signalFill, ColorScheme.SIGNAL).with(keys.signalText, scheme.signalText())
+                    .with(keys.signalInk, scheme.get(ColorRole.PRIMARY)) : colors;
         } catch (Throwable e) {
             FileLog.e(e);
             return null;
@@ -215,7 +229,7 @@ public final class DesignEngine {
         motion = null;
         GlassPower.prepare();
         AndroidUtilities.runOnUIThread(() -> {
-            if ((previous == DesignSystem.PIXEL) != isPixel()) {
+            if (face(previous) != face(system())) {
                 Theme.applyPrimmChatFont();
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmAppearanceChanged);
             }

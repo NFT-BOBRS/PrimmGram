@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: sheets are not thrown forward by a slow frame.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -474,7 +475,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                     invalidateContainer
                 );
                 currentAnimation.setDuration((int) Math.min(360, 200 + 40 * (Math.max(0, translationY) / AndroidUtilities.getPixelsInCM(0.8f, false))));
-                currentAnimation.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
+                currentAnimation.setInterpolator(com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.SMOOTH, 360));
                 currentAnimation.addListener(new AnimatorListenerAdapter() {
                     @Override
                     public void onAnimationEnd(Animator animation) {
@@ -1982,7 +1983,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                 currentSheetAnimation.setInterpolator(openInterpolator);
             }
             currentSheetAnimation.setStartDelay(waitingKeyboard ? 0 : 20);
-            currentSheetAnimation.setInterpolator(openInterpolator);
+            currentSheetAnimation.setInterpolator(com.primmgram.design.Steady.of(openInterpolator, transitionFromRight ? 250 : openDuration));
             int finalAccount = currentAccount;
             notificationsLocker.lock();
             currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
@@ -2108,7 +2109,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                 ObjectAnimator.ofInt(backDrawable, AnimationProperties.COLOR_DRAWABLE_ALPHA, 0)
         );
         currentSheetAnimation.setDuration(cellType == Builder.CELL_TYPE_CALL ? 330 : 220);
-        currentSheetAnimation.setInterpolator(com.primmgram.design.SoftSpring.AWAY);
+        currentSheetAnimation.setInterpolator(com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.AWAY, 280));
         currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
@@ -2274,7 +2275,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                     currentSheetAnimation.setInterpolator(CubicBezierInterpolator.DEFAULT);
                 } else {
                     currentSheetAnimation.setDuration(duration = 280);
-                    currentSheetAnimation.setInterpolator(com.primmgram.design.SoftSpring.AWAY);
+                    currentSheetAnimation.setInterpolator(com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.AWAY, 280));
                 }
                 currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
                     @Override

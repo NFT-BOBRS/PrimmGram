@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: menus are not thrown forward by a slow frame.
 // Modified for PrimmGram (unofficial client), 2026-12-24: menus open on a spring.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
@@ -971,8 +972,8 @@ public class ActionBarPopupWindow extends PopupWindow {
                 ObjectAnimator.ofInt(content, "backAlpha", 0, 255),
                 childtranslations
         );
-        windowAnimatorSet.setDuration(240 + 10 * visibleCount);
-        windowAnimatorSet.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
+        windowAnimatorSet.setDuration(280 + 10 * visibleCount);
+        windowAnimatorSet.setInterpolator(com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.SMOOTH, 280 + 10 * visibleCount));
         windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
@@ -1041,8 +1042,8 @@ public class ActionBarPopupWindow extends PopupWindow {
             windowAnimatorSet.playTogether(
                     ObjectAnimator.ofFloat(content, "backScaleY", 0.0f, finalScaleY),
                     ObjectAnimator.ofInt(content, "backAlpha", 0, 255));
-            windowAnimatorSet.setDuration(240 + 10 * visibleCount);
-            windowAnimatorSet.setInterpolator(com.primmgram.design.SoftSpring.SMOOTH);
+            windowAnimatorSet.setDuration(280 + 10 * visibleCount);
+            windowAnimatorSet.setInterpolator(com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.SMOOTH, 280 + 10 * visibleCount));
             windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(Animator animation) {

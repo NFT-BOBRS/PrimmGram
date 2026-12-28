@@ -73,6 +73,12 @@ public final class Luxe {
             line.setStrokeWidth(dpf2(1));
         }
 
+        private void dots(Canvas canvas) {
+            canvas.drawColor(0xff0b0b0b);
+            DotArt.halftone(canvas, width, height, Math.max(dp(6), height / 16f), ColorUtils.setAlphaComponent(metal, 74), paint);
+            paint.setColor(0xffffffff);
+        }
+
         private void fill(Canvas canvas, Shader shader) {
             paint.setShader(shader);
             canvas.drawRect(0, 0, width, height, paint);
@@ -94,11 +100,16 @@ public final class Luxe {
             canvas.save();
             canvas.clipPath(shape);
             canvas.translate(left, top);
-            fill(canvas, base);
-            fill(canvas, warm);
-            fill(canvas, cold);
+            final boolean dots = DesignEngine.isNothing();
+            if (dots) {
+                dots(canvas);
+            } else {
+                fill(canvas, base);
+                fill(canvas, warm);
+                fill(canvas, cold);
+            }
             line.setShader(null);
-            for (int i = 0; i < 7; i++) {
+            for (int i = 0; i < (dots ? 0 : 7); i++) {
                 line.setColor(ColorUtils.setAlphaComponent(metal, 34 - i * 4));
                 final float r = h * (.52f + i * .19f);
                 canvas.drawCircle(w - h * .5f, h * .5f, r, line);

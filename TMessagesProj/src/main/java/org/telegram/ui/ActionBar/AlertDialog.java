@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: the same for dialogs.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -1972,8 +1973,8 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
     private AnimatorSet createWindowAnimator(float scale, float alpha) {
         // PrimmGram: a spring in, a plain way out
         final boolean enter = alpha > 0;
-        final Interpolator scaleInterpolator = enter ? com.primmgram.design.SoftSpring.bouncy(.78f) : new DecelerateInterpolator(2.5f);
-        final long scaleDuration = enter ? 320 : WINDOW_ANIMATION_SCALE_DURATION;
+        final Interpolator scaleInterpolator = enter ? com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.bouncy(.78f), 360) : new DecelerateInterpolator(2.5f);
+        final long scaleDuration = enter ? 360 : WINDOW_ANIMATION_SCALE_DURATION;
         final Interpolator alphaInterpolator = new DecelerateInterpolator(1.5f);
         final ArrayList<Animator> animators = new ArrayList<>();
         final ObjectAnimator scaleX = ObjectAnimator.ofFloat(containerView, View.SCALE_X, containerView.getScaleX(), scale);

@@ -25,6 +25,9 @@ final class StyleScene {
         if (style == DesignSystem.PIXEL) {
             if (mountains == null) mountains = new PixelWallpaper();
             mountains.draw(c,0,0,w,h,dark);
+        } else if (style == DesignSystem.NOTHING) {
+            c.drawColor(dark ? 0xff000000 : 0xffe9e9e9);
+            DotArt.halftone(c, w, h, h / 13f, dark ? 0x8cffffff : 0x73000000, brush);
         } else {
             int a, b;
             switch (style) {
@@ -159,6 +162,7 @@ final class StyleScene {
             case LIQUID_GLASS: outgoing=dark ? 0xff094357 : 0xff17527f; break;
             case CLASSIC: outgoing=dark ? 0xff295750 : 0xffdbf8c5; break;
             case PIXEL: outgoing=0xff493880; break;
+            case NOTHING: outgoing=dark ? 0xffffffff : 0xff0d0d0d; incoming=dark ? 0xff333333 : 0xffffffff; break;
             default: break;
         }
         for (int i=0;i<2;i++) {
@@ -177,7 +181,7 @@ final class StyleScene {
                 c.drawRoundRect(l+10*u,y,r-(k==0 ? 15 : 33)*u,y+3*u,line,line,brush);
             }
             if (sent) {
-                brush.setColor(ColorUtils.setAlphaComponent(ink,201));
+                brush.setColor(style==DesignSystem.NOTHING ? com.primmgram.design.ColorScheme.SIGNAL : ColorUtils.setAlphaComponent(ink,201));
                 brush.setStrokeWidth(1.5f*u);
                 brush.setStrokeCap(pixel ? Paint.Cap.SQUARE : Paint.Cap.ROUND);
                 for (int k=0;k<2;k++) {

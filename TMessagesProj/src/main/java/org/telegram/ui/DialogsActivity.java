@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: a page let go keeps the speed of the finger; the list returns with the back swipe.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -80,7 +81,6 @@ import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.accessibility.AccessibilityNodeInfo;
-import android.view.animation.Interpolator;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -754,11 +754,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private int maximumVelocity;
     private boolean startedTracking;
     private boolean maybeStartTracking;
-    private static final Interpolator interpolator = t -> {
-        --t;
-        return t * t * t * t * t + 1.0F;
-    };
-
     private Bulletin topBulletin;
 
     private AnimationNotificationsLocker notificationsLocker = new AnimationNotificationsLocker();
@@ -1582,21 +1577,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                 );
                             }
                         }
-                        tabsAnimation.setInterpolator(interpolator);
-
-                        int width = getMeasuredWidth();
-                        int halfWidth = width / 2;
-                        float distanceRatio = Math.min(1.0f, 1.0f * dx / (float) width);
-                        float distance = (float) halfWidth + (float) halfWidth * AndroidUtilities.distanceInfluenceForSnapDuration(distanceRatio);
-                        velX = Math.abs(velX);
-                        int duration;
-                        if (velX > 0) {
-                            duration = 4 * Math.round(1000.0f * Math.abs(distance / velX));
-                        } else {
-                            float pageDelta = dx / getMeasuredWidth();
-                            duration = (int) ((pageDelta + 1.0f) * 100.0f);
-                        }
-                        duration = Math.max(150, Math.min(duration, 600));
+                        // PrimmGram: the page goes on at the speed of the finger
+                        final int duration = com.primmgram.design.SoftSpring.snapMs(dx, getMeasuredWidth());
+                        tabsAnimation.setInterpolator(com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.released(Math.max(0, animatingForward != backAnimation ? -velX : velX), dx, duration), duration));
 
                         tabsAnimation.setDuration(duration);
                         tabsAnimation.addListener(new AnimatorListenerAdapter() {
@@ -12676,11 +12659,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         int duration = 150;
         if (getLayoutContainer() != null && getLayoutContainer().getMeasuredWidth() > 0) {
-            duration = (int) Utilities.clamp(200.0f / getLayoutContainer().getMeasuredWidth() * distanceToMove, 200, 80);
+            duration = 200 + (int) (130.0f / getLayoutContainer().getMeasuredWidth() * distanceToMove);
         }
         slideBackTransitionAnimator = ValueAnimator.ofFloat(slideFragmentProgress, 1f);
         slideBackTransitionAnimator.addUpdateListener(valueAnimator -> setSlideTransitionProgress((float) valueAnimator.getAnimatedValue()));
-        slideBackTransitionAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT);
+        slideBackTransitionAnimator.setInterpolator(com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.SMOOTH, duration));
         slideBackTransitionAnimator.setDuration(duration);
         slideBackTransitionAnimator.start();
         return slideBackTransitionAnimator;

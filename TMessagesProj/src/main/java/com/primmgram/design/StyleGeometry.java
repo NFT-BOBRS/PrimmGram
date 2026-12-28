@@ -33,6 +33,9 @@ public final class StyleGeometry {
             case CLASSIC:
                 b = Math.min(r, 3 * unit);
                 break;
+            case NOTHING:
+                b = Math.min(r, 4 * unit);
+                break;
         }
         if (below || buttons) b = near;
         if (buttons) d = near;
@@ -46,6 +49,7 @@ public final class StyleGeometry {
         switch (style) {
             case PIXEL: return 0;
             case CLASSIC: return height * .23f;
+            case NOTHING:
             case LIQUID_GLASS: return height * .5f;
             case PRISM: return height * .31f;
             default: return Math.min(height * .5f, material);

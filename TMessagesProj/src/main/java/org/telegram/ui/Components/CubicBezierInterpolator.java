@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: curves are solved exactly; the rounding was a visible step.
 package org.telegram.ui.Components;
 
 import android.graphics.PointF;
@@ -63,7 +64,7 @@ public class CubicBezierInterpolator implements Interpolator {
         float z;
         for (int i = 1; i < 14; i++) {
             z = getBezierCoordinateX(x) - time;
-            if (Math.abs(z) < 1e-3) {
+            if (Math.abs(z) < 1e-6) { // PrimmGram: 1e-3 was a visible step of some pixels
                 break;
             }
             x -= z / getXDerivate(x);

@@ -74,9 +74,14 @@ public final class DesignSettings {
         }
     }
 
+    /** The Nothing style is black and white until told otherwise, so it remembers its own choice of colours. */
+    static String sourceKey(DesignSystem style) {
+        return style == DesignSystem.NOTHING ? "color_source_nothing" : "color_source";
+    }
+
     public static ColorSource colorSource() {
         final SharedPreferences p = prefs();
-        ColorSource source = p == null ? null : ColorSource.fromId(p.getString("color_source", ""));
+        ColorSource source = p == null ? null : ColorSource.fromId(p.getString(sourceKey(designSystem()), ""));
         if (source == null) {
             source = ColorSource.SIGNATURE;
         }
@@ -116,7 +121,7 @@ public final class DesignSettings {
     static void setColorSource(ColorSource source, int customSeed) {
         final SharedPreferences p = prefs();
         if (p != null) {
-            p.edit().putString("color_source", source.id).putInt("custom_seed", 0xff000000 | customSeed).apply();
+            p.edit().putString(sourceKey(designSystem()), source.id).putInt("custom_seed", 0xff000000 | customSeed).apply();
         }
     }
 }

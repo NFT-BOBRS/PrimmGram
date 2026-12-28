@@ -27,18 +27,21 @@ public final class ColorScheme {
     public final boolean dark;
     /** PrimmGram's graphite and champagne scheme, whose screens use one metal instead of many hues. */
     public final boolean signature;
+    /** The Nothing style's black and white, where only a few signs are red. */
+    public final boolean mono;
     public final TonalPalette primary, secondary, tertiary, neutral, neutralVariant, error;
     private final int[] colors;
 
     public ColorScheme(boolean dark, TonalPalette primary, TonalPalette secondary, TonalPalette tertiary,
                        TonalPalette neutral, TonalPalette neutralVariant, TonalPalette error) {
-        this(dark, false, primary, secondary, tertiary, neutral, neutralVariant, error);
+        this(dark, false, false, primary, secondary, tertiary, neutral, neutralVariant, error);
     }
 
-    private ColorScheme(boolean dark, boolean signature, TonalPalette primary, TonalPalette secondary, TonalPalette tertiary,
+    private ColorScheme(boolean dark, boolean signature, boolean mono, TonalPalette primary, TonalPalette secondary, TonalPalette tertiary,
                         TonalPalette neutral, TonalPalette neutralVariant, TonalPalette error) {
         this.dark = dark;
         this.signature = signature;
+        this.mono = mono;
         this.primary = primary;
         this.secondary = secondary;
         this.tertiary = tertiary;
@@ -60,7 +63,7 @@ public final class ColorScheme {
      */
     public static ColorScheme signature(boolean dark) {
         final double hue = ColorMath.hue(CHAMPAGNE);
-        final ColorScheme s = new ColorScheme(dark, true,
+        final ColorScheme s = new ColorScheme(dark, true, false,
             new TonalPalette(hue, 34),
             new TonalPalette(hue, 13),
             new TonalPalette(262, 16),
@@ -99,6 +102,35 @@ public final class ColorScheme {
             s.set(ColorRole.OUTLINE, 0xff7e7971);
             s.set(ColorRole.OUTLINE_VARIANT, 0xffe5e1da);
         }
+        return s;
+    }
+
+    /** The red of the Nothing style, dark enough for white text on it. */
+    public static final int SIGNAL = 0xffd71921;
+
+    public int signalText() {
+        return dark ? 0xffff5257 : SIGNAL;
+    }
+
+    /** Pure black, paper white and greys without a hue. The surfaces are set by hand for the same reason as above. */
+    public static ColorScheme nothing(boolean dark) {
+        final TonalPalette grey = new TonalPalette(0, 0);
+        final ColorScheme s = new ColorScheme(dark, true, true, grey, grey, grey, grey, grey, new TonalPalette(ERROR_HUE, CHROMA_ERROR));
+        s.set(ColorRole.PRIMARY, dark ? 0xffffffff : 0xff0d0d0d);
+        s.set(ColorRole.ACCENT, dark ? 0xffffffff : 0xff0d0d0d);
+        s.set(ColorRole.ON_PRIMARY, dark ? 0xff000000 : 0xffffffff);
+        s.set(ColorRole.PRIMARY_CONTAINER, dark ? 0xff333333 : 0xffdcdcdc);
+        s.set(ColorRole.ON_PRIMARY_CONTAINER, dark ? 0xffffffff : 0xff0d0d0d);
+        s.set(ColorRole.SURFACE_CONTAINER_LOWEST, dark ? 0xff000000 : 0xffffffff);
+        s.set(ColorRole.SURFACE, dark ? 0xff000000 : 0xfffafafa);
+        s.set(ColorRole.SURFACE_CONTAINER_LOW, dark ? 0xff0e0e0e : 0xfff6f6f6);
+        s.set(ColorRole.SURFACE_CONTAINER, dark ? 0xff141414 : 0xfff1f1f1);
+        s.set(ColorRole.SURFACE_CONTAINER_HIGH, dark ? 0xff1d1d1d : 0xffebebeb);
+        s.set(ColorRole.SURFACE_CONTAINER_HIGHEST, dark ? 0xff2a2a2a : 0xffe2e2e2);
+        s.set(ColorRole.ON_SURFACE, dark ? 0xffffffff : 0xff0d0d0d);
+        s.set(ColorRole.ON_SURFACE_VARIANT, dark ? 0xffa3a3a3 : 0xff5f5f5f);
+        s.set(ColorRole.OUTLINE, dark ? 0xff767676 : 0xff7c7c7c);
+        s.set(ColorRole.OUTLINE_VARIANT, dark ? 0xff2b2b2b : 0xffdedede);
         return s;
     }
 

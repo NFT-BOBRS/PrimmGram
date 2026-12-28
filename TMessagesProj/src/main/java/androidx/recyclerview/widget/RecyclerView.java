@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: moved rows settle on a spring instead of a constant speed.
 /*
  * Copyright 2018 The Android Open Source Project
  *
@@ -12865,7 +12866,7 @@ public class RecyclerView extends ViewGroup implements ScrollingView,
         private long mChangeRemoveDuration = 250;
 
         private TimeInterpolator mAddInterpolator;
-        private TimeInterpolator mMoveInterpolator;
+        private TimeInterpolator mMoveInterpolator = com.primmgram.design.SoftSpring.SMOOTH; // PrimmGram: was linear
         private TimeInterpolator mRemoveInterpolator;
         private TimeInterpolator mChangeInterpolator;
 

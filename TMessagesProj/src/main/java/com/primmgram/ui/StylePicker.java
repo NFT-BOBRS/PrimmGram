@@ -34,6 +34,7 @@ public final class StylePicker extends LinearLayout {
         switch (style) {
             case PIXEL: return getString(R.string.PgPixel);
             case PRISM: return "Prism UI";
+            case NOTHING: return "Nothing";
             case LIQUID_GLASS: return getString(R.string.PrimmGlass);
             case CLASSIC: return getString(R.string.PrimmClassic);
             default: return getString(R.string.PrimmMaterial);
@@ -46,7 +47,7 @@ public final class StylePicker extends LinearLayout {
         LinearLayout row = null;
         setPadding(dp(9), dp(4), dp(9), dp(10));
         for (DesignSystem style : new DesignSystem[]{DesignSystem.MATERIAL3_EXPRESSIVE,
-                DesignSystem.LIQUID_GLASS, DesignSystem.PRISM, DesignSystem.CLASSIC, DesignSystem.PIXEL}) {
+                DesignSystem.LIQUID_GLASS, DesignSystem.NOTHING, DesignSystem.PRISM, DesignSystem.CLASSIC, DesignSystem.PIXEL}) {
             if (row == null || row.getChildCount() == 2) {
                 row = new LinearLayout(context);
                 addView(row, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
@@ -93,7 +94,7 @@ public final class StylePicker extends LinearLayout {
             setPadding(dp(4), dp(82), dp(4), dp(3));
             setMaxLines(2);
             setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
-            setTypeface(style == DesignSystem.PIXEL ? PixelArt.font(true) : AndroidUtilities.bold());
+            setTypeface(style == DesignSystem.PIXEL ? PixelArt.font(true) : style == DesignSystem.NOTHING ? DotArt.font() : AndroidUtilities.bold());
             setFocusable(true);
             setBackground(null);
             setIncludeFontPadding(false);

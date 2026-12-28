@@ -271,7 +271,7 @@ All changes in this table were made on 2026-12-24.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | Lens width, tint and rim light of the glass styles |
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | The main tab bar draws the selection; accent icon in Liquid Glass |
 | `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | One selection for the whole bar, dragged by a finger, a lens in the glass styles |
-| `gradle.properties` | Version 1.3-beta, build 7437 |
+| `gradle.properties` | Version 1.4-beta, build 7438 |
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,
@@ -359,3 +359,29 @@ New PrimmGram files: `com/primmgram/banner/*` and a unit test.
 
 New PrimmGram files: `com/primmgram/hidden/*`, `awards/*`, `year/*`, `pet/PetWear`, `FilterWords`, `MessageFilter`,
 `MessageDetails`, `Guard`, `ui/FirstRunActivity`, `ui/ModIndex`, drawn icons `primm_*` and unit tests.
+
+## PrimmGram 1.4 beta
+
+| File | Date | Change |
+|---|---|---|
+| `TMessagesProj/src/main/java/androidx/recyclerview/widget/RecyclerView.java` | 2026-12-28 | Rows that change place settle on a spring |
+| `TMessagesProj/src/main/java/org/telegram/messenger/ChatsWidgetService.java` | 2026-12-28 | Avatar forms in the widget |
+| `TMessagesProj/src/main/java/org/telegram/messenger/ContactsWidgetService.java` | 2026-12-28 | The same |
+| `TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java` | 2026-12-28 | Avatars are cut to the chosen form |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java` | 2026-12-28 | Longer, steadier screen transitions drawn from one layer; the screen below follows the back swipe |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java` | 2026-12-28 | Menus open more softly |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java` | 2026-12-28 | Dialogs open more softly |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java` | 2026-12-28 | Sheets are not thrown forward by a slow frame |
+| `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java` | 2026-12-28 | The dotted wallpaper of the Nothing style |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarDrawable.java` | 2026-12-28 | Avatar forms; grey avatars in the Nothing style |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/CubicBezierInterpolator.java` | 2026-12-28 | Curves are solved exactly |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java` | 2026-12-28 | A page let go keeps the speed of the finger |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/VectorAvatarThumbDrawable.java` | 2026-12-28 | Avatar forms |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java` | 2026-12-28 | A page let go keeps the speed of the finger |
+| `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java` | 2026-12-28 | The same; the list returns together with the back swipe |
+| `TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java` | 2026-12-28 | The profile photo has the chosen form |
+| `TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java` | 2026-12-28 | Grey icon tiles in the Nothing style |
+| `TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java` | 2026-12-28 | Story rings follow the avatar form |
+
+New PrimmGram files: `com/primmgram/design/AvatarForms`, `design/Steady`, `ui/AvatarFormsActivity`, `ui/DotArt`, the font
+`assets/fonts/pgdots.ttf` with its generator in `tools/primm-dots`, and unit tests.
