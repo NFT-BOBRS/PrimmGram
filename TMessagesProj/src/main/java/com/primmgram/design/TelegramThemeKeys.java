@@ -33,11 +33,14 @@ final class TelegramThemeKeys {
 
     /** What the Nothing style marks with its single red: what is on, new, running or being recorded. */
     final int[] signalFill = {key_chats_unreadCounter, key_chats_tabUnreadActiveBackground, key_switchTrackChecked, key_switchTrackBlueChecked,
-            key_chat_messagePanelVoiceBackground, key_featuredStickers_unread, key_profile_tabSelectedLine, key_dialogLineProgress,
+            key_chat_messagePanelSend, key_chat_messagePanelVoiceBackground, key_featuredStickers_unread, key_profile_tabSelectedLine, key_dialogLineProgress,
             key_radioBackgroundChecked, key_dialogRadioBackgroundChecked, key_chat_goDownButtonCounterBackground};
     final int[] signalText = {key_windowBackgroundWhiteBlueHeader, key_progressCircle, key_chat_messagePanelCursor,
             key_windowBackgroundWhiteInputFieldActivated, key_chat_topPanelLine, key_chats_sentReadCheck, key_chat_outSentCheckRead,
             key_chat_outSentCheckReadSelected};
+    final int[] onSignal = {key_chats_unreadCounterText, key_chat_messagePanelVoicePressed, key_chat_goDownButtonCounter};
+    /** The outgoing bubble is one grey; the gradients come from the accent colour of the theme. */
+    final int[] flat = {key_chat_outBubbleGradient1, key_chat_outBubbleGradient2, key_chat_outBubbleGradient3, key_chat_outBubbleGradientAnimated};
     /** What the themes paint green stays black or white there. */
     final int[] signalInk = {key_chats_onlineCircle, key_chats_sentCheck};
 
@@ -178,6 +181,7 @@ final class TelegramThemeKeys {
         role(key_chat_messagePanelHint, ON_SURFACE_VARIANT);
         role(key_chat_messagePanelIcons, ON_SURFACE_VARIANT);
         role(key_chat_messagePanelSend, PRIMARY);
+        role(key_chat_messagePanelVoicePressed, ON_PRIMARY);
         role(key_chat_messagePanelCursor, ACCENT);
         role(key_chat_messagePanelVoiceBackground, PRIMARY);
         role(key_chat_emojiPanelBackground, SURFACE_CONTAINER_LOW);

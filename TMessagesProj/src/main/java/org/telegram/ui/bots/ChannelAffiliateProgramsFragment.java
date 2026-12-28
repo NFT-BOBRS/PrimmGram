@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: a sign on a light button is dark.
 package org.telegram.ui.bots;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -722,7 +723,7 @@ public class ChannelAffiliateProgramsFragment extends GradientHeaderActivity imp
         badge2.setTypeface(AndroidUtilities.bold());
         badge2.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 10);
         badge2.setPadding(dp(5.33f), 0, dp(5.33f), 0);
-        badge2.setTextColor(Color.WHITE);
+        badge2.setTextColor(com.primmgram.design.DesignEngine.onFill(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)));
         badge2.setGravity(Gravity.CENTER);
         SpannableString sb = new SpannableString("s " + percents(bot.commission_permille));
         ColoredImageSpan span = new ColoredImageSpan(R.drawable.msg_link_1);

@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: a sign on a light button is dark.
 package org.telegram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -1935,7 +1936,7 @@ public class FilterCreateActivity extends BaseFragment {
             revokedPaint = new Paint();
             revokedPaint.setColor(Theme.getColor(Theme.key_color_red));
             linkIcon = getContext().getResources().getDrawable(R.drawable.msg_link_1).mutate();
-            linkIcon.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
+            linkIcon.setColorFilter(new PorterDuffColorFilter(com.primmgram.design.DesignEngine.onFill(Theme.getColor(Theme.key_featuredStickers_addButton)), PorterDuff.Mode.SRC_IN));
             revokedLinkIcon = getContext().getResources().getDrawable(R.drawable.msg_link_2).mutate();
             revokedLinkIcon.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
 
@@ -2685,7 +2686,7 @@ public class FilterCreateActivity extends BaseFragment {
                 imageView = new ImageView(context);
                 imageView.setScaleType(ImageView.ScaleType.CENTER);
                 imageView.setImageResource(R.drawable.msg_limit_links);
-                imageView.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
+                imageView.setColorFilter(new PorterDuffColorFilter(com.primmgram.design.DesignEngine.onFill(Theme.getColor(Theme.key_featuredStickers_addButton)), PorterDuff.Mode.SRC_IN));
                 ThemeBind.fillBackground(imageView, Theme.createRoundRectDrawable(dp(22), Theme.getColor(Theme.key_featuredStickers_addButton)), ThemeBind.of(Theme.key_featuredStickers_addButton));
                 addView(imageView, LayoutHelper.createFrame(54, 44, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 22, 0, 0));
 

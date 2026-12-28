@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: a sign on a light button is dark.
 package org.telegram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -71,7 +72,7 @@ public class FragmentUsernameBottomSheet {
         int sz = type == TYPE_USERNAME ? 70 : 78;
         imageView.setAnimation(type == TYPE_USERNAME ? R.raw.fragment_username : R.raw.fragment, sz, sz);
         imageView.playAnimation();
-        imageView.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
+        imageView.setColorFilter(new PorterDuffColorFilter(com.primmgram.design.DesignEngine.onFill(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)), PorterDuff.Mode.SRC_IN));
         if (type == TYPE_USERNAME) {
             imageView.setScaleX(0.86f);
             imageView.setScaleY(0.86f);

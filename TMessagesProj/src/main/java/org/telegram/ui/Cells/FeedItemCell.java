@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: a sign on a light button is dark.
 package org.telegram.ui.Cells;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -1880,7 +1881,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
         if (swipeIcon == null || swipeIconExpands != swipeExpands) {
             swipeIconExpands = swipeExpands;
             swipeIcon = ContextCompat.getDrawable(getContext(), swipeExpands ? R.drawable.news_expanded : R.drawable.news_compact).mutate();
-            swipeIcon.setColorFilter(new PorterDuffColorFilter(0xffffffff, PorterDuff.Mode.SRC_IN));
+            swipeIcon.setColorFilter(new PorterDuffColorFilter(com.primmgram.design.DesignEngine.onFill(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)), PorterDuff.Mode.SRC_IN));
         }
         String label = LocaleController.getString(swipeExpands ? R.string.NewsExpandPost : R.string.NewsCollapsePost);
         float reached = Math.min(1f, offset / dp(SWIPE_THRESHOLD));

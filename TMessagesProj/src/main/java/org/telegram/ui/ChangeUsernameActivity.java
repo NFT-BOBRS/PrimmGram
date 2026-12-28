@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: a sign on a light button is dark.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -938,8 +939,8 @@ public class ChangeUsernameActivity extends BaseFragment {
                 ContextCompat.getDrawable(context, R.drawable.msg_link_1).mutate(),
                 ContextCompat.getDrawable(context, R.drawable.msg_link_2).mutate()
             };
-            linkDrawables[0].setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.MULTIPLY));
-            linkDrawables[1].setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.MULTIPLY));
+            linkDrawables[0].setColorFilter(new PorterDuffColorFilter(com.primmgram.design.DesignEngine.onFill(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)), PorterDuff.Mode.MULTIPLY));
+            linkDrawables[1].setColorFilter(new PorterDuffColorFilter(com.primmgram.design.DesignEngine.onFill(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)), PorterDuff.Mode.MULTIPLY));
 
             linkBackgroundActive.setColor(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider));
             linkBackgroundInactive.setColor(Theme.getColor(Theme.key_chats_unreadCounterMuted, resourcesProvider));

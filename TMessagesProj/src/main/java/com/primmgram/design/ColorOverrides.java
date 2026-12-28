@@ -12,8 +12,15 @@ public final class ColorOverrides {
     private final int[] values;
     private final boolean[] present;
     private final int count;
+    /** Whether these colours also replace the theme's own gradients. */
+    public final boolean strict;
 
     ColorOverrides(int[] values, boolean[] present) {
+        this(values, present, false);
+    }
+
+    private ColorOverrides(int[] values, boolean[] present, boolean strict) {
+        this.strict = strict;
         this.values = values;
         this.present = present;
         int n = 0;
@@ -41,7 +48,7 @@ public final class ColorOverrides {
             colors[key] = color;
             own[key] = true;
         }
-        return new ColorOverrides(colors, own);
+        return new ColorOverrides(colors, own, true);
     }
 
     /** Number of keys this table overrides. */

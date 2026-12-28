@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: a sign on a light button is dark.
 // [VOICE-FIELD] The second live-transcript look (user 11-13, from the "dictation-night-3" demo): while a locked voice records,
 // the speech grows in a glass field right above the recording bar — the dictation's listening glow around it, new words
 // arriving in the accent and settling. Paused (the usual preview with trim / listen / send / resume): the glow goes, a small
@@ -288,7 +289,7 @@ public class VoiceFieldOverlay extends View {
         labelPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, rp));
         aiIcon.setColorFilter(new PorterDuffColorFilter(labelPaint.getColor(), PorterDuff.Mode.SRC_IN));
         sendPaint.setColor(sendColor);
-        sendIcon.setColorFilter(new PorterDuffColorFilter(0xFFFFFFFF, PorterDuff.Mode.SRC_IN));
+        sendIcon.setColorFilter(new PorterDuffColorFilter(com.primmgram.design.DesignEngine.onFill(sendColor), PorterDuff.Mode.SRC_IN));
         caretPaint.setColor(accent);
         fillPaint.setColor(dark ? 0xD9262A31 : 0xEBFFFFFF);
         rimPaint.setColor(dark ? 0x26FFFFFF : 0x14000000);

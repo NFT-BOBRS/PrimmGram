@@ -56,13 +56,18 @@ public final class DotArt {
     }
 
     /** One sheet of dots under a chat; the tile is made again only for another colour. */
+    /** What lies under the dots. */
+    public static int ground(boolean dark) {
+        return dark ? 0xff000000 : 0xfff1f1f1;
+    }
+
     static final class Sheet {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private int made;
 
         void draw(Canvas canvas, float w, float h, boolean dark) {
             final int ink = dark ? 0x2bffffff : 0x26000000;
-            canvas.drawColor(dark ? 0xff000000 : 0xfff1f1f1);
+            canvas.drawColor(ground(dark));
             if (made != ink) {
                 made = ink;
                 final int side = Math.max(6, dp(13));

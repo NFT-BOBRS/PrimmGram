@@ -207,11 +207,16 @@ public final class DesignEngine {
             final ColorScheme scheme = scheme(theme.isDark());
             final ColorOverrides colors = ThemeColorMapper.map(base, scheme, accentHue, keys.roleLight, keys.roleDark, keys.excluded, keys.accentFamily);
             return scheme.mono ? colors.with(keys.signalFill, ColorScheme.SIGNAL).with(keys.signalText, scheme.signalText())
-                    .with(keys.signalInk, scheme.get(ColorRole.PRIMARY)) : colors;
+                    .with(keys.signalInk, scheme.get(ColorRole.PRIMARY)).with(keys.onSignal, 0xffffffff).with(keys.flat, 0) : colors;
         } catch (Throwable e) {
             FileLog.e(e);
             return null;
         }
+    }
+
+    /** For signs that Telegram always draws white, on the colour of a button: dark when the button is light. */
+    public static int onFill(int fill) {
+        return ColorMath.contrast(fill | 0xff000000, 0xffffffff) < 2.4 ? 0xff141210 : 0xffffffff;
     }
 
     /**

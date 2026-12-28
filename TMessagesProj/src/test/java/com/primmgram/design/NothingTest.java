@@ -32,4 +32,21 @@ public class NothingTest {
         assertTrue(ColorMath.contrast(ColorScheme.SIGNAL, 0xffffffff) >= 4.5);
         assertFalse(ColorScheme.signature(true).mono);
     }
+
+    @Test public void aSignOnAButtonCanBeSeen() {
+        assertEquals(0xffffffff, DesignEngine.onFill(ColorScheme.SIGNAL));
+        assertEquals(0xffffffff, DesignEngine.onFill(0xff229af0));
+        for (int fill : new int[]{0xffffffff, 0xffe7c894, 0xff0d0d0d, 0xffd0bcff, ColorScheme.SIGNAL}) {
+            assertTrue(ColorMath.contrast(fill, DesignEngine.onFill(fill)) >= 2.4);
+        }
+    }
+
+    @Test public void replacedColoursAlsoReplaceGradients() {
+        final ColorOverrides plain = new ColorOverrides(new int[]{1, 2}, new boolean[]{true, false});
+        assertFalse(plain.strict);
+        final ColorOverrides flat = plain.with(new int[]{1}, 0);
+        assertTrue(flat.strict && flat.has(1));
+        assertEquals(0, flat.get(1));
+        assertEquals(1, flat.get(0));
+    }
 }

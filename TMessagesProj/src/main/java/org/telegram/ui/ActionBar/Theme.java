@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: a style can replace the gradients of the theme.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -8800,6 +8801,9 @@ public class Theme {
     }
 
     public static int getCurrentColor(int key) {
+        // PrimmGram: a style may replace the gradients of the theme as well
+        final com.primmgram.design.ColorOverrides design = designColorOverrides;
+        if (design != null && design.strict && design.has(key)) return design.get(key);
         return currentColors.get(key);
     }
 

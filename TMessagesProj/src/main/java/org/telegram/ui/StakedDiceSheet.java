@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: a sign on a light button is dark.
 package org.telegram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -129,7 +130,7 @@ public class StakedDiceSheet extends BottomSheetWithRecyclerListView {
                 bgPaint.setColor(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider));
                 AndroidUtilities.rectTmp.set(x, cy - dp(9), x + dp(16) + this.text.getCurrentWidth(), cy + dp(9));
                 canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(9), dp(9), bgPaint);
-                this.text.draw(canvas, x + dp(8), cy, 0xFFFFFFFF, 1.0f);
+                this.text.draw(canvas, x + dp(8), cy, com.primmgram.design.DesignEngine.onFill(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)), 1.0f);
             }
         }, betaIndex, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         titleView.setText(title);

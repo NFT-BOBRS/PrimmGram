@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: a sign on a light button is dark.
 package org.telegram.ui.Components.chat;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -75,6 +76,8 @@ public class SendButtonBlockedByTypingView extends View {
         super.onDraw(canvas);
         paint.setColor(Theme.getColor(Theme.key_chat_messagePanelSend, resourcesProvider));
         canvas.drawCircle(cx, cy, dp(19), paint);
+        final int sign = com.primmgram.design.DesignEngine.onFill(paint.getColor());
+        typingDotsDrawable.setColor(sign);
 
         final float factorStop = animatorStopAllowed.getFloatValue();
         final float factorDots = 1f - factorStop;
@@ -85,7 +88,7 @@ public class SendButtonBlockedByTypingView extends View {
         if (factorStop > 0) {
             final float s = dp(6.666f) * factorStop;
             final float r = dp(2.666f) * factorStop;
-            canvas.drawRoundRect(cx - s, cy - s, cx + s, cy + s, r, r, Theme.fillingPaint(0xFFFFFFFF));
+            canvas.drawRoundRect(cx - s, cy - s, cx + s, cy + s, r, r, Theme.fillingPaint(sign));
         }
     }
 }

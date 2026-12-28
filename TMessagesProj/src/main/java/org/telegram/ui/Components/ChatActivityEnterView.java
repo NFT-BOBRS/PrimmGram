@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: the signs of the send and microphone buttons are dark on a light button.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -2379,7 +2380,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             dictGlyphPaint.setStrokeWidth(dpf2(1.9f)); // reads as heavy as the lock's filled body
             dictGlyphPaint.setStrokeCap(Paint.Cap.ROUND);
             dictGlyphPaint.setStrokeJoin(Paint.Join.ROUND);
-            dictGlyphPaint.setColor(ColorUtils.blendARGB(lockPaint.getColor(), 0xFFFFFFFF, fill)); // = the lock icon colour
+            dictGlyphPaint.setColor(ColorUtils.blendARGB(lockPaint.getColor(), DesignEngine.onFill(getThemedColor(Theme.key_chat_messagePanelSend)), fill)); // = the lock icon colour
             canvas.save();
             canvas.translate(tx + ax * (endOff - dpf2(2)), ty + ay * (endOff - dpf2(2)));
             canvas.drawPath(dictGlyphPath, dictGlyphPaint);
@@ -2667,7 +2668,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             periodDrawable.updateColors(
                 getThemedColor(useGlassDesign ? Theme.key_glass_defaultIcon : Theme.key_chat_messagePanelVoiceLock),
                 getThemedColor(Theme.key_chat_messagePanelVoiceBackground),
-                0xFFFFFFFF
+                DesignEngine.onFill(getThemedColor(Theme.key_chat_messagePanelVoiceBackground))
             );
 
             tooltipPaint.setColor(getThemedColor(Theme.key_chat_gifSaveHintText));
@@ -3472,7 +3473,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                             // [VOICE-LIVE-AI] the plane cross-fades into a rounded square while the styles menu is open
                             drawIconInternal(canvas, drawable, replaceDrawable, progressToSendButton, (int) (iconAlpha * (1f - liveHoldK)));
                             final float hs = dpf2(6.5f) * lerp(.6f, 1f, liveHoldK);
-                            holdSquarePaint.setColor(0xFFFFFFFF);
+                            holdSquarePaint.setColor(DesignEngine.onFill(getThemedColor(Theme.key_chat_messagePanelSend)));
                             holdSquarePaint.setAlpha((int) (iconAlpha * liveHoldK));
                             AndroidUtilities.rectTmp.set(cx - hs, cy - hs, cx + hs, cy + hs);
                             canvas.drawRoundRect(AndroidUtilities.rectTmp, dpf2(3f), dpf2(3f), holdSquarePaint);
@@ -4874,8 +4875,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                 if (dictHold()) { // [DICT-HOLD] the dictation button's own glyph (round video, where allowed: the camera)
                     if (dictHoldIcon == null) {
                         dictHoldIcon = getResources().getDrawable(R.drawable.input_dictation).mutate();
-                        dictHoldIcon.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
                     }
+                    dictHoldIcon.setColorFilter(new PorterDuffColorFilter(DesignEngine.onFill(getThemedColor(Theme.key_chat_messagePanelSend)), PorterDuff.Mode.SRC_IN));
                     final int cx = getMeasuredWidth() / 2, cy = getMeasuredHeight() / 2, h = dp(12);
                     dictHoldIcon.setBounds(cx - h, cy - h, cx + h, cy + h);
                     dictHoldIcon.draw(canvas);
@@ -10993,7 +10994,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         audioVideoButtonContainer.setAlpha(audioVideoButtonContainerForbidden ? 0.5f : 1.0f);
         audioVideoButtonContainer.invalidate();
         audioVideoSendButton.setColorFilter(new PorterDuffColorFilter(audioVideoButtonContainerForbidden ?
-            getThemedColor(Theme.key_glass_defaultIcon) : Color.WHITE, PorterDuff.Mode.SRC_IN));
+            getThemedColor(Theme.key_glass_defaultIcon) : DesignEngine.onFill(getThemedColor(Theme.key_chat_messagePanelSend)), PorterDuff.Mode.SRC_IN));
         audioVideoSendButton.invalidate();
         updateFieldHint(false);
         boolean currentModeVideo = isInVideoMode;
@@ -15135,7 +15136,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             botKeyboardView.updateColors();
         }
         // emojiButton / deleteRichDraftButton / sendOutlineView icon colors are ThemeBind bindings
-        final int audioVideoColor = audioVideoButtonContainerForbidden ? getThemedColor(Theme.key_glass_defaultIcon) : Color.WHITE;
+        final int audioVideoColor = audioVideoButtonContainerForbidden ? getThemedColor(Theme.key_glass_defaultIcon) : DesignEngine.onFill(getThemedColor(Theme.key_chat_messagePanelSend));
         if (audioVideoSendButton != null && (!audioVideoColorApplied || audioVideoColor != lastAudioVideoColor)) {
             audioVideoColorApplied = true;
             lastAudioVideoColor = audioVideoColor;
@@ -20350,7 +20351,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
                 canvas.clipPath(path);
                 if (loadingShown > 0) {
-                    loadingPaint.setColor(0xFFFFFFFF);
+                    loadingPaint.setColor(signColor);
                     loadingPaint.setAlpha((int) (0xFF * loadingShown));
                     final float R = dp(8.66f);
                     AndroidUtilities.rectTmp.set(right - w / 2.0f - R, cy - R, right - w / 2.0f + R, cy + R);
@@ -20525,10 +20526,17 @@ public class ChatActivityEnterView extends FrameLayout implements
             return super.onTouchEvent(event);
         }
 
-        private int drawableColor, inactiveDrawableColor, drawableInverseColor;
+        private int drawableColor, inactiveDrawableColor, drawableInverseColor, signColor = Color.WHITE;
 
         public void updateColors() {
-            int color = isNewDesignSendButton ? Color.WHITE : Theme.getColor(Theme.key_chat_messagePanelSend, resourcesProvider);
+            // PrimmGram: the sign is dark on a light button
+            final int sign = DesignEngine.onFill(isNewDesignSendButton ? Theme.getColor(Theme.key_chat_messagePanelSend, resourcesProvider) : getFillColor());
+            if (sign != signColor) {
+                signColor = sign;
+                priceText.setTextColor(sign);
+                count.setTextColor(sign);
+            }
+            int color = isNewDesignSendButton ? sign : Theme.getColor(Theme.key_chat_messagePanelSend, resourcesProvider);
             int c = Theme.getColor(Theme.key_glass_defaultIcon, resourcesProvider);
             int inverseColor = Theme.getColor(Theme.key_chat_messagePanelVoicePressed, resourcesProvider);
             if (color != drawableColor || c != inactiveDrawableColor || inverseColor != drawableInverseColor) {

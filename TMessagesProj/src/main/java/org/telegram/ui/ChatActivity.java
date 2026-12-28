@@ -1,4 +1,4 @@
-// Modified for PrimmGram (unofficial client), 2026-12-28: the dotted wallpaper of the Nothing style.
+// Modified for PrimmGram (unofficial client), 2026-12-28: the dotted wallpaper of the Nothing style, also behind the glass.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -18409,13 +18409,29 @@ public class ChatActivity extends BaseFragment implements
             if (backgroundView != null) backgroundView.invalidate();
         }
 
-        @Override protected void drawPrimmWallpaper(Canvas canvas, com.primmgram.ui.MotionPolicy.AmbientView host) {
-            if (parentThemeDelegate != null || isCompactMode()) return;
+        private final org.telegram.utils.glass.source.GlassSourceColor dotsSource = new org.telegram.utils.glass.source.GlassSourceColor();
+        private boolean dotsBehindGlass;
+
+        /** The backdrop drawn over the wallpaper, or 0. */
+        private int primmWall() {
+            if (parentThemeDelegate != null || isCompactMode()) return 0;
             int wall = studioWall < 0 ? com.primmgram.design.Studio.wallpaper().get() : studioWall;
             if (studioWall < 0 && wall == 4 && (com.primmgram.design.DesignEngine.isPixel() || com.primmgram.design.DesignEngine.isNothing())
                     && ((themeDelegate != null && (themeDelegate.wallpaper != null || themeDelegate.chatTheme != null))
-                    || (Theme.getActiveTheme() != null && Theme.getActiveTheme().overrideWallpaper != null))) return;
-            studioArt.draw(canvas, host, wall, false);
+                    || (Theme.getActiveTheme() != null && Theme.getActiveTheme().overrideWallpaper != null))) return 0;
+            return wall;
+        }
+
+        private boolean showsDots() {
+            return com.primmgram.design.DesignEngine.isNothing() && primmWall() == 4;
+        }
+
+        @Override protected void drawPrimmWallpaper(Canvas canvas, com.primmgram.ui.MotionPolicy.AmbientView host) {
+            final int wall = primmWall();
+            if (wall > 0) studioArt.draw(canvas, host, wall, false);
+            if (showsDots() != dotsBehindGlass || dotsBehindGlass && dotsSource.getColor() != com.primmgram.ui.DotArt.ground(Theme.isCurrentThemeDark())) {
+                post(() -> onUpdateBackgroundDrawable(getBackgroundImage()));
+            }
         }
 
         @Override
@@ -18553,7 +18569,10 @@ public class ChatActivity extends BaseFragment implements
         @Override
         public void onUpdateBackgroundDrawable(Drawable drawable) {
             super.onUpdateBackgroundDrawable(drawable);
-            final GlassSource source = wallpaperBitmapProvider.updateSourceFromBackgroundViewDrawable(drawable);
+            // PrimmGram: the glass and the fades show the dotted backdrop, not the wallpaper hidden under it
+            dotsBehindGlass = showsDots();
+            if (dotsBehindGlass) dotsSource.setColor(com.primmgram.ui.DotArt.ground(Theme.isCurrentThemeDark()));
+            final GlassSource source = dotsBehindGlass ? dotsSource : wallpaperBitmapProvider.updateSourceFromBackgroundViewDrawable(drawable);
             final int statusBarColor = wallpaperBitmapProvider.getStatusBarColor(source);
             final float statusBarBrightness = AndroidUtilities.computePerceivedBrightness(statusBarColor);
             final int navigationBarColor = wallpaperBitmapProvider.getNavigationBarColor(source);

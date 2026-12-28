@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2026-12-28: a sign on a light button is dark.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -1160,7 +1161,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
             final float s = openButtonBounce.getScale(.06f);
             canvas.scale(s, s, openButtonRect.centerX(), openButtonRect.centerY());
             canvas.drawRoundRect(openButtonRect, openButtonRect.height() / 2.0f, openButtonRect.height() / 2.0f, openButtonBackgroundPaint);
-            openButtonText.draw(canvas, x + dp(14), getHeight() / 2.0f, 0xFFFFFFFF, 1.0f);
+            openButtonText.draw(canvas, x + dp(14), getHeight() / 2.0f, com.primmgram.design.DesignEngine.onFill(Theme.getColor(Theme.key_featuredStickers_addButton)), 1.0f);
             canvas.restore();
         }
     }

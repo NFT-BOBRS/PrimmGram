@@ -4,6 +4,17 @@ PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 
 
 ## 1.4 (beta)
 
+### Build 7439, 2026-12-28
+
+Tested: the code compiles, the unit tests pass, and the colours were read from the built-in themes on a test
+bench. The microphone sign itself is not drawn there. **Not tested on a phone yet.**
+
+#### Fixed
+- In the dark Nothing style the microphone and send signs were white on a white button. The button is now red.
+- The same for other signs that Telegram always draws white: on a light button they are dark, in every style.
+- In the Nothing style outgoing messages kept the blue gradient of the theme, and the strip under the message
+  field showed the old wallpaper. The number of unread messages is white on red.
+
 ### Build 7438, 2026-12-28
 
 Tested: the code compiles, the unit tests pass, and the new screens were drawn on a test bench outside the app,
