@@ -1,0 +1,46 @@
+name: Release PrimmGram 1.2 beta
+on:
+  push:
+    branches: ['ci/release-android-1.2']
+    paths: ['.github/workflows/release-android-1.2.yml']
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  release:
+    if: github.repository == 'NFT-BOBRS/PrimmGram'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/release-notes
+            signing
+      - name: Verify the signed artifact and publish it as a pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=NFT-BOBRS/PrimmGram
+          run=51985659210
+          commit=1f1b8055bf9eb3e26e1fffa14066097379d8c4d2
+          tag=v1.2-beta
+          apk=PrimmGram-1.2-beta-arm64.apk
+          test "$(gh api "repos/$repo/actions/runs/$run" --jq '.head_sha + ":" + .conclusion')" = "$commit:success"
+          gh run download "$run" --repo "$repo" -n PrimmGram-1.2-beta-release-arm64-v8a-1f1b805 --dir dl
+          find dl -type f
+          test "$(find dl -name '*.apk' | wc -l)" = 1
+          mv "$(find dl -name '*.apk')" "$apk"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$apk" | tee certs.txt
+          want=$(grep -v '^#' signing/certificate-sha256.txt | tr -d ': \n')
+          test "$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' certs.txt)" = "$want"
+          "$tools/aapt2" dump badging "$apk" | head -1 | tee badging.txt
+          grep -q "name='com.primmgram.messenger' versionCode='[0-9]*' versionName='1.2-beta'" badging.txt
+          printf '\nSHA-256 файла APK — `%s`.\n' "$(sha256sum "$apk" | cut -d' ' -f1)" | tee -a .github/release-notes/v1.2-beta.md
+          gh release create "$tag" "$apk" --repo "$repo" --target "$commit" --prerelease \
+            --title 'PrimmGram 1.2 beta для Android' --notes-file .github/release-notes/v1.2-beta.md
