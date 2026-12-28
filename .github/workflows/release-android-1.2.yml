@@ -38,7 +38,8 @@ jobs:
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$tools/apksigner" verify --print-certs "$apk" | tee certs.txt
           want=$(grep -v '^#' signing/certificate-sha256.txt | tr -d ': \n')
-          test "$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' certs.txt)" = "$want"
+          # Newer apksigner versions name the signer differently; every certificate listed must be the pinned one.
+          test "$(sed -n 's/^.*certificate SHA-256 digest: //p' certs.txt | sort -u)" = "$want"
           "$tools/aapt2" dump badging "$apk" | head -1 | tee badging.txt
           grep -q "name='com.primmgram.messenger' versionCode='[0-9]*' versionName='1.2-beta'" badging.txt
           printf '\nSHA-256 файла APK — `%s`.\n' "$(sha256sum "$apk" | cut -d' ' -f1)" | tee -a .github/release-notes/v1.2-beta.md
