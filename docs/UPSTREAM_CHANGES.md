@@ -271,7 +271,7 @@ All changes in this table were made on 2026-12-24.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | Lens width, tint and rim light of the glass styles |
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | The main tab bar draws the selection; accent icon in Liquid Glass |
 | `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | One selection for the whole bar, dragged by a finger, a lens in the glass styles |
-| `gradle.properties` | Version 1.4-beta, build 7439 |
+| `gradle.properties` | Version 1.4-beta, build 7440 |
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,

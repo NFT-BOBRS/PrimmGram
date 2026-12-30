@@ -8,6 +8,8 @@ package com.primmgram.design;
 
 import android.content.Context;
 
+import androidx.core.graphics.ColorUtils;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
@@ -205,8 +207,13 @@ public final class DesignEngine {
                 accentHue = ColorMath.hue(accentColor);
             }
             final ColorScheme scheme = scheme(theme.isDark());
-            final ColorOverrides colors = ThemeColorMapper.map(base, scheme, accentHue, keys.roleLight, keys.roleDark, keys.excluded, keys.accentFamily);
-            return scheme.mono ? colors.with(keys.signalFill, ColorScheme.SIGNAL).with(keys.signalText, scheme.signalText())
+            ColorOverrides colors = ThemeColorMapper.map(base, scheme, accentHue, keys.roleLight, keys.roleDark, keys.excluded, keys.accentFamily);
+            if (scheme.mono || base[Theme.key_chat_outBubbleGradient1] == 0) {
+                colors = ThemeColorMapper.contents(colors, base, Theme.key_chat_outBubble, keys.outContents, scheme.primary);
+            }
+            // a highlighted message stays as readable as the others
+            colors = colors.with(keys.outSelected, ColorUtils.blendARGB(colors.get(Theme.key_chat_outBubble), colors.get(Theme.key_chat_messageTextOut), .18f));
+            return scheme.mono ? colors.strict().with(keys.signalFill, ColorScheme.SIGNAL).with(keys.signalText, scheme.signalText())
                     .with(keys.signalInk, scheme.get(ColorRole.PRIMARY)).with(keys.onSignal, 0xffffffff).with(keys.flat, 0) : colors;
         } catch (Throwable e) {
             FileLog.e(e);

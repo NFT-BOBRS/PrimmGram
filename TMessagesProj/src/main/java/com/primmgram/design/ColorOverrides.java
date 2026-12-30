@@ -40,15 +40,20 @@ public final class ColorOverrides {
         return values[key];
     }
 
-    /** The same table with one colour for the given keys. */
-    ColorOverrides with(int[] keys, int color) {
+    /** The same table with one colour for the given keys, or with one for each. */
+    ColorOverrides with(int[] keys, int... color) {
         final int[] colors = values.clone();
         final boolean[] own = present.clone();
-        for (int key : keys) {
-            colors[key] = color;
-            own[key] = true;
+        for (int i = 0; i < keys.length; i++) {
+            colors[keys[i]] = color[color.length == 1 ? 0 : i];
+            own[keys[i]] = true;
         }
-        return new ColorOverrides(colors, own, true);
+        return new ColorOverrides(colors, own, strict);
+    }
+
+    /** The same table, also used for the theme's gradients. */
+    ColorOverrides strict() {
+        return new ColorOverrides(values, present, true);
     }
 
     /** Number of keys this table overrides. */

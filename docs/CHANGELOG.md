@@ -4,6 +4,17 @@ PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 
 
 ## 1.4 (beta)
 
+### Build 7440, 2026-12-30
+
+Tested: the code compiles, the unit tests pass, and text messages were drawn on a test bench, plain and
+highlighted, in three styles, light and dark. **Not tested on a phone yet.**
+
+#### Fixed
+- Going to the message a reply belongs to covered your own message with a solid colour, so its text vanished.
+  The message is still highlighted, and the text stays. All PrimmGram styles that recolour the theme were affected.
+- In the light Nothing style the time, file names, replies and voice messages on your own messages were almost
+  invisible since build 7439.
+
 ### Build 7439, 2026-12-28
 
 Tested: the code compiles, the unit tests pass, and the colours were read from the built-in themes on a test

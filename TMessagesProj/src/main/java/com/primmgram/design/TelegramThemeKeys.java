@@ -41,6 +41,9 @@ final class TelegramThemeKeys {
     final int[] onSignal = {key_chats_unreadCounterText, key_chat_messagePanelVoicePressed, key_chat_goDownButtonCounter};
     /** The outgoing bubble is one grey; the gradients come from the accent colour of the theme. */
     final int[] flat = {key_chat_outBubbleGradient1, key_chat_outBubbleGradient2, key_chat_outBubbleGradient3, key_chat_outBubbleGradientAnimated};
+    /** Text, icons and lines on the outgoing bubble. */
+    final int[] outContents;
+    final int[] outSelected = {key_chat_outBubbleSelected};
     /** What the themes paint green stays black or white there. */
     final int[] signalInk = {key_chats_onlineCircle, key_chats_sentCheck};
 
@@ -203,6 +206,17 @@ final class TelegramThemeKeys {
         role(key_undo_background, INVERSE_SURFACE);
         role(key_undo_infoColor, INVERSE_ON_SURFACE);
         role(key_undo_cancelColor, INVERSE_PRIMARY);
+
+        final int[] found = new int[count];
+        int n = 0;
+        for (int key = 0; key < count; key++) {
+            final String name = ThemeColors.getStringName(key);
+            if (key == key_chat_messageLinkOut || accentFamily[key] && !excluded[key] && roleLight[key] == ThemeColorMapper.NO_ROLE
+                    && !name.contains("Bubble") && !name.contains("Article")) {
+                found[n++] = key;
+            }
+        }
+        outContents = Arrays.copyOf(found, n);
     }
 
     private void role(int key, ColorRole role) {

@@ -44,9 +44,35 @@ public class NothingTest {
     @Test public void replacedColoursAlsoReplaceGradients() {
         final ColorOverrides plain = new ColorOverrides(new int[]{1, 2}, new boolean[]{true, false});
         assertFalse(plain.strict);
-        final ColorOverrides flat = plain.with(new int[]{1}, 0);
+        final ColorOverrides flat = plain.strict().with(new int[]{1}, 0);
+        assertFalse(plain.with(new int[]{1}, 0).strict);
         assertTrue(flat.strict && flat.has(1));
         assertEquals(0, flat.get(1));
         assertEquals(1, flat.get(0));
+    }
+
+    /** Telegram marks a colour that a theme does not have with plain red; as a real colour it covered highlighted messages. */
+    @Test public void aMissingColourStaysMissing() {
+        final int none = ThemeColorMapper.NO_ROLE;
+        for (boolean dark : new boolean[]{false, true}) {
+            final ColorOverrides colors = ThemeColorMapper.map(new int[]{0xffff0000, 0xff2d7ed5}, ColorScheme.nothing(dark), 250,
+                    new int[]{none, none}, new int[]{none, none}, new boolean[2], new boolean[]{true, true});
+            assertFalse(colors.has(0));
+            assertTrue(colors.has(1));
+        }
+    }
+
+    @Test public void theContentsOfALightBubbleAreDark() {
+        final int container = ColorRole.PRIMARY_CONTAINER.ordinal(), none = ThemeColorMapper.NO_ROLE;
+        final int[] base = {0xff2d7ed5, 0xffffffff, 0xffc7e6ff, 0xff2d7ed5};
+        for (boolean dark : new boolean[]{false, true}) {
+            final ColorScheme scheme = ColorScheme.nothing(dark);
+            final int[] roles = {container, none, none, none};
+            ColorOverrides colors = ThemeColorMapper.map(base, scheme, 250, roles, roles, new boolean[4], new boolean[]{true, true, true, true});
+            colors = ThemeColorMapper.contents(colors, base, 0, new int[]{1, 2, 3}, scheme.primary);
+            assertTrue(ColorMath.contrast(colors.get(0), colors.get(1)) >= 7);
+            assertTrue(ColorMath.contrast(colors.get(0), colors.get(2)) >= 4.5);
+            assertTrue(ColorMath.contrast(colors.get(1), colors.get(3)) >= 3);
+        }
     }
 }
