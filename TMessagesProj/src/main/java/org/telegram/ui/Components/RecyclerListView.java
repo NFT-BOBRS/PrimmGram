@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-01: section cards and scrolling in the Water style.
 /*
  * This is the source code of Telegram for Android v. 5.x.x
  * It is licensed under GNU GPL v. 2 or later.
@@ -1573,6 +1574,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
             @Override
             public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+                com.primmgram.ui.WaterStage.scrolled(recyclerView, dy);
                 if (onScrollListener != null) {
                     onScrollListener.onScrolled(recyclerView, dx, dy);
                 }
@@ -2741,7 +2743,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     }
 
     private void drawSelector(Canvas canvas) {
-        if (sectionsItemDecoration != null) {
+        if (sectionsItemDecoration != null || waterCards) {
             canvas.save();
             clipChild(canvas, selectorView);
             selectorDrawable.draw(canvas);
@@ -2785,7 +2787,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     @Override
     public boolean drawChild(Canvas canvas, View child, long drawingTime) {
         drawPrimmListItem(canvas, child);
-        if (sectionsItemDecoration != null && !ignoreClipChild) {
+        if ((sectionsItemDecoration != null || waterCards) && !ignoreClipChild) {
             canvas.save();
             clipChild(canvas, child);
             boolean r = super.drawChild(canvas, child, drawingTime);
@@ -3464,6 +3466,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         this.sectionRadiusTop = null;
         this.sectionRadiusBottom = null;
         this.drawSectionBackground = null;
+        waterCards = false;
         if (sectionsItemDecoration != null) {
             removeItemDecoration(sectionsItemDecoration);
             sectionsItemDecoration = null;
@@ -3537,6 +3540,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         if (isSectionView == null || isViewTypeSection == null || drawSectionBackground == null) {
             return;
         }
+        waterCards = com.primmgram.design.DesignEngine.isWater() && !legacySections && !ownSectionsBackground && sectionRadius > 0;
         if (!legacySections) {
             bitmapSectionsItemDecoration = new BitmapSectionsItemDecoration(
                     this,
@@ -3544,11 +3548,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                     isViewTypeSection,
                     sectionPadding,
                     sectionRadius,
-                    drawSectionBackground,
+                    waterCards ? new com.primmgram.ui.SectionCard(resourcesProvider)::draw : drawSectionBackground,
                     sectionTopPadding,
                     bitmapSectionsDrawBackground,
                     bitmapSectionsDrawingMode,
-                    ownSectionsBackground
+                    ownSectionsBackground || waterCards
             );
             addItemDecoration(bitmapSectionsItemDecoration);
         } else {
@@ -3558,6 +3562,8 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     }
 
     private boolean ownSectionsBackground;
+    /** The Water style: the cards are drops over a moving floor, so their corners are cut out of the rows, not painted over them. */
+    private boolean waterCards;
 
     /**
      * The cards of the sections drawn by drawer, with their own rounded corners (canvas, rect, top radius, bottom radius,
@@ -3644,6 +3650,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         this.isViewTypeSection = isViewTypeSection;
         this.sectionPadding = padding;
         this.sectionTopPadding = topPadding;
+        if (com.primmgram.design.DesignEngine.isWater() && roundRadius >= dp(12)) roundRadius = Math.max(roundRadius, dp(24));
         this.sectionRadius = roundRadius;
         this.sectionRadiusTop = new float[] {
             roundRadius, roundRadius,
@@ -3935,7 +3942,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     }
 
     private void clipChild(Canvas canvas, View child) {
-        if (bitmapSectionsItemDecoration != null || child == null || !shouldClipChildToSection(child) || !sectionsItemDecoration.isSectionItem.run(child) || !isVisualSectionItem(child))
+        if (bitmapSectionsItemDecoration != null && !waterCards || child == null || isSectionView == null || !shouldClipChildToSection(child) || !isSectionView.run(child) || !isVisualSectionItem(child))
             return;
 
         boolean prev, next;

@@ -99,6 +99,7 @@ public final class GlassButtonDrawable extends RippleDrawableSafe {
         boolean changed = super.onStateChange(state);
         if (press == null) return changed;
         boolean down = StateSet.stateSetMatches(PRESSED, state);
+        if (down && water != null && press.target() == 0) water.splash(body.width() > 0 && touched ? (x - body.left) / body.width() : .5f, -5);
         press.setTarget(down ? 1 : 0, SystemClock.uptimeMillis(), MotionPolicy.animationsEnabled());
         return true;
     }
@@ -145,6 +146,7 @@ public final class GlassButtonDrawable extends RippleDrawableSafe {
         fill.setAlpha(alpha);
         float radius = StyleGeometry.control(rendered,Math.min(body.height(),body.width()),body.height()/2);
         int intensity = getAlpha() * Math.min(255,alpha * 3) / 255;
+        if (rendered == DesignSystem.WATER && intensity > 90) drawWater(canvas,radius,fill.getColor(),intensity);
         finish.round(canvas,body.left,body.top,body.right,body.bottom,radius,rendered,intensity);
         if (p > 0 && glow != null) {
             matrix.setTranslate(fx, fy);
@@ -156,5 +158,25 @@ public final class GlassButtonDrawable extends RippleDrawableSafe {
         canvas.restoreToCount(save);
         if (press.isRunning()) invalidateSelf();
         else if (p == 0) touched = false;
+    }
+
+    private Water.Fill water;
+    private final android.graphics.Path vessel = new android.graphics.Path();
+
+    /** The button is a vessel: the water in it rocks when it is pressed. */
+    private void drawWater(Canvas canvas, float radius, int fill, int alpha) {
+        if (water == null) water = new Water.Fill(true);
+        final boolean rocks = water.advance();
+        final boolean light = androidx.core.graphics.ColorUtils.calculateLuminance(fill) > .45;
+        vessel.rewind();
+        vessel.addRoundRect(body,radius,radius,android.graphics.Path.Direction.CW);
+        canvas.save();
+        canvas.clipPath(vessel);
+        final int a = Math.min(255,alpha);
+        water.draw(canvas,body.left,body.top,body.right,body.bottom,.5f,1.9f*density,Water.seconds(),body.width()%7,
+                androidx.core.graphics.ColorUtils.setAlphaComponent(light ? 0xff005a75 : 0xffffffff,(light ? 30 : 34)*a/255),
+                androidx.core.graphics.ColorUtils.setAlphaComponent(light ? 0xff005a75 : 0xffffffff,(light ? 20 : 22)*a/255));
+        canvas.restore();
+        if (rocks) invalidateSelf();
     }
 }

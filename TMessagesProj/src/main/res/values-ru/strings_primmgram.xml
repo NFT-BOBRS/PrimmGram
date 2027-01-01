@@ -761,4 +761,11 @@
     <string name="PgRoundShapes">Формы кружков</string>
     <string name="PgRoundShapesHint">Круг, сквиркл, шестиугольник и сердце переключаются прямо во время записи. Чтобы увидеть форму, собеседнику нужен свежий Telegram: в старых версиях будет круг. Съёмка на две камеры появляется, когда её включает Telegram и если телефон умеет снимать на обе сразу.</string>
     <string name="PgRoundTwoCameras">Две камеры</string>
+    <string name="PgWater">Вода</string>
+    <string name="PgWaterInfo">Вкладки, кнопки и экраны перетекают, а от касания по экрану расходятся круги. На Android 13 и новее, если телефон достаточно быстрый, круги по-настоящему изгибают картинку, на остальных просто рисуются.</string>
+    <string name="PgWaves">Волнение</string>
+    <string name="PgWavesList">Штиль,Волны,Шторм</string>
+    <string name="PgWavesInfo">В штиль вода движется только от касаний. В остальных режимах она движется, пока ты пользуешься телефоном, и через несколько секунд затихает, чтобы не тратить батарею. В шторм за пальцем ещё тянется след.</string>
+    <string name="PgColorWater">Лагуна</string>
+    <string name="PgWallWater">Глубина</string>
 </resources>

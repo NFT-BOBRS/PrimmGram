@@ -21,6 +21,14 @@ public final class BubbleSkin {
     private LinearGradient tint;
     private int accent;
 
+    private float corner;
+
+    /** The radius of the upper left corner, where a drop has its glint. */
+    public BubbleSkin corner(float radius) {
+        corner = radius;
+        return this;
+    }
+
     public void draw(Canvas canvas, Paint base, Path path, DesignSystem style, int fill, int color,
                      float l, float t, float r, float b) {
         int alpha = base.getAlpha();
@@ -54,6 +62,10 @@ public final class BubbleSkin {
             overlay.setColor(ColorUtils.setAlphaComponent(ColorUtils.calculateLuminance(base.getColor()) > .3 ? 0xff000000 : 0xffffffff, alpha * 26 / 255));
             canvas.drawPath(path, overlay);
             overlay.setStyle(Paint.Style.FILL);
+        } else if (style == DesignSystem.WATER) {
+            if (light == null) light = new StyleFinish();
+            light.draw(canvas,path,l,t,r,b,style,alpha * 9 / 10);
+            light.glint(canvas,l,t,r,b,corner,alpha * 2 / 3);
         } else if (style == DesignSystem.LIQUID_GLASS || style == DesignSystem.PRISM || fill == 2) {
             if (light == null) light = new StyleFinish();
             light.draw(canvas,path,l,t,r,b,style == DesignSystem.PRISM ? style : DesignSystem.LIQUID_GLASS,
@@ -83,6 +95,6 @@ public final class BubbleSkin {
                 sample.close();
             }
         }
-        draw(canvas,base,sample,style,fill,color,l,t,r,b);
+        corner(rad).draw(canvas,base,sample,style,fill,color,l,t,r,b);
     }
 }

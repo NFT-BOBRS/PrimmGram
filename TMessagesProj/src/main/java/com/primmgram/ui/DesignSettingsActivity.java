@@ -40,7 +40,7 @@ import java.util.ArrayList;
  */
 public class DesignSettingsActivity extends PrimmSettingsFragment implements NotificationCenter.NotificationCenterDelegate {
 
-    private static final int ID_STYLE = 30, ID_GLASS_LEVEL = 33;
+    private static final int ID_STYLE = 30, ID_GLASS_LEVEL = 33, ID_WAVES = 34;
     private StylePicker stylePicker;
     private static final int ID_LIGHT = 1, ID_SCHEDULED = 4;
     private static final int ID_DYNAMIC = 10, ID_SWATCHES = 14;
@@ -99,7 +99,13 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
             });
         }
         stylePicker.refresh();
-        items.add(UItem.asCustom(stylePicker, 410).setId(ID_STYLE));
+        items.add(UItem.asCustom(stylePicker, 542).setId(ID_STYLE));
+        if (DesignEngine.isWater()) {
+            items.add(UItem.asHeader(getString(R.string.PgWaves)));
+            items.add(segments(ID_WAVES, getString(R.string.PgWavesList).split(","), com.primmgram.design.Studio.Option.WAVES.get(),
+                    com.primmgram.design.Studio.Option.WAVES::set));
+            items.add(UItem.asShadow(getString(R.string.PgWavesInfo)));
+        }
         if (DesignEngine.isGlass()) {
             items.add(UItem.asHeader(getString(R.string.PrimmGlassTransparency)));
             items.add(slider(ID_GLASS_LEVEL, null, new String[]{getString(R.string.PrimmGlassLow),
@@ -108,6 +114,7 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
             addGlassEdge(items);
         }
         int description = DesignEngine.isPrism() ? R.string.PgPrismInfo
+                : DesignEngine.isWater() ? R.string.PgWaterInfo
                 : DesignEngine.isGlass() ? R.string.PrimmGlassInfo
                 : DesignEngine.isPixel() ? R.string.PgPixelInfo
                 : DesignEngine.isNothing() ? R.string.PgNothingInfo
@@ -168,7 +175,8 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
         final String[] names = new String[offered.size()];
         int chosen = 0;
         for (int i = 0; i < names.length; i++) {
-            names[i] = getString(DesignEngine.isNothing() && offered.get(i) == 0 ? R.string.PgColorMono : SOURCE_NAMES[offered.get(i)]);
+            names[i] = getString(DesignEngine.isNothing() && offered.get(i) == 0 ? R.string.PgColorMono
+                    : DesignEngine.isWater() && offered.get(i) == 0 ? R.string.PgColorWater : SOURCE_NAMES[offered.get(i)]);
             if (SOURCES[offered.get(i)] == source) chosen = i;
         }
         previews.clear();
@@ -236,7 +244,7 @@ public class DesignSettingsActivity extends PrimmSettingsFragment implements Not
             canvas.drawRoundRect(l, place.top, r, place.bottom, corner, corner, paint);
             paint.setColor(dark ? 0xff34343b : 0xffe6e2dc);
             canvas.drawRoundRect(l + dp(6), place.top + dp(8), l + dp(34), place.top + dp(18), dp(5), dp(5), paint);
-            paint.setColor(DesignEngine.isNothing() ? ColorScheme.SIGNAL : dark ? 0xffe7c894 : 0xffd8b67c);
+            paint.setColor(DesignEngine.isNothing() ? ColorScheme.SIGNAL : DesignEngine.isWater() ? ColorScheme.LAGOON : dark ? 0xffe7c894 : 0xffd8b67c);
             canvas.drawRoundRect(r - dp(32), place.top + dp(23), r - dp(6), place.top + dp(33), dp(5), dp(5), paint);
             canvas.restore();
         }

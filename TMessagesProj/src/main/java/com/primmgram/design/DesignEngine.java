@@ -46,7 +46,12 @@ public final class DesignEngine {
     }
 
     public static boolean isGlass() {
-        return system() == DesignSystem.LIQUID_GLASS || isPrism();
+        return system() == DesignSystem.LIQUID_GLASS || isPrism() || isWater();
+    }
+
+    /** Water is as clear as glass, so it also is {@link #isGlass}; what flows asks for this. */
+    public static boolean isWater() {
+        return system() == DesignSystem.WATER;
     }
 
     public static boolean isPixel() {
@@ -153,7 +158,7 @@ public final class DesignEngine {
     public static int seedColor() {
         switch (DesignSettings.colorSource()) {
             case SIGNATURE:
-                return isNothing() ? ColorScheme.SIGNAL : ColorScheme.CHAMPAGNE;
+                return isNothing() ? ColorScheme.SIGNAL : isWater() ? ColorScheme.LAGOON : ColorScheme.CHAMPAGNE;
             case CUSTOM:
                 return DesignSettings.customSeed();
             case DYNAMIC:
@@ -183,7 +188,7 @@ public final class DesignEngine {
             }
         }
         if (source == DesignSettings.ColorSource.SIGNATURE) {
-            return isNothing() ? ColorScheme.nothing(dark) : ColorScheme.signature(dark);
+            return isNothing() ? ColorScheme.nothing(dark) : isWater() ? ColorScheme.water(dark) : ColorScheme.signature(dark);
         }
         return ColorScheme.fromSeed(source == DesignSettings.ColorSource.CUSTOM ? DesignSettings.customSeed() : DesignSettings.PRIMMGRAM_SEED, dark);
     }
@@ -208,13 +213,16 @@ public final class DesignEngine {
             }
             final ColorScheme scheme = scheme(theme.isDark());
             ColorOverrides colors = ThemeColorMapper.map(base, scheme, accentHue, keys.roleLight, keys.roleDark, keys.excluded, keys.accentFamily);
-            if (scheme.mono || base[Theme.key_chat_outBubbleGradient1] == 0) {
+            // these two palettes also own the outgoing bubble, which the theme may paint with gradients of its accent
+            final boolean water = isWater() && DesignSettings.colorSource() == DesignSettings.ColorSource.SIGNATURE;
+            if (scheme.mono || water || base[Theme.key_chat_outBubbleGradient1] == 0) {
                 colors = ThemeColorMapper.contents(colors, base, Theme.key_chat_outBubble, keys.outContents, scheme.primary);
             }
             // a highlighted message stays as readable as the others
             colors = colors.with(keys.outSelected, ColorUtils.blendARGB(colors.get(Theme.key_chat_outBubble), colors.get(Theme.key_chat_messageTextOut), .18f));
             return scheme.mono ? colors.strict().with(keys.signalFill, ColorScheme.SIGNAL).with(keys.signalText, scheme.signalText())
-                    .with(keys.signalInk, scheme.get(ColorRole.PRIMARY)).with(keys.onSignal, 0xffffffff).with(keys.flat, 0) : colors;
+                    .with(keys.signalInk, scheme.get(ColorRole.PRIMARY)).with(keys.onSignal, 0xffffffff).with(keys.flat, 0)
+                    : water ? colors.strict().with(keys.signalInk, scheme.get(ColorRole.PRIMARY)).with(keys.flat, 0) : colors;
         } catch (Throwable e) {
             FileLog.e(e);
             return null;
@@ -241,6 +249,7 @@ public final class DesignEngine {
         motion = null;
         GlassPower.prepare();
         AndroidUtilities.runOnUIThread(() -> {
+            com.primmgram.ui.WaterStage.refresh();
             if (face(previous) != face(system())) {
                 Theme.applyPrimmChatFont();
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.primmAppearanceChanged);

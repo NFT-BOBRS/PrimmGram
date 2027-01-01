@@ -18,13 +18,24 @@ final class StyleScene {
     private LinearGradient sky;
     private int start, end;
 
-    void draw(Canvas c, DesignSystem style, int w, int h, int base, int accent, boolean dark, boolean chat) {
+    private Water.Depths sea;
+    private Water.Fill waves;
+
+    void draw(Canvas c, android.view.View host, DesignSystem style, int w, int h, int base, int accent, boolean dark, boolean chat) {
         if (w <= 0 || h <= 0) return;
         int save = c.save();
         c.clipRect(0,0,w,h);
         if (style == DesignSystem.PIXEL) {
             if (mountains == null) mountains = new PixelWallpaper();
             mountains.draw(c,0,0,w,h,dark);
+        } else if (style == DesignSystem.WATER) {
+            if (sea == null) {
+                sea = new Water.Depths();
+                waves = new Water.Fill(false);
+            }
+            sea.draw(c, host, w, h, dark);
+            waves.draw(c, 0, 0, w, h, .3f, h / 26f, Water.seconds(), .4f, 0x5c2fb9da, 0x4d7fe3f7);
+            Water.next(host);
         } else if (style == DesignSystem.NOTHING) {
             c.drawColor(dark ? 0xff000000 : 0xffe9e9e9);
             DotArt.halftone(c, w, h, h / 13f, dark ? 0x8cffffff : 0x73000000, brush);
@@ -162,6 +173,7 @@ final class StyleScene {
             case LIQUID_GLASS: outgoing=dark ? 0xff094357 : 0xff17527f; break;
             case CLASSIC: outgoing=dark ? 0xff295750 : 0xffdbf8c5; break;
             case PIXEL: outgoing=0xff493880; break;
+            case WATER: outgoing=dark ? 0xff0f6b86 : 0xff00809f; incoming=dark ? 0xff0d2c3b : 0xfff7fdff; break;
             case NOTHING: outgoing=dark ? 0xffffffff : 0xff0d0d0d; incoming=dark ? 0xff333333 : 0xffffffff; break;
             default: break;
         }

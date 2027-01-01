@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-01: the water floor and a header with a wavy edge in the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-28: a page let go keeps the speed of the finger; the list returns with the back swipe.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
@@ -635,7 +636,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     /** In the dark the header is the list's own black, otherwise the search field melts into it. */
     private int primmHeaderColor() {
-        final boolean black = DesignEngine.isMaterial() && (resourceProvider != null ? resourceProvider.isDark() : Theme.isCurrentThemeDark());
+        final boolean black = DesignEngine.isWater() || DesignEngine.isMaterial() && (resourceProvider != null ? resourceProvider.isDark() : Theme.isCurrentThemeDark());
         return getThemedColor(black ? Theme.key_windowBackgroundGray : Theme.key_windowBackgroundWhite);
     }
     private ActiveGiftAuctionsHintCell activeGiftAuctionsHintCell;
@@ -968,6 +969,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          */
         private final Paint prismLight = new Paint(Paint.ANTI_ALIAS_FLAG);
         private int prismWidth, prismColor;
+        private android.graphics.Path headerWave;
 
         private void drawMaterialHeader(Canvas canvas, float y, Rect rectTmp, Paint scrimPaint) {
             final long now = android.os.SystemClock.elapsedRealtime();
@@ -975,6 +977,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             final boolean contentUnder = list != null && list.canScrollVertically(-1);
             primmHeaderLift.setTarget(contentUnder ? 1f : 0f, now, MotionPolicy.animationsEnabled());
             final float lift = Math.max(0f, Math.min(1f, primmHeaderLift.update(now)));
+            final boolean wavy = DesignEngine.isWater() && lift > 0.01f;
+            final int headerBottom = rectTmp.bottom;
+            if (wavy) {
+                // the lower edge is the surface of the water, seen from below; it moves with the list
+                if (headerWave == null) headerWave = new android.graphics.Path();
+                final float phase = list == null ? 0 : list.computeVerticalScrollOffset() / dpf2(130), high = dpf2(3.4f) * lift;
+                com.primmgram.ui.Water.body(headerWave, rectTmp.left, rectTmp.right, rectTmp.top, headerBottom + high,
+                        x -> high * com.primmgram.design.WaterSurface.swell(x / dpf2(40) + phase, phase));
+                rectTmp.bottom += dp(7);
+                canvas.save();
+                canvas.clipPath(headerWave);
+            }
             final boolean blur = lift > 0.01f && SharedConfig.chatBlurEnabled() && iBlur3SourceGlassFrosted != null
                 && BlurredBackgroundProviderImpl.checkBlurEnabled(currentAccount, resourceProvider);
             if (blur) {
@@ -985,10 +999,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             final int oldColor = scrimPaint.getColor();
             final boolean isThemeLight = resourceProvider != null ? !resourceProvider.isDark() : !Theme.isCurrentThemeDark();
-            final int tonal = isThemeLight ? ColorUtils.blendARGB(oldColor, DesignEngine.color(ColorRole.SURFACE_CONTAINER), lift) : primmHeaderColor();
+            final boolean water = DesignEngine.isWater();
+            final int tonal = isThemeLight && !water ? ColorUtils.blendARGB(oldColor, DesignEngine.color(ColorRole.SURFACE_CONTAINER), lift) : primmHeaderColor();
             final int blurAlpha = isThemeLight ? 216 : ChatActivity.ACTION_BAR_BLUR_ALPHA;
             scrimPaint.setColor(tonal);
             scrimPaint.setAlpha(blur ? (int) (255 + (blurAlpha - 255) * lift) : Color.alpha(oldColor));
+            // at the top of the list nothing lies under the header but the floor of the page
+            if (water) scrimPaint.setAlpha((int) (scrimPaint.getAlpha() * lift));
             canvas.drawRect(rectTmp, scrimPaint);
             scrimPaint.setColor(oldColor);
             // A glow from the top corner that is gone before the lower edge, so the header has no seam.
@@ -1007,6 +1024,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             canvas.translate(0, y < 0 ? y : 0);
             canvas.drawRect(0, 0, width, dp(150), prismLight);
             canvas.restore();
+            if (wavy) {
+                canvas.restore();
+                rectTmp.bottom = headerBottom;
+            }
             if (primmHeaderLift.isRunning()) {
                 invalidate();
             }
@@ -4048,6 +4069,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         ContentView contentView = new ContentView(context);
         fragmentView = contentView;
+        contentView.setBackground(new com.primmgram.ui.PageGround(Theme.key_windowBackgroundWhite, getResourceProvider()));
 
         final PointF tmpPoint = new PointF();
         iBlur3Capture = (canvas, position) -> {

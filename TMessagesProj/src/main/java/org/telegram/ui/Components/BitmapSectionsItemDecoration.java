@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-01: the water floor between section cards in the Water style.
 /*
  * This is the source code of Telegram for Android v. 5.x.x
  * It is licensed under GNU GPL v. 2 or later.
@@ -62,6 +63,7 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
     private int bitmapSize;
     private float bitmapRadius = -1.0f;
     private boolean drawBackground;
+    private com.primmgram.ui.Water.Ground waterGround;
     private RecyclerListView.SectionsDrawingMode drawingMode;
     private float[] vertices = new float[VERTEX_FLOATS_PER_RECT * 16];
     private int[] vertexColors = new int[VERTEX_COLORS_PER_RECT * 16];
@@ -167,6 +169,14 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
         if (recyclerView != parent) return;
         updateBackgroundColor();
         if (!drawBackground) {
+            drawSectionsBackgrounds(canvas);
+            return;
+        }
+        if (com.primmgram.design.DesignEngine.isWater() && com.primmgram.ui.PageGround.isGrey(backgroundPaint.getColor())) {
+            // the floor of the sea lies under the whole list
+            canvas.drawRect(0.0f, 0.0f, parent.getWidth(), parent.getHeight(), backgroundPaint);
+            if (waterGround == null) waterGround = new com.primmgram.ui.Water.Ground();
+            waterGround.draw(canvas, parent, parent.getWidth(), parent.getHeight());
             drawSectionsBackgrounds(canvas);
             return;
         }

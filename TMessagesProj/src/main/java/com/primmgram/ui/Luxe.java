@@ -79,6 +79,28 @@ public final class Luxe {
             paint.setColor(0xffffffff);
         }
 
+        private Water.Light net;
+        private Water.Fill sea;
+
+        /** The Water style: a look into deep water, under the same light as the chats. */
+        private void water(Canvas canvas) {
+            if (sea == null) {
+                sea = new Water.Fill(false);
+                net = new Water.Light();
+                base = new LinearGradient(0, 0, width * .25f, height, 0xff12708d, 0xff042333, Shader.TileMode.CLAMP);
+            }
+            paint.setAlpha(255);
+            fill(canvas, base);
+            paint.setShader(null);
+            net.draw(canvas, null, width, height, 0xffb9f3ff, .5f, .62f);
+            sea.draw(canvas, 0, 0, width, height, .34f, dpf2(4), 0, .8f, 0x381fa9c9, 0x3062dbf4);
+            paint.setColor(0xffffffff);
+            for (int i = 0; i < 6; i++) {
+                Water.bubble(canvas, paint, width * ((i * 37 + 52) % 100) / 100f, height * (.2f + .13f * (i * 3 % 5)), dpf2(1.6f + i % 3 * 1.3f), 0xffd9f8ff, .8f);
+            }
+            paint.setColor(0xffffffff);
+        }
+
         private void fill(Canvas canvas, Shader shader) {
             paint.setShader(shader);
             canvas.drawRect(0, 0, width, height, paint);
@@ -91,6 +113,7 @@ public final class Luxe {
                 width = w;
                 height = h;
                 this.metal = metal;
+                sea = null;
                 base = new LinearGradient(0, 0, w * .7f, h, 0xff222126, 0xff0c0c0f, Shader.TileMode.CLAMP);
                 warm = new RadialGradient(w * .87f, h * .1f, Math.max(h * 1.35f, w * .5f), ColorUtils.setAlphaComponent(metal, 105),
                         ColorUtils.setAlphaComponent(metal, 0), Shader.TileMode.CLAMP);
@@ -101,7 +124,10 @@ public final class Luxe {
             canvas.clipPath(shape);
             canvas.translate(left, top);
             final boolean dots = DesignEngine.isNothing();
-            if (dots) {
+            final boolean water = DesignEngine.isWater();
+            if (water) {
+                water(canvas);
+            } else if (dots) {
                 dots(canvas);
             } else {
                 fill(canvas, base);
@@ -109,7 +135,7 @@ public final class Luxe {
                 fill(canvas, cold);
             }
             line.setShader(null);
-            for (int i = 0; i < (dots ? 0 : 7); i++) {
+            for (int i = 0; i < (dots || water ? 0 : 7); i++) {
                 line.setColor(ColorUtils.setAlphaComponent(metal, 34 - i * 4));
                 final float r = h * (.52f + i * .19f);
                 canvas.drawCircle(w - h * .5f, h * .5f, r, line);

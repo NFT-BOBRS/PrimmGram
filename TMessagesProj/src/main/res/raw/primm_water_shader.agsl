@@ -1,0 +1,46 @@
+// PrimmGram, GPL v2 or later. Rings on water, as a window seen from above: every crest bends the picture
+// under it and catches the light from the upper left.
+uniform shader img;
+uniform float2 size;
+uniform float unit;          // pixels in a dp
+uniform float4 drop0;        // x, y, radius of the front, height in pixels
+uniform float4 drop1;
+uniform float4 drop2;
+uniform float4 drop3;
+uniform float4 flow;         // sideways bend in pixels, phase, waves over the height, light
+
+// xy: shift of the picture, z: light
+float3 ring(float2 p, float4 drop) {
+    if (drop.w < 0.02) return float3(0.0);
+    float2 away = p - drop.xy;
+    float far = max(length(away), 1.0);
+    float2 out1 = away / far;
+    float x = (far - drop.z) / (30.0 * unit);
+    float packet = exp(-x * x * 0.9);
+    // crests are blunt near the place of the touch, where the slope has no direction
+    packet *= smoothstep(0.0, 14.0 * unit, far) * drop.w;
+    float turn = x * 4.6;
+    float slope = cos(turn) * packet;
+    return float3(out1 * slope, -dot(out1, float2(0.52, 0.85)) * slope);
+}
+
+half4 main(float2 p) {
+    float3 all = ring(p, drop0) + ring(p, drop1) + ring(p, drop2) + ring(p, drop3);
+    float2 shift = all.xy;
+    float light = all.z;
+    if (flow.x > 0.02) {
+        float down = p.y / size.y;
+        // still at the bars above and below, strongest in the middle
+        float hold = smoothstep(0.02, 0.3, down) * smoothstep(0.98, 0.7, down) * flow.x;
+        float a = 6.2831853 * flow.z * down - flow.y;
+        float b = 6.2831853 * flow.z * 0.63 * down + flow.y * 0.7 + p.x / size.x * 2.4;
+        shift += float2(sin(a) + 0.5 * sin(b), 0.45 * cos(a)) * hold;
+        light += (cos(a) + 0.5 * cos(b)) * hold * 0.35;
+    }
+    half4 color = img.eval(clamp(p + shift, float2(0.5), size - 0.5));
+    float gain = clamp(light / (7.0 * unit), -0.5, 0.5) * flow.w;
+    // added light is clear on dark screens, taken light on bright ones
+    color.rgb = gain > 0.0 ? color.rgb + (color.a - color.rgb) * half(gain * 0.55) + half3(0.02, 0.05, 0.06) * half(gain) * color.a
+                           : color.rgb * half(1.0 + gain * 0.34);
+    return half4(clamp(color.rgb, half3(0.0), half3(color.a)), color.a);
+}

@@ -10,13 +10,15 @@ public final class Studio {
 
     public enum Option {
         CORNER(1,2), SPEED(1,2), BLUR(1,2), WALL(0,4), SHAPE(0,2), FILL(0,2), EFFECT(0,4),
-        ORDER(0,1), ICON(0,2), HIDE(0,1), DOUBLE(0,2), MUSIC(0,1), PIXEL_WALL(4,4), DOT_WALL(4,4),
+        ORDER(0,1), ICON(0,2), HIDE(0,1), DOUBLE(0,2), MUSIC(0,1), PIXEL_WALL(4,4), DOT_WALL(4,4), WATER_WALL(4,4),
         /** Avatars from round (0) to square (100), and the look of switches: by style, iPhone, Android, previous. */
         AVATAR(0,100), SWITCH(0,3),
         /** The outline of avatars, see {@link AvatarForms.Form}; 0 leaves them to AVATAR. */
         FORM(0, AvatarForms.count() - 1),
         /** Liquid Glass: how much the edge bends the picture and how much of a rainbow it shows, in percent. */
-        BEND(60,100), RAINBOW(40,100);
+        BEND(60,100), RAINBOW(40,100),
+        /** Water: still (it only answers touches), waves, storm. */
+        WAVES(1,2);
 
         private final int initial, max;
         private volatile int cache = -1;
@@ -42,7 +44,7 @@ public final class Studio {
             write(e, value);
             e.apply();
             if (this == EFFECT) notifyEffects();
-            if (this == CORNER || this == SPEED || this == BLUR || this == SHAPE || this == FILL || this == WALL || this == PIXEL_WALL || this == DOT_WALL
+            if (this == CORNER || this == SPEED || this == BLUR || this == SHAPE || this == FILL || this == WALL || this == PIXEL_WALL || this == DOT_WALL || this == WATER_WALL || this == WAVES
                     || this == AVATAR || this == FORM || this == SWITCH || this == BEND || this == RAINBOW) DesignEngine.invalidate();
         }
     }
@@ -62,7 +64,8 @@ public final class Studio {
 
     /** The styles with a backdrop of their own remember it apart from the others. */
     private static Option wall(DesignSystem style) {
-        return style == DesignSystem.PIXEL ? Option.PIXEL_WALL : style == DesignSystem.NOTHING ? Option.DOT_WALL : Option.WALL;
+        return style == DesignSystem.PIXEL ? Option.PIXEL_WALL : style == DesignSystem.NOTHING ? Option.DOT_WALL
+                : style == DesignSystem.WATER ? Option.WATER_WALL : Option.WALL;
     }
 
     private static Option visual(int index, DesignSystem style) {

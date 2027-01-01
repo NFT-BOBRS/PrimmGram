@@ -92,6 +92,8 @@ public class SurfaceDrawable extends Drawable {
         shape.rewind();
         if (DesignEngine.isPixel()) {
             PixelArt.path(shape,rect.left,rect.top,rect.right,rect.bottom,dp(4),true,!topCornersOnly);
+        } else if (topCornersOnly && DesignEngine.isWater() && wave(r)) {
+            invalidateSelf();
         } else {
             for (int i=0;i<8;i++) corners[i] = topCornersOnly && i>=4 ? 0 : r;
             shape.addRoundRect(rect,corners,Path.Direction.CW);
@@ -102,6 +104,56 @@ public class SurfaceDrawable extends Drawable {
             if (light == null) light = new StyleFinish();
             light.draw(canvas,shape,rect.left,rect.top,rect.right,rect.bottom,DesignEngine.system(),alpha/2);
         }
+    }
+
+    private com.primmgram.design.WaterSurface surface;
+    private final RectF corner = new RectF();
+    private boolean shown;
+
+    @Override
+    public boolean setVisible(boolean visible, boolean restart) {
+        if (!visible) shown = false;
+        return super.setVisible(visible, restart);
+    }
+
+    /** Water: a sheet comes up with a wave on its upper edge, which then comes to rest. Returns false once it is flat. */
+    private boolean wave(float r) {
+        if (!MotionPolicy.animationsEnabled()) return false;
+        final long now = android.os.SystemClock.uptimeMillis();
+        if (!shown) {
+            shown = true;
+            surface = new com.primmgram.design.WaterSurface(40);
+            surface.advance(now);
+            surface.splash(.28f, .34f, 9);
+            surface.splash(.86f, .2f, -5);
+        }
+        if (surface == null || !surface.advance(now)) {
+            surface = null;
+            return false;
+        }
+        // the corners stay round; between them the edge follows the water, softly kept inside the room above the sheet
+        final float l = rect.left + r, span = rect.width() - 2 * r, top = rect.top, high = Math.max(dp(6), padding.top);
+        if (span <= 0) return false;
+        final com.primmgram.design.WaterSurface water = surface;
+        final int n = Math.max(8, Math.round(span / dp(7)));
+        shape.moveTo(rect.left, rect.bottom);
+        shape.lineTo(rect.left, top + r);
+        corner.set(rect.left, top, rect.left + 2 * r, top + 2 * r);
+        shape.arcTo(corner, 180, 90);
+        float px = l, py = top;
+        for (int i = 1; i <= n; i++) {
+            final float at = (float) i / n, calm = Math.min(1, 7 * Math.min(at, 1 - at));
+            final float x = l + span * at, y = top - high * (float) Math.tanh(water.at(at) * dp(26) / high) * calm * calm * (3 - 2 * calm);
+            shape.quadTo(px, py, (px + x) / 2, (py + y) / 2);
+            px = x;
+            py = y;
+        }
+        corner.set(rect.right - 2 * r, top, rect.right, top + 2 * r);
+        shape.lineTo(rect.right - r, top);
+        shape.arcTo(corner, 270, 90);
+        shape.lineTo(rect.right, rect.bottom);
+        shape.close();
+        return true;
     }
 
     private void drawShadow(Canvas canvas, float r) {

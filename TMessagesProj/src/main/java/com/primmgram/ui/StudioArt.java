@@ -17,6 +17,7 @@ import static com.primmgram.design.Studio.Option.*;
 /** Reusable, resolution-independent wallpaper. Also drives the Studio sample. */
 public final class StudioArt {
     private final DotArt.Sheet dots = new DotArt.Sheet();
+    private final Water.Depths sea = new Water.Depths();
     private final PixelWallpaper landscape = new PixelWallpaper();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path wave = new Path();
@@ -31,6 +32,11 @@ public final class StudioArt {
         float drift = depth ? (float) Math.sin((SystemClock.uptimeMillis()%16000) * Math.PI/8000) : 0;
         if (mode == 4 && DesignEngine.isNothing()) {
             dots.draw(c, w, h, Theme.isCurrentThemeDark());
+            return;
+        }
+        if (mode == 4 && DesignEngine.isWater()) {
+            sea.draw(c, host, w, h, Theme.isCurrentThemeDark());
+            if (host.canAnimate()) Water.next(host);
             return;
         }
         if (mode == 4) {

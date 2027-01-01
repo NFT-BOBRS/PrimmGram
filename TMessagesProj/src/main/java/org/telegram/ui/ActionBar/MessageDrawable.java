@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-01: the skin of a bubble knows its corner.
 /*
  * Modified for PrimmGram: under the Material 3 Expressive design system text bubbles have no tail
  * (see generateMaterialPath).
@@ -685,7 +686,7 @@ public class MessageDrawable extends Drawable {
         if (styled && paintToUse == null && !isSelected && overrideRoundRadius == 0
                 && overrideRounding <= 0 && p.getStyle() == Paint.Style.FILL) {
             if (skin == null) skin = new BubbleSkin();
-            skin.draw(canvas, p, path, DesignEngine.system(), finish, getColor(Theme.key_windowBackgroundWhiteBlueText),
+            skin.corner(isOut || !isTopNear ? rad : nearRad).draw(canvas, p, path, DesignEngine.system(), finish, getColor(Theme.key_windowBackgroundWhiteBlueText),
                     bounds.left + (isOut ? padding : dp(8)), bounds.top + padding,
                     bounds.right - (isOut ? dp(8) : padding), bounds.bottom - padding);
         } else {

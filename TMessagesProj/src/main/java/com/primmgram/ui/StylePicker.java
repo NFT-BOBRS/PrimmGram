@@ -35,6 +35,7 @@ public final class StylePicker extends LinearLayout {
             case PIXEL: return getString(R.string.PgPixel);
             case PRISM: return "Prism UI";
             case NOTHING: return "Nothing";
+            case WATER: return getString(R.string.PgWater);
             case LIQUID_GLASS: return getString(R.string.PrimmGlass);
             case CLASSIC: return getString(R.string.PrimmClassic);
             default: return getString(R.string.PrimmMaterial);
@@ -46,9 +47,9 @@ public final class StylePicker extends LinearLayout {
         setOrientation(VERTICAL);
         LinearLayout row = null;
         setPadding(dp(9), dp(4), dp(9), dp(10));
-        for (DesignSystem style : new DesignSystem[]{DesignSystem.MATERIAL3_EXPRESSIVE,
+        for (DesignSystem style : new DesignSystem[]{DesignSystem.WATER, DesignSystem.MATERIAL3_EXPRESSIVE,
                 DesignSystem.LIQUID_GLASS, DesignSystem.NOTHING, DesignSystem.PRISM, DesignSystem.CLASSIC, DesignSystem.PIXEL}) {
-            if (row == null || row.getChildCount() == 2) {
+            if (row == null || row.getChildCount() == 2 || style == DesignSystem.MATERIAL3_EXPRESSIVE) {
                 row = new LinearLayout(context);
                 addView(row, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
             }
@@ -130,7 +131,7 @@ public final class StylePicker extends LinearLayout {
             c.drawPath(border,brush);
             int save = c.save();
             c.clipPath(border);
-            scene.draw(c,style,w,dp(82),bg,accent,Theme.isCurrentThemeDark(),true);
+            scene.draw(c,this,style,w,dp(82),bg,accent,Theme.isCurrentThemeDark(),true);
             if (isPressed()) c.drawColor(ColorUtils.setAlphaComponent(ink,27));
             c.restoreToCount(save);
             if (isSelected() || isFocused()) {

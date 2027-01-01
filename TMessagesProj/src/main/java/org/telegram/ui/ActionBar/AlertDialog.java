@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-01: touches make rings in the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-28: the same for dialogs.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
@@ -2444,6 +2445,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
     @Override
     public boolean dispatchTouchEvent(@NonNull MotionEvent ev) {
         // closing: no second tap on a button
+        if (!isExiting() && getWindow() != null) com.primmgram.ui.WaterStage.touch(getWindow().getDecorView(), ev);
         return isExiting() || super.dispatchTouchEvent(ev);
     }
 

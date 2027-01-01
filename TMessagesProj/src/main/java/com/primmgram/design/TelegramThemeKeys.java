@@ -39,7 +39,7 @@ final class TelegramThemeKeys {
             key_windowBackgroundWhiteInputFieldActivated, key_chat_topPanelLine, key_chats_sentReadCheck, key_chat_outSentCheckRead,
             key_chat_outSentCheckReadSelected};
     final int[] onSignal = {key_chats_unreadCounterText, key_chat_messagePanelVoicePressed, key_chat_goDownButtonCounter};
-    /** The outgoing bubble is one grey; the gradients come from the accent colour of the theme. */
+    /** The outgoing bubble is one colour in the Nothing and Water palettes; the gradients come from the accent colour of the theme. */
     final int[] flat = {key_chat_outBubbleGradient1, key_chat_outBubbleGradient2, key_chat_outBubbleGradient3, key_chat_outBubbleGradientAnimated};
     /** Text, icons and lines on the outgoing bubble. */
     final int[] outContents;

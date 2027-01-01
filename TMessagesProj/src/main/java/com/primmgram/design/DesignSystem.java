@@ -22,7 +22,9 @@ public enum DesignSystem {
     PRISM("prism", true),
     PIXEL("pixel", true),
     /** Black, white and one red, with headings made of dots. */
-    NOTHING("nothing", true);
+    NOTHING("nothing", true),
+    /** Water: tabs, buttons and pages flow, on the clear surfaces of Liquid Glass. */
+    WATER("water", true);
 
     public final String id;
     private final boolean available;
@@ -34,7 +36,7 @@ public enum DesignSystem {
 
     /** Glass changes surface rendering over the same PrimmGram layout and colour system. */
     public boolean usesMaterialLayout() {
-        return this == MATERIAL3_EXPRESSIVE || this == LIQUID_GLASS || this == PRISM || this == PIXEL || this == NOTHING;
+        return this == MATERIAL3_EXPRESSIVE || this == LIQUID_GLASS || this == PRISM || this == PIXEL || this == NOTHING || this == WATER;
     }
 
     public boolean isAvailable() {

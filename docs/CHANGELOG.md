@@ -6,6 +6,25 @@ PrimmGram is an unofficial Telegram client based on Telegram for Android 13.5.0 
 
 Builds 7438 to 7441 were named 1.4 beta. They are part of 1.3.
 
+### Build 7443, 2027-01-01
+
+Tested: the code compiles, the unit tests pass, and the chat list, settings, profile, chat, mod pages, several of
+Telegram's own settings pages, the tab bar, bottom sheets and page changes were drawn on a test bench in the Water
+style, light and dark. Main screens or settings pages of the Material, Nothing and classic styles were drawn as well
+and look as before. **Not tested on a phone yet**, and the frame rate has not been measured.
+
+#### Added
+- A new design style, Water. Pages have a floor with moving light and bubbles, and rows lie on it as cards.
+- The tab bar holds water. It stands up under the chosen tab and runs to the next one as a wave.
+- Buttons, switches, sliders, loading indicators, chat bubbles and rows with unread messages are filled with water.
+- Pages open and close with a wave for an edge, also while a finger drags them. Bottom sheets come up with a wave.
+- Touches leave rings. On Android 13 and newer, if the phone is fast enough, they bend the picture. Elsewhere they
+  are drawn.
+- A choice of waves for this style: still, waves or storm.
+
+#### Changed
+- The water comes to rest a few seconds after the last touch to save battery. It stays still when animations are off.
+
 ### Build 7442, 2027-01-01
 
 #### Changed

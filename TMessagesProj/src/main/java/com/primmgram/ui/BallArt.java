@@ -52,6 +52,10 @@ public final class BallArt {
     public void toggle(Canvas canvas, float cx, float cy, BallMotion motion, Look look, int off, int on, int thumb, int background) {
         final float p = motion.position(), mix = Math.max(0, Math.min(1, p));
         final float e = motion.stretch(1);
+        if (DesignEngine.isWater()) {
+            vessel(canvas, cx, cy, motion, p, mix, e, off, on, background);
+            return;
+        }
         if (look == Look.IPHONE) {
             final float w = dpf2(44), h = dpf2(20), pad = dpf2(1.7f), ballW = dpf2(25), ballH = h - 2 * pad;
             track.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
@@ -83,6 +87,40 @@ public final class BallArt {
             fill.setColor(ColorUtils.blendARGB(off, thumb, mix));
             canvas.drawRoundRect(ball, ball.height() / 2, ball.height() / 2, fill);
         }
+    }
+
+    private Water.Fill water;
+    private StyleFinish drop;
+
+    /** Water: a glass tube that fills up as it is switched on, and a drop that runs in it. */
+    private void vessel(Canvas canvas, float cx, float cy, BallMotion motion, float p, float mix, float e, int off, int on, int background) {
+        if (water == null) {
+            water = new Water.Fill(false);
+            drop = new StyleFinish();
+        }
+        final float w = dpf2(44), h = dpf2(24), pad = dpf2(3), size = h - 2 * pad;
+        track.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
+        fill.setColor(ColorUtils.blendARGB(background, off, .26f));
+        canvas.drawRoundRect(track, h / 2, h / 2, fill);
+        if (mix > 0) {
+            clip.rewind();
+            clip.addRoundRect(track, h / 2, h / 2, Path.Direction.CW);
+            canvas.save();
+            canvas.clipPath(clip);
+            // full water leans after the drop while it runs
+            canvas.rotate(Math.max(-14, Math.min(14, -motion.speed() * 2.4f)), cx, cy);
+            water.draw(canvas, track.left - h, track.top - h, track.right + h, track.bottom + h, (h + h * 1.24f * mix) / (3 * h), dpf2(1.8f) * (1 - mix * mix),
+                    p * 7, 0, on, ColorUtils.setAlphaComponent(on, 120));
+            canvas.restore();
+        }
+        drop.round(canvas, track.left, track.top, track.right, track.bottom, h / 2, com.primmgram.design.DesignSystem.WATER, 120);
+        final float swell = 1 + .16f * motion.hold();
+        place(track.left + pad + size / 2 + (w - 2 * pad - size) * p, cy, size * swell * (1 + 1.5f * e), size * swell / (1 + e));
+        fill.setColor(ColorUtils.blendARGB(ColorUtils.blendARGB(off, background, .12f), 0xffffffff, mix));
+        fill.setShadowLayer(dpf2(2), 0, dpf2(.8f), 0x38000000);
+        canvas.drawRoundRect(ball, ball.height() / 2, ball.height() / 2, fill);
+        fill.clearShadowLayer();
+        drop.round(canvas, ball.left, ball.top, ball.right, ball.bottom, ball.height() / 2, com.primmgram.design.DesignSystem.WATER, 210);
     }
 
     /** The ball of a slider on a thin track that has already been drawn between the given edges. */

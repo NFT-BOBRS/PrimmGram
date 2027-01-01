@@ -74,9 +74,9 @@ public final class DesignSettings {
         }
     }
 
-    /** The Nothing style is black and white until told otherwise, so it remembers its own choice of colours. */
+    /** Nothing is black and white and Water is blue until told otherwise, so they remember their own choice of colours. */
     static String sourceKey(DesignSystem style) {
-        return style == DesignSystem.NOTHING ? "color_source_nothing" : "color_source";
+        return style == DesignSystem.NOTHING ? "color_source_nothing" : style == DesignSystem.WATER ? "color_source_water" : "color_source";
     }
 
     public static ColorSource colorSource() {

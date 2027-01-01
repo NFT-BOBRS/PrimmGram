@@ -648,4 +648,11 @@
     <string name="PgRoundShapes">Shapes for video messages</string>
     <string name="PgRoundShapesHint">Circle, squircle, hexagon and heart are switched while you record. Recipients need a recent Telegram: older versions show a circle. Two cameras in one video appear when Telegram turns them on for the account and the phone can run both at once.</string>
     <string name="PgRoundTwoCameras">Two cameras</string>
+    <string name="PgWater">Water</string>
+    <string name="PgWaterInfo">Tabs, buttons and pages flow, and a tap leaves rings on the screen. On Android 13 and a phone that is fast enough the rings really bend the picture; on others they are drawn.</string>
+    <string name="PgWaves">Waves</string>
+    <string name="PgWavesList">Still,Waves,Storm</string>
+    <string name="PgWavesInfo">Still water moves only when you touch it. In waves and storms it moves while you use the phone and comes to rest a few seconds later to save the battery. In a storm the finger also leaves a wake.</string>
+    <string name="PgColorWater">Lagoon</string>
+    <string name="PgWallWater">Depths</string>
 </resources>

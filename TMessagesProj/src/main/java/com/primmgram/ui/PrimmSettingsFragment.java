@@ -5,8 +5,6 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
-import android.graphics.Paint;
-import android.graphics.Path;
 import android.util.SparseArray;
 import android.view.View;
 
@@ -43,26 +41,7 @@ public abstract class PrimmSettingsFragment extends UniversalFragment {
         list.setSectionsDrawBackground(true);
         if (!DesignEngine.hasCustomButtons()) return;
 
-        // Follow the list's animated bounds and open joins, including partially visible groups.
-        final Path path = new Path();
-        final float[] corners = new float[8];
-        final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final StyleFinish finish = new StyleFinish();
-        list.setSectionsBackgroundDrawer((canvas, box, top, bottom, alpha) -> {
-            if (box.isEmpty() || alpha <= 0) return;
-            path.rewind();
-            if (DesignEngine.isPixel()) {
-                PixelArt.path(path,box.left,box.top,box.right,box.bottom,dp(4),top>0,bottom>0);
-            } else {
-                for (int i=0;i<8;i++) corners[i] = i<4 ? top : bottom;
-                path.addRoundRect(box,corners,Path.Direction.CW);
-            }
-            fill.setColor(Theme.multAlpha(Theme.getColor(Theme.key_windowBackgroundWhite),alpha));
-            canvas.drawPath(path,fill);
-            if (top > 0 && bottom > 0) {
-                finish.draw(canvas,path,box.left,box.top,box.right,box.bottom,DesignEngine.system(),Math.round(78*alpha));
-            }
-        });
+        list.setSectionsBackgroundDrawer(new SectionCard(null)::draw);
     }
 
     private static boolean isRow(int type) {
@@ -78,6 +57,7 @@ public abstract class PrimmSettingsFragment extends UniversalFragment {
         if (actionBar != null && !useSimpleActionBar()) {
             // One sheet from the title down, without a coloured band on top.
             ThemeBind.backgroundColor(actionBar, Theme.key_windowBackgroundGray);
+            PageGround.under(actionBar);
             actionBar.setCastShadows(false);
         }
         listView.setPadding(0, dp(6), 0, dp(12));

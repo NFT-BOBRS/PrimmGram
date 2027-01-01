@@ -10,7 +10,9 @@ public final class BallMotion {
     public enum Look {
         IPHONE(380, .8f, 1.5f, true), ANDROID(800, .6f, 28 / 24f, false),
         /** The selection of the tab bar: quick, with hardly any bounce. */
-        TAB(700, .84f, 1, true);
+        TAB(700, .84f, 1, true),
+        /** Water: heavier, and it runs past its place before it comes to rest. */
+        WATER(300, .58f, 1, true);
 
         public final float force, soft, pressed;
         public final boolean glass;
@@ -87,6 +89,11 @@ public final class BallMotion {
 
     public float target() {
         return to;
+    }
+
+    /** Places per second. */
+    public float speed() {
+        return speed;
     }
 
     /** 0 at rest, 1 under the finger; may pass both slightly while the spring settles. */

@@ -36,6 +36,10 @@ public final class StyleGeometry {
             case NOTHING:
                 b = Math.min(r, 4 * unit);
                 break;
+            case WATER:
+                // a drop: round everywhere but at its tip
+                b = Math.min(r, 2 * unit);
+                break;
         }
         if (below || buttons) b = near;
         if (buttons) d = near;
@@ -50,6 +54,7 @@ public final class StyleGeometry {
             case PIXEL: return 0;
             case CLASSIC: return height * .23f;
             case NOTHING:
+            case WATER:
             case LIQUID_GLASS: return height * .5f;
             case PRISM: return height * .31f;
             default: return Math.min(height * .5f, material);

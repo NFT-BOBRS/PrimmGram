@@ -134,6 +134,36 @@ public final class ColorScheme {
         return s;
     }
 
+    public static final int LAGOON = 0xff1fa9c9;
+
+    /** Deep water by night, a shallow lagoon by day. */
+    public static ColorScheme water(boolean dark) {
+        final double hue = ColorMath.hue(LAGOON);
+        final ColorScheme s = new ColorScheme(dark, true, false,
+            new TonalPalette(hue, 40),
+            new TonalPalette(hue, 20),
+            new TonalPalette(hue - 50, 30),
+            new TonalPalette(hue, 7),
+            new TonalPalette(hue, 12),
+            new TonalPalette(ERROR_HUE, CHROMA_ERROR));
+        s.set(ColorRole.PRIMARY, dark ? 0xff62dbf4 : 0xff006a86);
+        s.set(ColorRole.ACCENT, dark ? 0xff74e2f8 : 0xff006580);
+        s.set(ColorRole.ON_PRIMARY, dark ? 0xff00303c : 0xffffffff);
+        s.set(ColorRole.PRIMARY_CONTAINER, dark ? 0xff0c4d63 : 0xffb0e6f6);
+        s.set(ColorRole.ON_PRIMARY_CONTAINER, dark ? 0xffd9f7ff : 0xff00222c);
+        s.set(ColorRole.SURFACE_CONTAINER_LOWEST, dark ? 0xff010b12 : 0xffffffff);
+        s.set(ColorRole.SURFACE, dark ? 0xff03121c : 0xfff0f9fc);
+        s.set(ColorRole.SURFACE_CONTAINER_LOW, dark ? 0xff071b27 : 0xffe6f4f9);
+        s.set(ColorRole.SURFACE_CONTAINER, dark ? 0xff0a2331 : 0xffdbeff6);
+        s.set(ColorRole.SURFACE_CONTAINER_HIGH, dark ? 0xff0f2d3e : 0xffcfe8f1);
+        s.set(ColorRole.SURFACE_CONTAINER_HIGHEST, dark ? 0xff173b4f : 0xffc1dfea);
+        s.set(ColorRole.ON_SURFACE, dark ? 0xffe7f6fb : 0xff092129);
+        s.set(ColorRole.ON_SURFACE_VARIANT, dark ? 0xffa5c4d0 : 0xff3d5c68);
+        s.set(ColorRole.OUTLINE, dark ? 0xff61818e : 0xff6a8792);
+        s.set(ColorRole.OUTLINE_VARIANT, dark ? 0xff173341 : 0xffc5dee7);
+        return s;
+    }
+
     private void set(ColorRole role, int color) {
         colors[role.ordinal()] = color;
     }

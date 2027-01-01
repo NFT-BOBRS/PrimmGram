@@ -64,6 +64,7 @@ public class StudioActivity extends PrimmSettingsFragment {
     /** The last backdrop is drawn in the manner of the style: peaks, or dots with Nothing. */
     private static String[] wallNames(Option option, String[] names) {
         if (option == DOT_WALL) names[names.length - 1] = getString(R.string.PgWallDots);
+        if (option == WATER_WALL) names[names.length - 1] = getString(R.string.PgWallWater);
         return names;
     }
 

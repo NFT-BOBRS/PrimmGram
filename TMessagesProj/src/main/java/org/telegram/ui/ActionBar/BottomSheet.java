@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-01: touches make rings in the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-28: sheets are not thrown forward by a slow frame.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
@@ -2182,6 +2183,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
         if (dismissed) {
             return false;
         }
+        if (getWindow() != null) com.primmgram.ui.WaterStage.touch(getWindow().getDecorView(), ev);
         return super.dispatchTouchEvent(ev);
     }
 

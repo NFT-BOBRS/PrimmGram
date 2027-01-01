@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-01: the tab bar holds water in the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-15 to 2026-12-24: one selection for the whole bar that slides between the tabs,
 // follows a finger and becomes a lens in the glass styles.
 
@@ -358,6 +359,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
     // PrimmGram: one selection for the whole bar
 
     private final TabSelector selector = new TabSelector();
+    private final com.primmgram.ui.WaterBar water = new com.primmgram.ui.WaterBar();
     private boolean ownSelector;
 
     /** The selected tab when the bar draws the selection itself, else null (Classic, Pixel). */
@@ -389,6 +391,11 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
         final boolean glass = DesignEngine.isGlass();
         final float tabWidth = getInterpolatedWidthByX(x, this);
+        if (DesignEngine.isWater()) {
+            water.draw(canvas, this, x, tabWidth, follow || dragging, resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark());
+            super.dispatchDraw(canvas);
+            return;
+        }
         final boolean moving = selector.update(x, getWidth(), tabWidth, follow);
         final int color;
         if (glass) {
@@ -446,6 +453,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             dragFrom = dragOver = selectorTab();
             dragAllowed = dragFrom != null;
             selector.setPressed(dragAllowed && findChildUnder(this, dragDownX, dragDownY) == dragFrom);
+            water.setPressed(dragAllowed);
             invalidate();
         } else if (action == MotionEvent.ACTION_MOVE && dragAllowed && !dragging) {
             final float dx = Math.abs(ev.getX() - dragDownX), dy = Math.abs(ev.getY() - dragDownY);
@@ -483,6 +491,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
         dragging = dragAllowed = false;
         dragFrom = dragOver = null;
         selector.setPressed(false);
+        water.setPressed(false);
         invalidate();
         if (dragged && over != from) {
             // the click selects the tab again if its page can open now

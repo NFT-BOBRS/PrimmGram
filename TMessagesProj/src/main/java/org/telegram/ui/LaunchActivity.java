@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-01: water follows touches in the Water style.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -9681,6 +9682,20 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     private class ActivityContentLayout extends FrameLayout {
         public ActivityContentLayout(@NonNull Context context) {
             super(context);
+        }
+
+        // PrimmGram: the Water style
+
+        @Override
+        protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+            super.onLayout(changed, left, top, right, bottom);
+            if (changed) com.primmgram.ui.WaterStage.attach(this);
+        }
+
+        @Override
+        public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+            com.primmgram.ui.WaterStage.touch(this, ev);
+            return super.dispatchTouchEvent(ev);
         }
 
         @Override

@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-01: a page comes and goes with a wave for an edge in the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-28: longer, steadier screen transitions; the screen below follows the back swipe.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
@@ -1207,6 +1208,20 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     private final AnimatedFloat hasSheetsAnimator = new AnimatedFloat(this, 280, CubicBezierInterpolator.EASE_OUT_QUINT);
 
 
+    // PrimmGram, the Water style: the page on top has a wave for an edge
+    private final com.primmgram.ui.WaterEdge waterEdge = new com.primmgram.ui.WaterEdge();
+    private View waterPage;
+    private boolean waterLeaves;
+    private float waterAt;
+    private final int[] waterPlace = new int[2];
+
+    private float waterFinger() {
+        final float y = com.primmgram.ui.WaterStage.lastTouchY();
+        if (y < 0) return -1;
+        getLocationOnScreen(waterPlace);
+        return y - waterPlace[1];
+    }
+
     @Override
     protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
         if (drawerLayoutContainer != null && drawerLayoutContainer.isDrawCurrentPreviewFragmentAbove()) {
@@ -1235,7 +1250,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             bottomSheetTabsClip.clip(canvas, withShadow, isKeyboardVisible, getWidth(), (int) getY() + getHeight(), 1.0f);
             withShadow = false;
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !isSheet && (translationX != 0 || overrideWidthOffset != -1)) {
+        final boolean waterSwipe = translationX > 0 && !isSheet && !newBackTransitions() && !isTransitionAnimationInProgress() && !inPreviewMode
+                && com.primmgram.ui.WaterEdge.on();
+        final boolean wave = waterSwipe && child == containerView || child == waterPage && isTransitionAnimationInProgress();
+        if (waterSwipe) {
+            if (child == containerViewBack) clipRight = Math.min(width + getPaddingLeft(), clipRight + dp(150));
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !isSheet && (translationX != 0 || overrideWidthOffset != -1)) {
             if (child == containerView) {
                 final WindowInsets insets = getRootWindowInsets();
                 if (insets != null) {
@@ -1301,8 +1321,20 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         if ((inPreviewMode || transitionAnimationPreviewMode) && child == containerView) {
             drawPreviewDrawables(canvas, containerView);
         }
+        if (wave) {
+            if (waterSwipe) {
+                waterEdge.place(translationX, width, getHeight(), waterFinger(), 1, translationX / dpf2(95) + com.primmgram.ui.Water.seconds());
+            } else {
+                waterEdge.place(width * waterAt, width, getHeight(), waterFinger(), waterLeaves ? 1 : -1, waterAt * 1.6f);
+            }
+            waterEdge.drawWater(canvas);
+            waterEdge.clip(canvas);
+        }
         final boolean result = super.drawChild(canvas, child, drawingTime);
         canvas.restoreToCount(restoreCount);
+        if (wave) {
+            waterEdge.drawCrest(canvas);
+        }
 
         if (translationX != 0 || overrideWidthOffset != -1) {
             int widthOffset = overrideWidthOffset != -1 ? overrideWidthOffset : width - translationX;
@@ -1954,6 +1986,10 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         // the moving screen is drawn once and then only shifted and faded
         final View moving = open ? containerView : containerViewBack;
         if (animate && !preview) moving.setLayerType(LAYER_TYPE_HARDWARE, null);
+        final boolean wave = animate && !preview && com.primmgram.ui.WaterEdge.on();
+        waterPage = wave ? moving : null;
+        waterLeaves = !open;
+        waterAt = open ? 1 : 0;
         com.primmgram.ui.MotionPolicy.moving(this, animate);
         animationRunnable = new android.view.Choreographer.FrameCallback() {
             private long started = -1;
@@ -2005,7 +2041,13 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 } else {
                     interpolated = decelerateInterpolator.getInterpolation(animationProgress);
                 }
-                if (open) {
+                if (wave) {
+                    final float went = com.primmgram.ui.WaterEdge.EASE.getInterpolation(animationProgress);
+                    waterAt = open ? 1 - went : went;
+                    moving.setAlpha(1);
+                    moving.setTranslationX(dp(40) * waterAt);
+                    invalidate();
+                } else if (open) {
                     float clampedInterpolated = MathUtils.clamp(interpolated, 0, 1);
                     // PrimmGram: solid well before it stands still, so the two screens do not mix for long
                     containerView.setAlpha(preview ? clampedInterpolated : Math.min(1f, clampedInterpolated * 1.6f));
@@ -2046,6 +2088,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     clock.postFrameCallback(this);
                 } else {
                     animationRunnable = null;
+                    waterPage = null;
                     com.primmgram.ui.MotionPolicy.moving(ActionBarLayout.this, false);
                     onAnimationEndCheck(false);
                 }

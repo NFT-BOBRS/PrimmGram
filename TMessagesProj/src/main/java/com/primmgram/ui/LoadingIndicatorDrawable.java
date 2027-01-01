@@ -82,6 +82,10 @@ public class LoadingIndicatorDrawable extends Drawable implements Animatable {
         }
         final float radius = size / 2f * INDICATOR_FRACTION * (contained ? 0.85f : 1f);
 
+        if (DesignEngine.isWater()) {
+            drawVessel(canvas, cx, cy, radius);
+            return;
+        }
         final ShapeMath.Shape[] seq = ShapeMath.LOADING_SEQUENCE;
         if (!running || !animationsEnabled()) {
             ExpressiveShapeDrawable.buildPath(path, buffer, seq[1], seq[1], 0, cx, cy, radius, 0);
@@ -100,6 +104,35 @@ public class LoadingIndicatorDrawable extends Drawable implements Animatable {
         ExpressiveShapeDrawable.buildPath(path, buffer, from, to, p, cx, cy, radius, rotation);
         canvas.drawPath(path, indicatorPaint);
         invalidateSelf();
+    }
+
+    private Water.Fill water;
+    private final Paint vesselPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    /** Water: a round vessel in which the water rocks and rises and falls. */
+    private void drawVessel(Canvas canvas, float cx, float cy, float radius) {
+        if (water == null) water = new Water.Fill(false);
+        final boolean moves = running && animationsEnabled();
+        final float t = moves ? (SystemClock.elapsedRealtime() - startTime) / 1000f * Math.max(.25f, DesignEngine.motion().speed) : 0;
+        final int color = indicatorPaint.getColor(), alpha = indicatorPaint.getAlpha();
+        final float wall = Math.max(1, radius * .11f), inner = radius - wall * 1.9f;
+        vesselPaint.setColorFilter(indicatorPaint.getColorFilter());
+        vesselPaint.setStyle(Paint.Style.STROKE);
+        vesselPaint.setStrokeWidth(wall);
+        vesselPaint.setColor(color);
+        vesselPaint.setAlpha(alpha * 2 / 5);
+        canvas.drawCircle(cx, cy, radius - wall / 2, vesselPaint);
+        canvas.save();
+        path.rewind();
+        path.addCircle(cx, cy, inner, Path.Direction.CW);
+        canvas.clipPath(path);
+        canvas.rotate(9 * (float) Math.sin(t * 2.9f), cx, cy);
+        final float level = .52f + .17f * (float) Math.sin(t * 1.7f);
+        water.tint(indicatorPaint.getColorFilter());
+        water.draw(canvas, cx - inner * 1.2f, cy - inner, cx + inner * 1.2f, cy + inner * 1.25f, level, inner * .17f, t * 3.4f, 0,
+                color, androidx.core.graphics.ColorUtils.setAlphaComponent(color, alpha * 2 / 5));
+        canvas.restore();
+        if (moves) invalidateSelf();
     }
 
     @Override

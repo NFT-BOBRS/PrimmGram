@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-01: the water floor of the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-28: the profile photo has the chosen form.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
@@ -1358,6 +1359,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
         }
 
+        private com.primmgram.ui.Water.Ground waterGround;
         private boolean hasColorById;
         private final AnimatedFloat hasColorAnimated = new AnimatedFloat(this, 350, CubicBezierInterpolator.EASE_OUT_QUINT);
         public int color1, color2;
@@ -1500,6 +1502,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 final float progressToGradient = (playProfileAnimation == 0 ? 1f : avatarAnimationProgress) * hasColorAnimated.set(hasColorById);
                 if (progressToGradient < 1) {
                     canvas.drawRect(0, 0, getMeasuredWidth(), y1, paint);
+                    if (!capturing && com.primmgram.design.DesignEngine.isWater() && com.primmgram.ui.PageGround.isGrey(currentColor) && fragmentView != null) {
+                        // the floor of the page goes on behind the avatar
+                        if (waterGround == null) waterGround = new com.primmgram.ui.Water.Ground();
+                        canvas.save();
+                        canvas.clipRect(0, 0, getMeasuredWidth(), y1);
+                        waterGround.draw(canvas, this, getMeasuredWidth(), fragmentView.getMeasuredHeight());
+                        canvas.restore();
+                    }
                 }
                 if (progressToGradient > 0) {
                     backgroundPaint.setAlpha((int) (0xFF * progressToGradient));
@@ -3192,7 +3202,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 grayPaint.setColor(Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundGray), Math.min(1f, transition)));
                 canvas.drawRect(0, 0, getMeasuredWidth(), getMeasuredHeight(), grayPaint);
+                if (com.primmgram.design.DesignEngine.isWater()) {
+                    if (waterGround == null) waterGround = new com.primmgram.ui.Water.Ground();
+                    waterGround.draw(canvas, this, getMeasuredWidth(), getMeasuredHeight(), Math.min(1f, transition));
+                }
             }
+
+            private com.primmgram.ui.Water.Ground waterGround;
 
             @Override
             public boolean hasOverlappingRendering() {

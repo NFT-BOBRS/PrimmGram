@@ -269,8 +269,10 @@ public final class PrimmSlider extends View {
         final float over = Math.max(0, Math.max(-motion.position(), motion.position() - 1)) / OVERSHOOT;
         final float thick = h * (1 - .3f * Math.min(1, over));
 
+        final boolean wet = DesignEngine.isWater();
         paint.setColor(rest);
-        track(canvas, left, right, y, h, pixel);
+        if (!wet) track(canvas, left, right, y, h, pixel);
+        else tube(canvas, left, right, x, y, rest, fill, rtl);
         if (count <= 11) {
             paint.setColor(ColorUtils.blendARGB(background, main, .3f));
             for (int i = 1; i < count - 1; i++) {
@@ -278,7 +280,9 @@ public final class PrimmSlider extends View {
             }
         }
         paint.setColor(fill);
-        if (rtl) track(canvas, x, Math.max(right, x), y, thick, pixel);
+        if (wet) {
+            // the tube is filled already
+        } else if (rtl) track(canvas, x, Math.max(right, x), y, thick, pixel);
         else track(canvas, Math.min(left, x), x, y, thick, pixel);
         if (pixel) {
             float s = dp(9), px = Math.round(x / dp(2)) * dp(2);
@@ -298,6 +302,31 @@ public final class PrimmSlider extends View {
         if (title != null) drawTitle(canvas, main, accent, rtl);
         else drawNames(canvas, main, accent, left, right, rtl);
         if (motion.running()) postInvalidateOnAnimation();
+        else if (wet) Water.next(this);
+    }
+
+    private Water.Fill water;
+    private final android.graphics.Path shape = new android.graphics.Path();
+    private final StyleFinish glass = new StyleFinish();
+
+    /** Water: a tube that is full up to the ball, with waves on top. */
+    private void tube(Canvas canvas, float left, float right, float x, float y, int rest, int fill, boolean rtl) {
+        final float half = dpf2(6.5f), l = left - half, r = right + half;
+        if (water == null) water = new Water.Fill(false);
+        canvas.drawRoundRect(l, y - half, r, y + half, half, half, paint);
+        final float a = rtl ? Math.min(x, r) : l, b = rtl ? r : Math.max(x, l);
+        if (b - a > 1) {
+            shape.rewind();
+            shape.addRoundRect(a, y - half, b, y + half, half, half, android.graphics.Path.Direction.CW);
+            canvas.save();
+            canvas.clipPath(shape);
+            // the water leans back while the ball is pulled along
+            canvas.rotate(Math.max(-3, Math.min(3, -motion.speed() * 1.2f)), (a + b) / 2, y);
+            water.draw(canvas, l, y - half * 2, r, y + half * 2, .66f, dpf2(1.9f), Water.seconds() * 1.4f + motion.position() * 9, 0,
+                    fill, ColorUtils.setAlphaComponent(fill, 110));
+            canvas.restore();
+        }
+        glass.round(canvas, l, y - half, r, y + half, half, com.primmgram.design.DesignSystem.WATER, 130);
     }
 
     private void track(Canvas canvas, float left, float right, float y, float h, boolean pixel) {

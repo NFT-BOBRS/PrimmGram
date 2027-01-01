@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-01: icon tiles of the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-28: grey icon tiles in the Nothing style.
 // Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-26: grouped sections, mod settings card, one metal for the icon tiles, profile style, current song and scroll title, the own phone number can be hidden.
 // Modified for PrimmGram (unofficial client), 2026-12-15: dedicated mod settings;
@@ -1520,6 +1521,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                         pixelFill = dark ? 0xff242424 : 0xffeeeeee;
                         tonal = new LinearGradient(0, 0, dp(40), dp(40), pixelFill, pixelFill, Shader.TileMode.CLAMP);
                         materialIconColor = dark ? 0xffffffff : 0xff0d0d0d;
+                        invalidateSelf();
+                        return;
+                    }
+                    if (DesignEngine.isWater()) {
+                        tonal = new LinearGradient(0, 0, dp(12), dp(40), dark ? 0xff14627c : 0xffd6f4fc, dark ? 0xff0a3345 : 0xff9fdcee, Shader.TileMode.CLAMP);
+                        pixelFill = dark ? 0xff0f4a60 : 0xffbbe8f5;
+                        materialIconColor = dark ? 0xffb6f1ff : 0xff00566c;
                         invalidateSelf();
                         return;
                     }

@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-01: chat rows of the Water style.
 /*
  * This is the source code of Telegram for Android v. 1.3.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -196,6 +197,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private boolean washRtl;
 
     private com.primmgram.ui.StyleFinish rowLight;
+    private com.primmgram.ui.Water.Fill rowWater;
+    private Path rowShape;
 
     private boolean drawPrimmRow(Canvas canvas) {
         if (!isDialogCell || isTopic || currentDialogFolderId != 0
@@ -242,7 +245,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             primmRowPaint.setShader(primmWash);
         }
         // The own palette lays a plain chat on the same card as the settings, not on a grey veil.
-        boolean card = !accented && com.primmgram.design.DesignEngine.isSignature() && !com.primmgram.design.DesignEngine.isGlass();
+        final boolean water = com.primmgram.design.DesignEngine.isWater();
+        boolean card = !accented && com.primmgram.design.DesignEngine.isSignature() && (water || !com.primmgram.design.DesignEngine.isGlass());
         primmRowPaint.setColor(card ? ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider), Math.round(255 * lift))
                 : ColorUtils.setAlphaComponent(tint, Math.round(state.alpha * lift)));
         float inset = dp(6);
@@ -253,6 +257,20 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         float padding = AndroidUtilities.dpf2(2.25f);
         canvas.drawRoundRect(inset, padding, getWidth() - inset, bottom - padding, radius, radius, primmRowPaint);
         primmRowPaint.setShader(null);
+        if (water && unread && !isCounterMuted() && lift > 0) {
+            // what has not been read yet stands in the row like water in a vessel
+            if (rowWater == null) {
+                rowWater = new com.primmgram.ui.Water.Fill(false);
+                rowShape = new Path();
+            }
+            rowShape.rewind();
+            rowShape.addRoundRect(inset, padding, getWidth() - inset, bottom - padding, radius, radius, Path.Direction.CW);
+            canvas.save();
+            canvas.clipPath(rowShape);
+            rowWater.draw(canvas, inset, padding, getWidth() - inset, bottom - padding, .36f, dp(2.6f), 0, currentDialogId % 628 / 100f,
+                    ColorUtils.setAlphaComponent(primary, Math.round(34 * lift)), ColorUtils.setAlphaComponent(primary, Math.round(24 * lift)));
+            canvas.restore();
+        }
         if (com.primmgram.design.DesignEngine.isGlass()) {
             if (rowLight == null) rowLight = new com.primmgram.ui.StyleFinish();
             rowLight.round(canvas,inset,padding,getWidth()-inset,bottom-padding,radius,

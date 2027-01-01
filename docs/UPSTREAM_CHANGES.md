@@ -274,7 +274,7 @@ All changes in this table were made on 2026-12-24.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | Lens width, tint and rim light of the glass styles |
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | The main tab bar draws the selection; accent icon in Liquid Glass |
 | `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | One selection for the whole bar, dragged by a finger, a lens in the glass styles |
-| `gradle.properties` | Version 1.3-beta, build 7442 |
+| `gradle.properties` | Version 1.3-beta, build 7443 |
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,
@@ -423,3 +423,22 @@ the voice mask works in `AudioCapture.java` and `RoundVideoCodecRecorder.java`.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java` | 2027-01-01 | Dark signs on light recording buttons |
 | `TMessagesProj/src/main/java/org/telegram/ui/VoiceLive/VoiceFieldOverlay.java` | 2027-01-01 | A dark check mark on a light button |
 | `TMessagesProj/src/main/res/values-ru/strings.xml` | 2027-01-01 | Russian texts for the SIM check at login |
+
+## 2027-01-01: the Water style
+
+| File | Date | Change |
+|---|---|---|
+| `TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java` | 2027-01-01 | The light and the rings of the Water style over the window; touches reach them |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java` | 2027-01-01 | Touches make rings in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java` | 2027-01-01 | Touches make rings in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java` | 2027-01-01 | A page comes and goes with a wave for an edge in the Water style, also under the finger |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java` | 2027-01-01 | The skin of a bubble knows its corner |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java` | 2027-01-01 | Pages have the water floor under them in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | 2027-01-01 | The tab bar holds water in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java` | 2027-01-01 | Section cards of their own and a stir when scrolling in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/BitmapSectionsItemDecoration.java` | 2027-01-01 | The water floor between section cards in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java` | 2027-01-01 | Icon tiles of the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java` | 2027-01-01 | Chat rows as cards in the Water style; unread ones hold water |
+| `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java` | 2027-01-01 | The backdrop of the Water style, also behind the glass |
+| `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java` | 2027-01-01 | The water floor and a header with a wavy edge in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java` | 2027-01-01 | The water floor of the Water style, also behind the avatar |

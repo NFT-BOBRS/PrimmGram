@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-01: pages have water under them in the Water style.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -323,6 +324,7 @@ public abstract class BaseFragment {
             }
         }
 
+        if (resourceProvider == null) com.primmgram.ui.PageGround.under(view);
         onViewCreated(view);
         return view;
     }
