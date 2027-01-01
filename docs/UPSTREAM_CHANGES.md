@@ -1,6 +1,9 @@
 # Changes to upstream Telegram files
 
-PrimmGram is based on Telegram for Android **13.4.6 (7421)**, upstream commit
+PrimmGram is based on Telegram for Android **13.5.0 (7494)**, upstream commit
+[`6121048`](https://github.com/TelegramMessenger/Telegram-Android/commit/6121048fa20114a8a44534ffad0758a5587be63d),
+since 2027-01-01. It was applied on top of PrimmGram in one commit, together with the changes listed under that date.
+Before that the base was 13.4.6 (7421), upstream commit
 [`4a0740d`](https://github.com/TelegramMessenger/Telegram-Android/commit/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7),
 imported unmodified in its own commit. This file lists every upstream file PrimmGram changes,
 as required by GPL v2 §2(a) and to make future upstream merges predictable. Each modified file
@@ -271,7 +274,7 @@ All changes in this table were made on 2026-12-24.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | Lens width, tint and rim light of the glass styles |
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | The main tab bar draws the selection; accent icon in Liquid Glass |
 | `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | One selection for the whole bar, dragged by a finger, a lens in the glass styles |
-| `gradle.properties` | Version 1.4-beta, build 7440 |
+| `gradle.properties` | Version 1.4-beta, build 7441 |
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,
@@ -298,7 +301,6 @@ New PrimmGram files: `com/primmgram/UnsupportedMessages` and its unit test.
 
 | File | Date | Change |
 |---|---|---|
-| `TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java` | 2026-12-26 | A voice mask can change recorded sound before it is encoded |
 | `TMessagesProj/src/main/java/org/telegram/utils/recorder/audio/AudioCapture.java` | 2026-12-26 | The same, after noise suppression |
 | `TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCodecRecorder.java` | 2026-12-26 | The same for round videos |
 | `TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java` | 2026-12-26 | The text before an edit can be kept in the opt-in edit history |
@@ -402,3 +404,22 @@ New PrimmGram files: `com/primmgram/hidden/*`, `awards/*`, `year/*`, `pet/PetWea
 
 New PrimmGram files: `com/primmgram/design/AvatarForms`, `design/Steady`, `ui/AvatarFormsActivity`, `ui/DotArt`, the font
 `assets/fonts/pgdots.ttf` with its generator in `tools/primm-dots`, and unit tests.
+
+## 2027-01-01: Telegram 13.5.0
+
+The other PrimmGram changes in this file were carried over to the new base. `MediaController.java` is upstream's again:
+the voice mask works in `AudioCapture.java` and `RoundVideoCodecRecorder.java`.
+
+| File | Date | Change |
+|---|---|---|
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java` | 2027-01-01 | Shapes without the server switch; two cameras only with it; the zoom button gave way to Telegram's zoom scale; selected buttons in the colour of the style; timer and frame counter kept |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/VideoMessageDualIcon.java` | 2027-01-01 | A readable sign on a light button |
+| `TMessagesProj/src/main/java/org/telegram/ui/RoundVideoSettingsActivity.java` | 2027-01-01 | A switch for round video shapes |
+| `TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java` | 2027-01-01 | Two cameras can be left out |
+| `TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java` | 2027-01-01 | Taller frames only with two cameras |
+| `TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java` | 2027-01-01 | A round video the server refuses with a shape is sent again as a circle |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java` | 2027-01-01 | A list may still draw the backgrounds of its sections itself (upstream removed this) |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/BitmapSectionsItemDecoration.java` | 2027-01-01 | The same: cards with their own corners |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java` | 2027-01-01 | Dark signs on light recording buttons |
+| `TMessagesProj/src/main/java/org/telegram/ui/VoiceLive/VoiceFieldOverlay.java` | 2027-01-01 | A dark check mark on a light button |
+| `TMessagesProj/src/main/res/values-ru/strings.xml` | 2027-01-01 | Russian texts for the SIM check at login |

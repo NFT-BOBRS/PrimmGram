@@ -30,7 +30,6 @@ import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
-import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionIntroActivity;
@@ -41,6 +40,9 @@ import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.UserInfoActivity;
 
 import java.util.ArrayList;
+import org.telegram.tlgen.TLGen_Chat;
+import org.telegram.tlgen.TLGen_User;
+import org.telegram.tlgen.TLGen_UserFull;
 
 /** The picture behind the own profile photo. */
 public final class BannerActivity extends PrimmSettingsFragment {
@@ -70,7 +72,7 @@ public final class BannerActivity extends PrimmSettingsFragment {
             items.add(row(SHARE, R.drawable.msg_share, getString(R.string.PgBannerShare),
                     getString(Banners.shared(me()) ? R.string.PgBannerShared : R.string.PgBannerPrivate)));
         }
-        final TLRPC.UserFull full = getMessagesController().getUserFull(me());
+        final TLGen_UserFull full = getMessagesController().getUserFull(me());
         if (own || full != null && full.personal_channel_id != 0) items.add(danger(REMOVE, R.drawable.msg_delete, getString(R.string.PgBannerRemove)));
         items.add(note(R.string.PgBannerNote, R.string.PgBanner, R.string.PgBannerInfo));
         items.add(UItem.asSwitchNoIcon(OTHERS, getString(R.string.PgBannerOthers)).setChecked(Banners.showOthers()));
@@ -123,8 +125,8 @@ public final class BannerActivity extends PrimmSettingsFragment {
         channels.subscribe(() -> {
             busy = false;
             if (isFinished || getParentActivity() == null) return;
-            final ArrayList<TLRPC.Chat> mine = new ArrayList<>();
-            for (TLRPC.Chat chat : channels.chats) if (ChatObject.isChannelAndNotMegaGroup(chat) && ChatObject.canPost(chat)) mine.add(chat);
+            final ArrayList<TLGen_Chat> mine = new ArrayList<>();
+            for (TLGen_Chat chat : channels.chats) if (ChatObject.isChannelAndNotMegaGroup(chat) && ChatObject.canPost(chat)) mine.add(chat);
             if (mine.isEmpty()) {
                 ask(R.string.PgBannerShare, getString(R.string.PgBannerNoChannel), R.string.PgBannerNewChannel,
                         () -> presentFragment(new ActionIntroActivity(ActionIntroActivity.ACTION_TYPE_CHANNEL_CREATE)));
@@ -137,7 +139,7 @@ public final class BannerActivity extends PrimmSettingsFragment {
         });
     }
 
-    private void confirm(TLRPC.Chat channel) {
+    private void confirm(TLGen_Chat channel) {
         ask(R.string.PgBannerShare, formatString(R.string.PgBannerShareAsk, channel.title), R.string.PgBannerPost, () -> {
             busy = true;
             BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.PgBannerBusy)).show();
@@ -184,7 +186,7 @@ public final class BannerActivity extends PrimmSettingsFragment {
         Preview(Context context) {
             super(context);
             setContentDescription(getString(R.string.PgBanner));
-            final TLRPC.User self = getUserConfig().getCurrentUser();
+            final TLGen_User self = getUserConfig().getCurrentUser();
             name = UserObject.getUserName(self);
             photo.setForUserOrChat(self, new AvatarDrawable(self));
             final long user = me();

@@ -18,12 +18,13 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.TLGen_User;
 
 /** UI thread only. Shares the account's logout lifecycle. No network requests or automatic sends. */
 public final class Streaks {
     private Streaks() {}
 
-    public static boolean eligible(int account, long peer, TLRPC.User user) {
+    public static boolean eligible(int account, long peer, TLGen_User user) {
         return DialogObject.isUserDialog(peer) && user != null && user.id == peer && !user.self
                 && peer != UserConfig.getInstance(account).getClientUserId()
                 && !UserObject.isDeleted(user) && !UserObject.isBot(user) && !UserObject.isService(peer)

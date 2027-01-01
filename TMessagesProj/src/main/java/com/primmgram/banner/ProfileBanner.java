@@ -24,6 +24,7 @@ import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.CubicBezierInterpolator;
+import org.telegram.tlgen.TLGen_UserFull;
 
 /**
  * Draws a banner in the header of a profile. It fades out behind the lower half of the photo, so the name below stays
@@ -53,7 +54,7 @@ public final class ProfileBanner {
     }
 
     /** Looks for the banner again; cheap when nothing has changed. */
-    public void update(TLRPC.UserFull full) {
+    public void update(TLGen_UserFull full) {
         final int now = ++request;
         if (user == UserConfig.getInstance(account).getClientUserId() && Banners.hasOwn(user)) {
             final int crop = Banners.shift(user);

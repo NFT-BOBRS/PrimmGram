@@ -263,4 +263,19 @@
     <string name="RemindTodayAt">\'Отправить сегодня в\' HH:mm</string>
     <string name="RemindDayAt">\'Отправить\' d MMM \'в\' HH:mm</string>
     <string name="RemindDayYearAt">\'Напомнить\' d MMM yyyy \'в\' HH:mm</string>
+    <!-- 13.5.0: the SIM check at login -->
+    <string name="SimBindTitle">Подтвердите SIM-карту</string>
+    <string name="SimBindCodeTitle">Подтвердите SIM-карту</string>
+    <string name="SimBindCodeExpired">Код устарел. Запросите новый.</string>
+    <string name="SimBindWaitingSms">Мы отправили SMS на номер **%1$s**. Код прочитается сам, не закрывайте этот экран. SIM-карта с этим номером должна быть в этом телефоне.</string>
+    <string name="SimBindResendSms">Отправить SMS ещё раз</string>
+    <string name="SimBindSecondaryTitle">Подтвердите SIM-карту на основном устройстве</string>
+    <string name="SimBindStrongPrimary">SIM-карта этого аккаунта подтверждена на другом устройстве. Подтвердите вход там.</string>
+    <string name="SimBindPermissionTitle">Проверка SIM-карты</string>
+    <string name="SimBindPermissionText">Чтобы подтвердить, что SIM-карта с номером **%1$s** стоит в этом телефоне, приложению нужно прочитать номер SIM-карты. Он не покидает устройство.</string>
+    <string name="SimBindPermissionAllow">Продолжить</string>
+    <string name="SimLoginPermission">Чтобы создать аккаунт с номером **%1$s**, нужно проверить, что его SIM-карта стоит в этом телефоне. Разрешите приложению прочитать номер SIM-карты.</string>
+    <string name="SimLoginNumberMismatch">У SIM-карты в этом телефоне другой номер. Чтобы создать аккаунт с номером **%1$s**, вставьте его SIM-карту или проверьте введённый номер.</string>
+    <string name="SimLoginNotPresent">Чтобы создать аккаунт с номером **%1$s**, вставьте его SIM-карту в этот телефон.</string>
+    <string name="SimLoginUnsupported">На этом устройстве нельзя проверить SIM-карту с номером **%1$s**. Чтобы создать аккаунт, возьмите телефон, в котором стоит эта SIM-карта.</string>
 </resources>

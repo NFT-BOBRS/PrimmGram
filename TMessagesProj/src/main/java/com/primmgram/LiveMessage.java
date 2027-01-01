@@ -18,6 +18,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import org.telegram.tlgen.TLGen_Updates;
+import org.telegram.tlgen.TLMethod_messages_editMessage;
 
 /** Sends a text step by step: one ordinary message and a few ordinary edits, so every Telegram app shows it. */
 public final class LiveMessage implements NotificationCenter.NotificationCenterDelegate {
@@ -82,15 +84,15 @@ public final class LiveMessage implements NotificationCenter.NotificationCenterD
         }
         step++;
         final boolean last = step == frames.size() - 1;
-        final TLRPC.TL_messages_editMessage request = new TLRPC.TL_messages_editMessage();
+        final TLMethod_messages_editMessage request = new TLMethod_messages_editMessage();
         request.peer = MessagesController.getInstance(account).getInputPeer(dialogId);
         request.id = id;
         request.message = frames.get(step);
         request.flags |= 2048;
         request.no_webpage = !last;
         ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> {
-            if (response instanceof TLRPC.Updates) {
-                MessagesController.getInstance(account).processUpdates((TLRPC.Updates) response, false);
+            if (response instanceof TLGen_Updates) {
+                MessagesController.getInstance(account).processUpdates((TLGen_Updates) response, false);
             }
             AndroidUtilities.runOnUIThread(() -> answered(error == null ? null : String.valueOf(error.text), last));
         }, ConnectionsManager.RequestFlagDoNotWaitFloodWait);

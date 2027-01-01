@@ -81,6 +81,7 @@ final class ModIndex {
         page(Page.FILTER, R.drawable.primm_filter, R.string.PgFilterWords, R.string.PgFilterAdd, R.string.PgFilterPageInfo);
         page(Page.CAMERA, R.drawable.primm_record, R.string.PgCamera, R.string.PgCameraShort);
         add(R.drawable.primm_record, R.string.PgRoundQuality, R.string.PgCameraPage, account -> new RoundVideoSettingsActivity());
+        add(R.drawable.primm_record, R.string.PgRoundShapes, R.string.PgRoundQuality, account -> new RoundVideoSettingsActivity(), R.string.PgRoundTwoCameras);
         add(R.drawable.primm_timer, R.string.PgVideoMedia, R.string.PgCameraPage, account -> new CameraEffectsActivity());
         page(Page.STREAKS, R.drawable.primm_flame, R.string.PrimmModCounters, R.string.PgStreakShort);
         page(Page.STREAKS, R.drawable.primm_widget, R.string.PgWidget, R.string.PgWidgetHint);

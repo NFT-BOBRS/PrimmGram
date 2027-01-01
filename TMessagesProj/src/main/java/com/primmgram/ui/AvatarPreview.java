@@ -9,8 +9,8 @@ import android.view.View;
 
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.UserConfig;
-import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.Components.AvatarDrawable;
+import org.telegram.tlgen.TLGen_User;
 
 /** The person's own photo and a few initials in the shape that is being chosen. */
 final class AvatarPreview extends View {
@@ -31,7 +31,7 @@ final class AvatarPreview extends View {
         super(context);
         stage = large ? new Luxe.Stage() : null;
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        TLRPC.User user = UserConfig.getInstance(account).getCurrentUser();
+        TLGen_User user = UserConfig.getInstance(account).getCurrentUser();
         if (user != null) ownLetters.setInfo(account, user);
         own.setCurrentAccount(account);
         own.setRoundRadius(dp(large ? LARGE / 2 : 28));

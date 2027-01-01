@@ -50,6 +50,15 @@ public final class PrimmGramSettings {
         prefs().edit().putString("voice_mask", voice.name()).apply();
     }
 
+    /** Shapes of round videos without waiting for the server's switch. */
+    public static boolean roundShapes() {
+        return prefs().getBoolean("round_shapes", true);
+    }
+
+    public static void setRoundShapes(boolean enabled) {
+        prefs().edit().putBoolean("round_shapes", enabled).apply();
+    }
+
     public static boolean liveWords() {
         return prefs().getBoolean("live_words", true);
     }

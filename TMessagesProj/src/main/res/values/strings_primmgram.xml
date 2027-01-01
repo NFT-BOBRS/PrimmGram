@@ -645,4 +645,7 @@
     <string name="PgFormTitle">Avatar shape</string>
     <string name="PgFormRounded">Rounded square</string>
     <string name="PgFormNames">Circle,Squircle,Hexagon,Octagon,Pentagon,Diamond,Triangle,Shield,Heart,Star,Cookie,Flower,Clover,Sun,Burst,Gear,Drop,Leaf,Arch,Oval,Pebble,Pick,Gem,Cloud,Cat,Bear,Ghost,Crown,Plus,Ticket,Pixel</string>
+    <string name="PgRoundShapes">Shapes for video messages</string>
+    <string name="PgRoundShapesHint">Circle, squircle, hexagon and heart are switched while you record. Recipients need a recent Telegram: older versions show a circle. Two cameras in one video appear when Telegram turns them on for the account and the phone can run both at once.</string>
+    <string name="PgRoundTwoCameras">Two cameras</string>
 </resources>

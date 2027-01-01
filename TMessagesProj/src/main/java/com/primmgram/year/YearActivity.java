@@ -32,7 +32,6 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
-import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.LayoutHelper;
@@ -43,6 +42,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Set;
 import java.util.TreeSet;
+import org.telegram.tlgen.TLGen_User;
 
 /** The year as a few full-screen cards: tap to go on, tap the left side to go back, hold to stay. */
 public final class YearActivity extends BaseFragment {
@@ -68,7 +68,7 @@ public final class YearActivity extends BaseFragment {
         final MessagesStorage storage = getMessagesStorage();
         storage.getStorageQueue().postRunnable(() -> {
             final YearStats stats = new YearStats(year);
-            final ArrayList<TLRPC.User> users = new ArrayList<>();
+            final ArrayList<TLGen_User> users = new ArrayList<>();
             boolean ok = false;
             SQLiteCursor cursor = null;
             // Private chats only. Bits 61 and 62 mark folders and secret chats.
@@ -85,7 +85,7 @@ public final class YearActivity extends BaseFragment {
                     stats.chats++;
                     final long id = cursor.longValue(0);
                     if (stats.people.size() >= PEOPLE || hidden.contains(id) || !DialogObject.isUserDialog(id)) continue;
-                    final TLRPC.User user = storage.getUser(id);
+                    final TLGen_User user = storage.getUser(id);
                     if (user == null || user.bot || user.deleted) continue;
                     users.add(user);
                     stats.people.add(new long[]{id, cursor.intValue(1)});

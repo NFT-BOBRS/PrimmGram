@@ -38,6 +38,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import org.telegram.tlgen.TLGen_Chat;
 
 /** Who writes more, when and with which words, drawn as a picture. Reads only what this phone already has. */
 public final class PortraitActivity extends PrimmSettingsFragment {
@@ -58,7 +59,7 @@ public final class PortraitActivity extends PrimmSettingsFragment {
     public static boolean available(int account, long dialogId) {
         if (dialogId == 0 || DialogObject.isEncryptedDialog(dialogId) || dialogId == UserConfig.getInstance(account).getClientUserId()) return false;
         final MessagesController controller = MessagesController.getInstance(account);
-        final TLRPC.Chat chat = dialogId < 0 ? controller.getChat(-dialogId) : null;
+        final TLGen_Chat chat = dialogId < 0 ? controller.getChat(-dialogId) : null;
         return !controller.isPeerNoForwards(dialogId) && (dialogId > 0 || chat != null && !org.telegram.messenger.ChatObject.isChannelAndNotMegaGroup(chat));
     }
 

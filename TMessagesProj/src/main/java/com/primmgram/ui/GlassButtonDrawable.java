@@ -21,9 +21,10 @@ import com.primmgram.design.SpringValue;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.Cells.BaseCell;
+import org.telegram.ui.Cells.RippleDrawableSafe;
 
 /** Keeps Telegram's ripple and recolourable first layer. Never takes over the view's touch listener. */
-public final class GlassButtonDrawable extends BaseCell.RippleDrawableSafe {
+public final class GlassButtonDrawable extends RippleDrawableSafe {
     private final SpringValue press = new SpringValue(DesignEngine.motion().scaled(MotionTokens.EXPRESSIVE_FAST_SPATIAL), 0);
     private final android.graphics.Path pixelClip = new android.graphics.Path();
     private final Paint pixelEdge = new Paint();

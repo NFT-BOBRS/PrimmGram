@@ -1,8 +1,27 @@
 # PrimmGram change log
 
-PrimmGram is an unofficial Telegram client based on Telegram for Android 13.4.6 (GPL v2 or later).
+PrimmGram is an unofficial Telegram client based on Telegram for Android 13.5.0 (GPL v2 or later).
 
 ## 1.4 (beta)
+
+### Build 7441, 2027-01-01
+
+Tested: the code compiles, the unit tests pass (Telegram's own included), and the main screens, messages and the
+shapes, zoom scale and buttons of the round video recorder were drawn on a test bench. Recording itself needs a
+camera. **Not tested on a phone yet.**
+
+#### Added
+- PrimmGram is now based on Telegram 13.5.0 and has its new features.
+- Round videos in four shapes: circle, heart, hexagon and squircle. The shape can be changed while recording. People
+  with an older Telegram see a circle. A switch is in the round video quality settings.
+- Two cameras in one round video, where Telegram has turned this on for the account and the phone can use both
+  cameras at once.
+- A zoom scale inside the round video. It replaces PrimmGram's own 1x to 10x button.
+- A new plain message style from Telegram. In dark themes its outgoing messages keep Telegram's own colour.
+
+#### Changed
+- Telegram turns the shapes on from its server. PrimmGram offers them without that. If the server refuses a shape,
+  the same video is sent again as a plain circle.
 
 ### Build 7440, 2026-12-30
 

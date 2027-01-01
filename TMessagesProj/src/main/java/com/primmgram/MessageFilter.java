@@ -8,6 +8,7 @@ import android.util.LongSparseArray;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.MessageObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -129,7 +130,7 @@ public final class MessageFilter {
             for (MessageObject message : all) {
                 opened.add(message.getId());
                 message.primmFiltered = SHOWN;
-                message.contentType = 0;
+                message.contentType = ChatItemType.MESSAGE;
                 if (line.primmAlbum != 0) message.messageOwner.grouped_id = line.primmAlbum;
                 message.setType();
                 message.resetLayout();

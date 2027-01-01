@@ -25,12 +25,18 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import org.telegram.tlgen.TLGen_Chat;
+import org.telegram.tlgen.TLGen_MessagesFilter_inputMessagesFilterPhotos;
+import org.telegram.tlgen.TLGen_UserFull;
+import org.telegram.tlgen.TLGen_messages_Messages;
+import org.telegram.tlgen.TLGen_Bool;
+import org.telegram.tlgen.TLMethod_account_updatePersonalChannel;
+import org.telegram.tlgen.TLMethod_messages_search;
 
 /**
  * Pictures behind the profile photo. Telegram has no place for them, so a banner that others see is a post with
@@ -132,7 +138,7 @@ public final class Banners {
     // Banners in channels
 
     /** Finds the banner of a profile. The answer comes later, or at once when it is known. */
-    public static void find(int account, long user, TLRPC.UserFull full, Utilities.Callback<MessageObject> done) {
+    public static void find(int account, long user, TLGen_UserFull full, Utilities.Callback<MessageObject> done) {
         final long channel = full == null ? 0 : full.personal_channel_id;
         final String key = account + "_" + user;
         final Found known = found.get(key);
@@ -151,22 +157,22 @@ public final class Banners {
     /** All banner posts of a channel, the newest first; null when it could not be asked. */
     private static void search(int account, long channel, Utilities.Callback<ArrayList<MessageObject>> done) {
         final MessagesController controller = MessagesController.getInstance(account);
-        final TLRPC.Chat chat = controller.getChat(channel);
+        final TLGen_Chat chat = controller.getChat(channel);
         if (chat == null) {
             done.run(null);
             return;
         }
-        final TLRPC.TL_messages_search request = new TLRPC.TL_messages_search();
+        final TLMethod_messages_search request = new TLMethod_messages_search();
         request.peer = MessagesController.getInputPeer(chat);
         request.q = TAG;
-        request.filter = new TLRPC.TL_inputMessagesFilterPhotos();
+        request.filter = new TLGen_MessagesFilter_inputMessagesFilterPhotos();
         request.limit = 30;
         ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (!(response instanceof TLRPC.messages_Messages)) {
+            if (!(response instanceof TLGen_messages_Messages)) {
                 done.run(null);
                 return;
             }
-            final TLRPC.messages_Messages answer = (TLRPC.messages_Messages) response;
+            final TLGen_messages_Messages answer = (TLGen_messages_Messages) response;
             controller.putUsers(answer.users, false);
             controller.putChats(answer.chats, false);
             final ArrayList<MessageObject> posts = new ArrayList<>();
@@ -184,7 +190,7 @@ public final class Banners {
     }
 
     /** Posts the own banner to a channel of the person, which is also set as the channel of the profile. */
-    public static void share(int account, TLRPC.Chat channel, Utilities.Callback<Boolean> done) {
+    public static void share(int account, TLGen_Chat channel, Utilities.Callback<Boolean> done) {
         final long user = UserConfig.getInstance(account).getClientUserId();
         final int shift = shift(user);
         Utilities.globalQueue.postRunnable(() -> {
@@ -213,16 +219,16 @@ public final class Banners {
         });
     }
 
-    private static void setChannel(int account, long user, TLRPC.Chat channel, Utilities.Callback<Boolean> done) {
-        final TLRPC.UserFull full = MessagesController.getInstance(account).getUserFull(user);
+    private static void setChannel(int account, long user, TLGen_Chat channel, Utilities.Callback<Boolean> done) {
+        final TLGen_UserFull full = MessagesController.getInstance(account).getUserFull(user);
         if (full != null && full.personal_channel_id == channel.id) {
             done.run(true);
             return;
         }
-        final TL_account.updatePersonalChannel request = new TL_account.updatePersonalChannel();
+        final TLMethod_account_updatePersonalChannel request = new TLMethod_account_updatePersonalChannel();
         request.channel = MessagesController.getInputChannel(channel);
         ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            final boolean set = response instanceof TLRPC.TL_boolTrue;
+            final boolean set = TLGen_Bool.boolTrue.is(response);
             if (set && full != null) {
                 full.flags2 |= 64;
                 full.personal_channel_id = channel.id;
@@ -282,7 +288,7 @@ public final class Banners {
     /** Takes the banner away here and for everybody. False when the posts in the channel could not be reached; then nothing changes. */
     public static void remove(int account, Utilities.Callback<Boolean> done) {
         final long user = UserConfig.getInstance(account).getClientUserId();
-        final TLRPC.UserFull full = MessagesController.getInstance(account).getUserFull(user);
+        final TLGen_UserFull full = MessagesController.getInstance(account).getUserFull(user);
         final Utilities.Callback<ArrayList<MessageObject>> last = posts -> {
             if (posts == null) {
                 done.run(false);

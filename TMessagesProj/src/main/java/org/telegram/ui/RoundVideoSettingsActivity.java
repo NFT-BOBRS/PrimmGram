@@ -1,9 +1,12 @@
-// Modified for PrimmGram (unofficial client), 2026-12-22 to 2026-12-25: rebuilt on PrimmGram settings components with 640p and 60 fps choices.
+// Modified for PrimmGram (unofficial client), 2026-12-22 to 2027-01-01: rebuilt on PrimmGram settings components with 640p and 60 fps choices, and a switch for round video shapes.
 package org.telegram.ui;
 
 import android.view.View;
 
+import com.primmgram.PrimmGramSettings;
 import com.primmgram.ui.PrimmSettingsFragment;
+
+import java.util.Locale;
 
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.R;
@@ -21,7 +24,7 @@ import static org.telegram.messenger.LocaleController.getString;
 
 /** Recording quality uses the same controls as camera effects and Studio. */
 public class RoundVideoSettingsActivity extends PrimmSettingsFragment {
-    private static final int OUTPUT = 1, SOURCE = 2, FPS = 3, BITRATE = 4, COMPOSITION = 5;
+    private static final int OUTPUT = 1, SOURCE = 2, FPS = 3, BITRATE = 4, COMPOSITION = 5, SHAPES = 6;
     private static final OutputResolution[] OUTPUTS = {
             OutputResolution.P360, OutputResolution.P480, OutputResolution.P640
     };
@@ -32,6 +35,8 @@ public class RoundVideoSettingsActivity extends PrimmSettingsFragment {
     }
 
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(UItem.asSwitchNoIcon(SHAPES, getString(R.string.PgRoundShapes)).setChecked(PrimmGramSettings.roundShapes()));
+        items.add(UItem.asShadow(getString(R.string.PgRoundShapesHint)));
         items.add(UItem.asHeader(getString(R.string.PgQualityOutput)));
         items.add(slider(OUTPUT, null, new String[]{"360p", "480p", "640p"},
                 Arrays.asList(OUTPUTS).indexOf(SharedSettings.roundVideoOutputResolution.get()), index -> {
@@ -73,7 +78,9 @@ public class RoundVideoSettingsActivity extends PrimmSettingsFragment {
     }
 
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == COMPOSITION && BuildConfig.DEBUG_PRIVATE_VERSION) {
+        if (item.id == SHAPES) {
+            PrimmGramSettings.setRoundShapes(!PrimmGramSettings.roundShapes());
+        } else if (item.id == COMPOSITION && BuildConfig.DEBUG_PRIVATE_VERSION) {
             SharedSettings.roundVideoComposition.set(!SharedSettings.roundVideoComposition.get());
         } else {
             return;
@@ -82,8 +89,12 @@ public class RoundVideoSettingsActivity extends PrimmSettingsFragment {
     }
 
     private static String formatBitrate(int bitrate) {
-        if (bitrate % 1_000_000 == 0) return (bitrate / 1_000_000) + " Mbps";
-        if (bitrate > 1_000_000) return String.format(java.util.Locale.US, "%.1f Mbps", bitrate / 1_000_000f);
+        if (bitrate % 1_000_000 == 0) {
+            return (bitrate / 1_000_000) + " Mbps";
+        }
+        if (bitrate > 1_000_000) {
+            return String.format(Locale.US, "%.1f Mbps", bitrate / 1_000_000f);
+        }
         return (bitrate / 1_000) + " kbps";
     }
 

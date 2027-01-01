@@ -3,7 +3,7 @@
 **PrimmGram is an unofficial, third-party messaging client for the Telegram network.**
 It is not made, endorsed or supported by Telegram. It is built on the open-source
 [Telegram for Android](https://github.com/TelegramMessenger/Telegram-Android) client
-(version 13.4.6) and uses Telegram's official servers and API with its own API credentials.
+(version 13.5.0) and uses Telegram's official servers and API with its own API credentials.
 
 Status: **early development (Phase 4: Material 3 Expressive, first pass).** Russian is the default
 language and the main tabs are Чаты, Контакты, Настройки, Профиль. A Phase 3 build was installed

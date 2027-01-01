@@ -38,7 +38,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.utils.tlutils.AmountUtils;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
@@ -97,9 +97,9 @@ public class StakedDiceSheet extends BottomSheetWithRecyclerListView {
             new StarsIntroActivity.StarsOptionsSheet(context, resourcesProvider).show();
         });
 
-        final TLRPC.EmojiGameInfo stakeDiceInfo = MessagesController.getInstance(currentAccount).stakeDiceInfo;
-        if (!(stakeDiceInfo instanceof TLRPC.TL_emojiGameDiceInfo)) return;
-        final TLRPC.TL_emojiGameDiceInfo info = (TLRPC.TL_emojiGameDiceInfo) stakeDiceInfo;
+        final TLGen_messages_EmojiGameInfo stakeDiceInfo = MessagesController.getInstance(currentAccount).stakeDiceInfo;
+        if (!(stakeDiceInfo instanceof TLGen_messages_EmojiGameInfo_emojiGameDiceInfo)) return;
+        final TLGen_messages_EmojiGameInfo_emojiGameDiceInfo info = (TLGen_messages_EmojiGameInfo_emojiGameDiceInfo) stakeDiceInfo;
 
         topView = new LinearLayout(context);
         topView.setOrientation(LinearLayout.VERTICAL);
@@ -460,11 +460,11 @@ public class StakedDiceSheet extends BottomSheetWithRecyclerListView {
 
         final BaseFragment f = fragment;
 
-        final TLRPC.EmojiGameInfo stakeDiceInfo = MessagesController.getInstance(f.getCurrentAccount()).stakeDiceInfo;
-        if (!(stakeDiceInfo instanceof TLRPC.TL_emojiGameDiceInfo)) {
+        final TLGen_messages_EmojiGameInfo stakeDiceInfo = MessagesController.getInstance(f.getCurrentAccount()).stakeDiceInfo;
+        if (!(stakeDiceInfo instanceof TLGen_messages_EmojiGameInfo_emojiGameDiceInfo)) {
             return;
         }
-        final TLRPC.TL_emojiGameDiceInfo info = (TLRPC.TL_emojiGameDiceInfo) stakeDiceInfo;
+        final TLGen_messages_EmojiGameInfo_emojiGameDiceInfo info = (TLGen_messages_EmojiGameInfo_emojiGameDiceInfo) stakeDiceInfo;
         stake = info.prev_stake;
 
         final Bulletin.LottieLayout layout = new Bulletin.LottieLayout(fragment.getContext(), fragment.getResourceProvider());

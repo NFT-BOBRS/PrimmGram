@@ -25,7 +25,6 @@ import org.telegram.messenger.FlagSecureReason;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
@@ -40,6 +39,10 @@ import org.telegram.ui.TopicsFragment;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import org.telegram.tlgen.TLGen_Chat;
+import org.telegram.tlgen.TLGen_Dialog;
+import org.telegram.tlgen.TLGen_Dialog_dialog;
+import org.telegram.tlgen.TLGen_User;
 
 /** The hidden chats of one account, behind the PIN. */
 public final class HiddenChatsActivity extends PrimmSettingsFragment implements NotificationCenter.NotificationCenterDelegate {
@@ -82,14 +85,14 @@ public final class HiddenChatsActivity extends PrimmSettingsFragment implements 
         for (long id : HiddenChats.all(currentAccount)) if (getMessagesController().getUserOrChat(id) == null) ids.add(id);
         if (ids.isEmpty()) return;
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
-            final ArrayList<TLRPC.User> users = new ArrayList<>();
-            final ArrayList<TLRPC.Chat> chats = new ArrayList<>();
+            final ArrayList<TLGen_User> users = new ArrayList<>();
+            final ArrayList<TLGen_Chat> chats = new ArrayList<>();
             for (long id : ids) {
                 if (DialogObject.isUserDialog(id)) {
-                    final TLRPC.User user = getMessagesStorage().getUser(id);
+                    final TLGen_User user = getMessagesStorage().getUser(id);
                     if (user != null) users.add(user);
                 } else if (DialogObject.isChatDialog(id)) {
-                    final TLRPC.Chat chat = getMessagesStorage().getChat(-id);
+                    final TLGen_Chat chat = getMessagesStorage().getChat(-id);
                     if (chat != null) chats.add(chat);
                 }
             }
@@ -167,7 +170,7 @@ public final class HiddenChatsActivity extends PrimmSettingsFragment implements 
     }
 
     private BaseFragment chat(Bundle args) {
-        final TLRPC.Chat chat = getMessagesController().getChat(args.getLong("chat_id", 0));
+        final TLGen_Chat chat = getMessagesController().getChat(args.getLong("chat_id", 0));
         return ChatObject.isForum(chat) && !args.containsKey("message_id") ? TopicsFragment.getTopicsOrChat(this, args) : new ChatActivity(args);
     }
 
@@ -213,17 +216,17 @@ public final class HiddenChatsActivity extends PrimmSettingsFragment implements 
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(intro(R.drawable.primm_lock, R.string.PgHiddenIntro));
         if (!HiddenChats.isOpen(currentAccount)) return;
-        final ArrayList<TLRPC.Dialog> dialogs = new ArrayList<>();
+        final ArrayList<TLGen_Dialog> dialogs = new ArrayList<>();
         for (long id : HiddenChats.all(currentAccount)) {
-            TLRPC.Dialog dialog = getMessagesController().dialogs_dict.get(id);
+            TLGen_Dialog dialog = getMessagesController().dialogs_dict.get(id);
             if (dialog == null) {
-                dialog = new TLRPC.TL_dialog();
+                dialog = new TLGen_Dialog_dialog();
                 dialog.id = id;
             }
             dialogs.add(dialog);
         }
         dialogs.sort((a, b) -> Integer.compare(b.last_message_date, a.last_message_date));
-        for (TLRPC.Dialog dialog : dialogs) {
+        for (TLGen_Dialog dialog : dialogs) {
             DialogCell cell = cells.get(dialog.id);
             if (cell == null) {
                 cell = new DialogCell(null, getContext(), false, false, currentAccount, null);

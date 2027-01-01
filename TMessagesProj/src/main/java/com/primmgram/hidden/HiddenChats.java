@@ -31,6 +31,10 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.telegram.tlgen.TLGen_Chat;
+import org.telegram.tlgen.TLGen_Dialog;
+import org.telegram.tlgen.TLGen_TopPeer;
+import org.telegram.tlgen.TLGen_User;
 
 /**
  * Chats that this app shows only after the PIN. Kept for each account on this device alone: other Telegram apps
@@ -84,11 +88,11 @@ public final class HiddenChats {
         if (all(account).isEmpty() || object == null) return false;
         if (object instanceof DialogsSearchAdapter.DialogSearchResult) object = ((DialogsSearchAdapter.DialogSearchResult) object).object;
         long id = 0;
-        if (object instanceof TLRPC.User) id = ((TLRPC.User) object).id;
-        else if (object instanceof TLRPC.Chat) id = -((TLRPC.Chat) object).id;
+        if (object instanceof TLGen_User) id = ((TLGen_User) object).id;
+        else if (object instanceof TLGen_Chat) id = -((TLGen_Chat) object).id;
         else if (object instanceof TLRPC.EncryptedChat) id = DialogObject.makeEncryptedDialogId(((TLRPC.EncryptedChat) object).id);
-        else if (object instanceof TLRPC.Dialog) id = ((TLRPC.Dialog) object).id;
-        else if (object instanceof TLRPC.TL_topPeer) id = DialogObject.getPeerDialogId(((TLRPC.TL_topPeer) object).peer);
+        else if (object instanceof TLGen_Dialog) id = ((TLGen_Dialog) object).id;
+        else if (object instanceof TLGen_TopPeer) id = DialogObject.getPeerDialogId(((TLGen_TopPeer) object).peer);
         else if (object instanceof MessageObject) id = ((MessageObject) object).getDialogId();
         else if (object instanceof TLRPC.Message) id = MessageObject.getDialogId((TLRPC.Message) object);
         return id != 0 && isHidden(account, id);

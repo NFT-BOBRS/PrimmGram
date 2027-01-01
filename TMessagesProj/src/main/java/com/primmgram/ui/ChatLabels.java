@@ -27,10 +27,10 @@ import com.primmgram.design.NamePalette;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
-import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.tlgen.TLGen_UserFull;
 
 public final class ChatLabels {
     private ChatLabels() {}
@@ -38,7 +38,7 @@ public final class ChatLabels {
 
     public static int style(int account, long peer) {
         if (peer <= 0) return 0;
-        TLRPC.UserFull full = MessagesController.getInstance(account).getUserFull(peer);
+        TLGen_UserFull full = MessagesController.getInstance(account).getUserFull(peer);
         return full == null ? 0 : NamePalette.style(full.about);
     }
 

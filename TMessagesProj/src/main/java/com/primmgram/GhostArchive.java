@@ -17,6 +17,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.TLGen_UserFull;
 
 /** A separate, bounded text cache. Never puts deleted rows back into Telegram history. */
 public final class GhostArchive {
@@ -55,7 +56,7 @@ public final class GhostArchive {
                 || (m.media != null && !(m.media instanceof TLRPC.TL_messageMediaEmpty))
                 || m.message == null || m.message.isEmpty() || (m.restriction_reason != null && !m.restriction_reason.isEmpty())
                 || !available(account, peer)) return;
-        TLRPC.UserFull full = MessagesController.getInstance(account).getUserFull(peer);
+        TLGen_UserFull full = MessagesController.getInstance(account).getUserFull(peer);
         if (full != null && full.ttl_period != 0) return;
         if (m.entities != null) for (TLRPC.MessageEntity entity : m.entities) {
             if (entity instanceof TLRPC.TL_messageEntitySpoiler) return;
