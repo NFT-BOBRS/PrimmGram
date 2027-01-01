@@ -2,7 +2,14 @@
 
 PrimmGram is an unofficial Telegram client based on Telegram for Android 13.5.0 (GPL v2 or later).
 
-## 1.4 (beta)
+## 1.3 (beta)
+
+Builds 7438 to 7441 were named 1.4 beta. They are part of 1.3.
+
+### Build 7442, 2027-01-01
+
+#### Changed
+- The version is 1.3 beta. Nothing else differs from build 7441.
 
 ### Build 7441, 2027-01-01
 
@@ -66,8 +73,6 @@ and no frame rate was measured.
 #### Fixed
 - Animation curves were calculated so roughly that things could step back by a few pixels.
 - After a back swipe the hidden screen kept its graphics memory.
-
-## 1.3 (beta)
 
 ### Build 7437, 2026-12-27
 
