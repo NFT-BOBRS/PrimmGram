@@ -31,6 +31,27 @@ public class SteadyTest {
         assertEquals(1, s.getInterpolation(1), 0);
     }
 
+    /** The page that closes and the list behind it shared one and lasted 380 and 315 ms: the page stood still. */
+    @Test public void animatorsOfDifferentLengthsDoNotHoldEachOther() {
+        for (int ms : new int[]{8, 16}) {
+            final Steady s = Steady.of(SoftSpring.SMOOTH, 380);
+            for (int t = 0; t <= 380; t += ms) {
+                assertEquals(t / 380f, s.time(t / 380f), .01f);
+                if (t <= 315) assertEquals(t / 315f, s.time(t / 315f), .01f);
+            }
+        }
+        // and after a slow frame nobody goes back
+        final Steady s = Steady.of(SoftSpring.SMOOTH, 380);
+        float page = 0, list = 0;
+        for (int t = 0; t <= 380; t += t == 16 ? 120 : 8) {
+            final float a = s.time(t / 380f), b = s.time(Math.min(1, t / 315f));
+            assertTrue(t + " " + a + " " + page, a >= page && b >= list);
+            page = a;
+            list = b;
+        }
+        assertEquals(1, s.time(1), 0);
+    }
+
     @Test public void startsAgain() {
         final Steady s = Steady.of(SoftSpring.SMOOTH, 340);
         s.time(.5f);

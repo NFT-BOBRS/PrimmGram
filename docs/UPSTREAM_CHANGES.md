@@ -274,7 +274,7 @@ All changes in this table were made on 2026-12-24.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | Lens width, tint and rim light of the glass styles |
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | The main tab bar draws the selection; accent icon in Liquid Glass |
 | `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | One selection for the whole bar, dragged by a finger, a lens in the glass styles |
-| `gradle.properties` | Version 1.3-beta, build 7444 |
+| `gradle.properties` | Version 1.3-beta, build 7445 |
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,
@@ -462,3 +462,4 @@ the voice mask works in `AudioCapture.java` and `RoundVideoCodecRecorder.java`.
 | `TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java` | 2027-01-02 | Open water behind the avatar in the Water style |
 | `TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java` | 2027-01-02 | Open water behind the avatar in the Water style |
 | `TMessagesProj/src/main/java/org/telegram/ui/recyclerview/ChatListItemAnimator.java` | 2027-01-02 | A new message makes a ring in the water in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java` | 2027-01-02 | A page closed or kept after a back gesture has its own smoother, apart from the motion of the chat list, and leaves at once |

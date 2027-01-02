@@ -6,6 +6,17 @@ PrimmGram is an unofficial Telegram client based on Telegram for Android 13.5.0 
 
 Builds 7438 to 7441 were named 1.4 beta. They are part of 1.3.
 
+### Build 7445, 2027-01-02
+
+Tested: the code compiles and the unit tests pass. The back gesture from a chat to the chat list was run on a test
+bench before and after the change, with the position of the page taken every 8 ms. Before, the page stood still for
+232 ms of 380. Now it moves from the first frame and never turns back. A cancelled gesture was measured too.
+**Not tested on a phone yet**, and the frame rate has not been measured.
+
+#### Fixed
+- A chat closed with the back gesture stood still for a moment and then jumped away. The page and the chat list behind
+  it last different times, but shared one smoother and kept throwing its clock back. Each now has its own.
+
 ### Build 7444, 2027-01-02
 
 Tested: the code compiles and the unit tests pass. The mention button was checked in a real chat screen on a test

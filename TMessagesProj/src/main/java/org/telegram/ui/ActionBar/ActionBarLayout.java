@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: a page closed with the back gesture leaves at once.
 // Modified for PrimmGram (unofficial client), 2027-01-01: a page comes and goes with a wave for an edge in the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-28: longer, steadier screen transitions; the screen below follows the back swipe.
 /*
@@ -1760,6 +1761,13 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     private boolean backAnimatorIsBack;
     private AnimatorSet backAnimator;
     private float backVelocity;
+    /** To the animators one by one: the set would also give it to the motion of the chat list, which has its own length and curve. */
+    private static void primmSteady(AnimatorSet set, com.primmgram.design.SoftSpring curve, int duration) {
+        for (Animator animator : set.getChildAnimations()) {
+            animator.setInterpolator(com.primmgram.design.Steady.of(curve, duration));
+        }
+    }
+
     private void animateBackEndAnimation(boolean backAnimation) {
         final BaseFragment currentFragment = !fragmentsStack.isEmpty() ? fragmentsStack.get(fragmentsStack.size() - 1) : null;
         if (currentFragment == null) return;
@@ -1777,7 +1785,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     ObjectAnimator.ofFloat(containerView, View.TRANSLATION_X, (containerView.getMeasuredWidth() + (predictiveBackInProgress ? dp(56) : 0))).setDuration(duration),
                     ObjectAnimator.ofFloat(this, "innerTranslationX", (float) containerView.getMeasuredWidth()).setDuration(duration)
                 );
-                animatorSet.setInterpolator(com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.released(Math.max(backVelocity, 0), distToMove, duration), duration));
+                primmSteady(animatorSet, com.primmgram.design.SoftSpring.released(Math.max(backVelocity, 0), distToMove, duration), duration);
             }
         } else {
             distToMove = x;
@@ -1787,7 +1795,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     ObjectAnimator.ofFloat(containerView, View.TRANSLATION_X, 0).setDuration(duration),
                     ObjectAnimator.ofFloat(this, "innerTranslationX", 0.0f).setDuration(duration)
                 );
-                animatorSet.setInterpolator(com.primmgram.design.Steady.of(com.primmgram.design.SoftSpring.released(Math.max(-backVelocity, 0), distToMove, duration), duration));
+                primmSteady(animatorSet, com.primmgram.design.SoftSpring.released(Math.max(-backVelocity, 0), distToMove, duration), duration);
             }
         }
 
