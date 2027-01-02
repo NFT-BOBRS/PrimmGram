@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: a new message makes a ring in the Water style.
 package org.telegram.ui.recyclerview;
 
 import android.animation.Animator;
@@ -364,6 +365,7 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
     }
 
     public void animateAddImpl(final RecyclerView.ViewHolder holder, int addedItemsHeight) {
+        com.primmgram.ui.WaterStage.land(holder.itemView);
         final View view = holder.itemView;
         final ViewPropertyAnimator animation = view.animate();
         mAddAnimations.add(holder);

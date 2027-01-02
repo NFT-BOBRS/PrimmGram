@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: the mention button goes away once it has led to the mention; the message field of the Water style.
 // Modified for PrimmGram (unofficial client), 2027-01-01: the backdrop of the Water style, also behind the glass.
 // Modified for PrimmGram (unofficial client), 2026-12-28: the dotted wallpaper of the Nothing style, also behind the glass.
 /*
@@ -928,6 +929,8 @@ public class ChatActivity extends BaseFragment implements
     private int prevSetUnreadCount = Integer.MIN_VALUE;
     private int newMentionsCount;
     private boolean hasAllMentionsLocal;
+    private com.primmgram.SeenMentions reachedMentions;
+    private int arrivingMention;
 
     private ArrayList<ChatMessageCell> animateSendingViews = new ArrayList<>();
 
@@ -4759,6 +4762,7 @@ public class ChatActivity extends BaseFragment implements
         }
 
         chatInputViewsContainer = new ChatInputViewsContainer(context);
+        chatInputViewsContainer.waterLetters = () -> chatActivityEnterView == null || chatActivityEnterView.getEditField() == null ? 0 : chatActivityEnterView.getEditField().length();
         chatInputViewsContainer.setClipChildren(false);
         chatInputViewsContainer.setWindowInsetsProvider(windowInsetsStateHolder);
         chatInputViewsContainer.setInputIslandBubbleDrawable(
@@ -18707,6 +18711,70 @@ public class ChatActivity extends BaseFragment implements
         contentView.invalidate();
     }
 
+    // PrimmGram: a mention is taken off the button when the button leads to it, and never counted twice
+    private com.primmgram.SeenMentions reachedMentions() {
+        if (reachedMentions == null) {
+            reachedMentions = com.primmgram.SeenMentions.of(currentAccount, dialog_id, getTopicId());
+        }
+        return reachedMentions;
+    }
+
+    private boolean onMentionReached(int messageId) {
+        if (!reachedMentions().add(messageId)) {
+            return false;
+        }
+        setMentionsCount(newMentionsCount - 1);
+        return true;
+    }
+
+    /** A message with an unread mention came on the screen. */
+    private void onMentionSeen(MessageObject message) {
+        final boolean arrived = arrivingMention == message.getId();
+        if (onMentionReached(message.getId()) || arrived) {
+            getMessagesController().markMentionMessageAsRead(message.getId(), ChatObject.isChannel(currentChat) ? currentChat.id : 0, dialog_id);
+        }
+        if (arrived) {
+            arrivingMention = 0;
+        }
+        message.setContentIsRead();
+    }
+
+    private void setMentionsCount(int count) {
+        newMentionsCount = Math.max(0, count);
+        if (newMentionsCount == 0) {
+            hasAllMentionsLocal = true;
+            showMentionDownButton(false, true);
+        } else if (sideControlsButtonsLayout != null) {
+            sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_MENTION, newMentionsCount, true);
+        }
+    }
+
+    private void goToMention(int messageId, @Nullable TLRPC.Message message) {
+        onMentionReached(messageId);
+        final MessageObject object = messagesDict[0].get(messageId);
+        if (object != null) {
+            message = object.messageOwner;
+        }
+        if (message != null && (MessageObject.isVoiceMessage(message) || MessageObject.isRoundVideoMessage(message))) {
+            // it has not been played: the sender must not hear otherwise
+            if (!com.primmgram.SeenMentions.kept(currentAccount, dialog_id, messageId)) {
+                com.primmgram.SeenMentions.keep(currentAccount, dialog_id, messageId);
+                getMessagesStorage().leaveMention(dialog_id, getTopicId(), messageId);
+            }
+        } else {
+            if (message == null) {
+                // not loaded yet, it may turn out to be a voice message
+                com.primmgram.SeenMentions.keep(currentAccount, dialog_id, messageId);
+            }
+            arrivingMention = messageId;
+            if (object != null) {
+                // a message that is on the screen already is not bound again
+                onMentionSeen(object);
+            }
+        }
+        scrollToMessageId(messageId, 0, false, 0, true, 0);
+    }
+
     private void showMentionDownButton(boolean show, boolean animated) {
         if (sideControlsButtonsLayout == null) {
             return;
@@ -23466,7 +23534,11 @@ public class ChatActivity extends BaseFragment implements
                         addSponsoredMessages(!isFirstLoading);
                         moveScrollToLastMessage(true);
                     }
-                    if (loaded_mentions_count != 0) {
+                    if (loaded_mentions_count != 0 && !reachedMentions().isEmpty()) {
+                        // PrimmGram: the count may hold mentions the user has been to
+                        newMentionsCount = loaded_mentions_count;
+                        askForMentions(loaded_mentions_count, false);
+                    } else if (loaded_mentions_count != 0) {
                         showMentionDownButton(true, true);
                         if (sideControlsButtonsLayout != null) {
                             sideControlsButtonsLayout.setButtonCount(
@@ -25608,16 +25680,7 @@ public class ChatActivity extends BaseFragment implements
                 if (currentMessage != null) {
                     currentMessage.setContentIsRead();
                     if (currentMessage.messageOwner.mentioned) {
-                        newMentionsCount--;
-                        if (newMentionsCount <= 0) {
-                            newMentionsCount = 0;
-                            hasAllMentionsLocal = true;
-                            showMentionDownButton(false, true);
-                        } else {
-                            if (sideControlsButtonsLayout != null) {
-                                sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_MENTION, newMentionsCount, true);
-                            }
-                        }
+                        onMentionReached(currentMessage.getId());
                     }
                     if (chatAdapter != null) {
                         chatAdapter.invalidateRowWithMessageObject(currentMessage);
@@ -27138,7 +27201,6 @@ public class ChatActivity extends BaseFragment implements
             }
             detachShownUnsentMessages();
             newUnreadMessageCount = differenceTooLong.dialog.unread_count;
-            newMentionsCount = differenceTooLong.dialog.unread_mentions_count;
             if (prevSetUnreadCount != newUnreadMessageCount) {
                 if (sideControlsButtonsLayout != null) {
                     sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN,  newUnreadMessageCount, openAnimationEnded);
@@ -31963,16 +32025,7 @@ public class ChatActivity extends BaseFragment implements
                 final MessageObject message = ChatCells.getMessageObject(view);
                 if (message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
                     if (!message.isVoice() && !message.isRoundVideo()) {
-                        newMentionsCount--;
-                        if (newMentionsCount <= 0) {
-                            newMentionsCount = 0;
-                            hasAllMentionsLocal = true;
-                            showMentionDownButton(false, true);
-                        } else {
-                            sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_MENTION, newMentionsCount, true);
-                        }
-                        getMessagesController().markMentionMessageAsRead(message.getId(), ChatObject.isChannel(currentChat) ? currentChat.id : 0, dialog_id);
-                        message.setContentIsRead();
+                        onMentionSeen(message);
                     }
                     if (view instanceof ChatMessageCell) {
                         ((ChatMessageCell) view).setHighlighted(false);
@@ -40854,16 +40907,7 @@ public class ChatActivity extends BaseFragment implements
                 if (message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
                     if (!inPreviewMode && chatMode == 0) {
                         if (!message.isVoice() && !message.isRoundVideo()) {
-                            newMentionsCount--;
-                            if (newMentionsCount <= 0) {
-                                newMentionsCount = 0;
-                                hasAllMentionsLocal = true;
-                                showMentionDownButton(false, true);
-                            } else {
-                                sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_MENTION, newMentionsCount, true);
-                            }
-                            getMessagesController().markMentionMessageAsRead(message.getId(), ChatObject.isChannel(currentChat) ? currentChat.id : 0, dialog_id);
-                            message.setContentIsRead();
+                            onMentionSeen(message);
                         }
                     }
                     if (view instanceof ChatMessageCell) {
@@ -49404,52 +49448,81 @@ public class ChatActivity extends BaseFragment implements
     private void loadLastUnreadMention() {
         wasManualScroll = true;
         if (hasAllMentionsLocal) {
-            getMessagesStorage().getUnreadMention(dialog_id, getTopicId(), param -> {
+            getMessagesStorage().getUnreadMention(dialog_id, getTopicId(), reachedMentions().sql(), param -> {
                 if (param == 0) {
                     hasAllMentionsLocal = false;
                     loadLastUnreadMention();
                 } else {
-                    scrollToMessageId(param, 0, false, 0, true, 0);
+                    goToMention(param, null);
                 }
             });
         } else {
-            final MessagesStorage messagesStorage = getMessagesStorage();
-            TLMethod_messages_getUnreadMentions req = new TLMethod_messages_getUnreadMentions();
-            req.peer = getMessagesController().getInputPeer(dialog_id);
-            req.limit = 1;
-            if (isTopic) {
-                req.top_msg_id = (int) threadMessageId;
-                req.flags |= 1;
-            }
-            req.add_offset = newMentionsCount - 1;
-            getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-                TLGen_messages_Messages res = (TLGen_messages_Messages) response;
-                if (error != null || res.messages.isEmpty()) {
-                    if (res != null) {
-                        newMentionsCount = res.count;
-                    } else {
-                        newMentionsCount = 0;
-                    }
-                    messagesStorage.resetMentionsCount(dialog_id, getTopicId(), newMentionsCount);
-                    if (newMentionsCount == 0) {
-                        hasAllMentionsLocal = true;
-                        showMentionDownButton(false, true);
-                    } else {
-                        sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_MENTION, newMentionsCount, true);
-                        loadLastUnreadMention();
-                    }
-                } else {
-                    int id = res.messages.get(0).id;
-                    MessageObject object = messagesDict[0].get(id);
-                    messagesStorage.markMessageAsMention(dialog_id, id);
-                    if (object != null) {
-                        object.messageOwner.media_unread = true;
-                        object.messageOwner.mentioned = true;
-                    }
-                    scrollToMessageId(id, 0, false, 0, true, 0);
-                }
-            }));
+            askForMentions(newMentionsCount, true);
         }
+    }
+
+    /**
+     * PrimmGram: the server's list of unread mentions without those the user has been to.
+     * @param known how many there are; the oldest hundred of them is asked for
+     * @param go whether to go to the oldest one
+     */
+    private void askForMentions(int known, boolean go) {
+        final TLMethod_messages_getUnreadMentions req = new TLMethod_messages_getUnreadMentions();
+        req.peer = getMessagesController().getInputPeer(dialog_id);
+        req.limit = 100;
+        if (isTopic) {
+            req.top_msg_id = (int) threadMessageId;
+            req.flags |= 1;
+        }
+        req.add_offset = Math.max(0, known - req.limit);
+        getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            if (isFinished) {
+                return;
+            }
+            final TLGen_messages_Messages res = response instanceof TLGen_messages_Messages ? (TLGen_messages_Messages) response : null;
+            if (error != null || res == null) {
+                if (go) {
+                    getMessagesStorage().resetMentionsCount(dialog_id, getTopicId(), 0);
+                    setMentionsCount(0);
+                }
+                return;
+            }
+            final int total = Math.max(res.count, res.messages.size());
+            if (total > req.limit && total > known) {
+                askForMentions(total, go);
+                return;
+            }
+            final boolean silent = com.primmgram.GhostMode.silentRead(currentAccount, dialog_id);
+            int reached = 0;
+            TLRPC.Message oldest = null;
+            for (int i = 0; i < res.messages.size(); i++) {
+                final TLRPC.Message message = res.messages.get(i);
+                if (reachedMentions().contains(message.id)) {
+                    reached++;
+                    if (!silent && !MessageObject.isVoiceMessage(message) && !MessageObject.isRoundVideoMessage(message)) {
+                        // read while receipts were off, and now they are on
+                        getMessagesController().markMentionMessageAsRead(message.id, ChatObject.isChannel(currentChat) ? currentChat.id : 0, dialog_id);
+                    }
+                } else if (oldest == null || message.id < oldest.id) {
+                    oldest = message;
+                }
+            }
+            if (oldest == null && known > req.limit) {
+                askForMentions(known - req.limit, go);
+                return;
+            }
+            final int rest = oldest == null ? 0 : total - reached;
+            getMessagesStorage().resetMentionsCount(dialog_id, getTopicId(), rest, total > 0);
+            setMentionsCount(rest);
+            if (rest > 0) {
+                hasAllMentionsLocal = false;
+                showMentionDownButton(true, true);
+                if (go) {
+                    getMessagesStorage().markMessageAsMention(dialog_id, oldest.id);
+                    goToMention(oldest.id, oldest);
+                }
+            }
+        }));
     }
 
     private boolean onSideControlButtonOnLongClick(int buttonId, View view) {
@@ -49460,7 +49533,7 @@ public class ChatActivity extends BaseFragment implements
             onRead = () -> {
                 for (int a = 0; a < messages.size(); a++) {
                     MessageObject messageObject = messages.get(a);
-                    if (messageObject.messageOwner.mentioned && !messageObject.isContentUnread()) {
+                    if (messageObject.messageOwner.mentioned && messageObject.isContentUnread() && !messageObject.isVoice() && !messageObject.isRoundVideo()) {
                         messageObject.setContentIsRead();
                     }
                 }

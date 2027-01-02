@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: water in the bubbles of the Water style.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -18696,6 +18697,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public void drawBackgroundInternal(Canvas canvas, boolean fromParent) {
+        com.primmgram.ui.Water.nextMessage(this);
         drawBackgroundInternal(canvas, fromParent, false);
     }
 

@@ -6,6 +6,35 @@ PrimmGram is an unofficial Telegram client based on Telegram for Android 13.5.0 
 
 Builds 7438 to 7441 were named 1.4 beta. They are part of 1.3.
 
+### Build 7444, 2027-01-02
+
+Tested: the code compiles and the unit tests pass. The mention button was checked in a real chat screen on a test
+bench, without a server: a mention already on the screen, one far up, a voice message, and a second press. The chat
+list, settings, profile, a chat with messages, a dialog, a menu, loading circles and list edges were drawn in the
+Water style, light and dark, the chat list also with a tilted phone. The main screens of the Material and classic
+styles look as before. **Not tested on a phone yet**, and the frame rate has not been measured.
+
+#### Fixed
+- The mention button stayed after it had led to the mention. It now goes away, or shows how many are left. This
+  happened when the message was already on the screen, in basic groups, with read receipts turned off, and with voice
+  and video messages that had not been played. Those stay unplayed for the sender until you play them.
+- "Read all" on the mention button works when some mentions are not loaded.
+
+#### Added to the Water style
+- The water feels how the phone is held: it stays level when the phone is tilted, and swings before it settles. The
+  sensor runs only while water moves on the screen, and its readings stay on the phone.
+- The header of the chat list is a body of water with waves over the list. Folders and panels float in it.
+- Chats rise and fall gently. An unread chat is filled more the more messages are waiting.
+- The message field fills as you write and runs out when you send.
+- Voice messages are one wave. Files and photos fill their circle with water while they load.
+- The avatar in a profile and in the settings floats on water.
+- Menus, dialogs, glass buttons and message bubbles hold shallow water. A new message makes a ring where it lands.
+- A list pulled past its end brings in a swell. Before Android 12 it replaces the glow.
+
+#### Changed
+- In the Water style the time and the ticks of messages, the time of unread chats and the wave of voice messages have
+  stronger colours.
+
 ### Build 7443, 2027-01-01
 
 Tested: the code compiles, the unit tests pass, and the chat list, settings, profile, chat, mod pages, several of

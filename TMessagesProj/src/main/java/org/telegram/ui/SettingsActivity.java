@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: the avatar floats on water in the Water style.
 // Modified for PrimmGram (unofficial client), 2027-01-01: icon tiles of the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-28: grey icon tiles in the Nothing style.
 // Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-26: grouped sections, mod settings card, one metal for the icon tiles, profile style, current song and scroll title, the own phone number can be hidden.
@@ -372,7 +373,19 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         imageUpdater.parentFragment = this;
         imageUpdater.setDelegate(this);
 
-        topView = new FrameLayout(context);
+        topView = new FrameLayout(context) {
+            private com.primmgram.ui.Water.Pool waterPool;
+
+            @Override
+            protected void dispatchDraw(Canvas canvas) {
+                if (DesignEngine.isWater() && avatarTouchView != null) {
+                    // PrimmGram: the avatar floats, two thirds of it above the water
+                    if (waterPool == null) waterPool = new com.primmgram.ui.Water.Pool();
+                    waterPool.draw(canvas, this, -dp(40), avatarTouchView.getTop() + avatarTouchView.getHeight() * .6f, getWidth() + dp(40), getHeight(), 1);
+                }
+                super.dispatchDraw(canvas);
+            }
+        };
         // the list looks one level into an item for a clickable child; without it the list takes the tap as its own
         // and the avatar's click below gets lost every other time
         topView.setClickable(true);

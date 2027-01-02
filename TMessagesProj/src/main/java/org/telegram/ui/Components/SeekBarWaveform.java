@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: a voice message is one wave in the Water style.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -344,6 +345,7 @@ public class SeekBarWaveform {
         }
 
         final boolean reverse = delegate != null && delegate.reverseWaveform();
+        final boolean water = com.primmgram.design.DesignEngine.isWater();
         if (fromHeights != null && toHeights != null) {
             float t = (width - fromWidth) / (float) (toWidth - fromWidth);
             int maxlen = Math.max(fromHeights.length, toHeights.length);
@@ -367,6 +369,10 @@ public class SeekBarWaveform {
                     alpha = T;
                 }
             }
+        } else if (heights != null && water) {
+            // PrimmGram, the Water style: the voice is one wave, not a row of bars
+            waterVoice(reverse, totalBarsCount, appearProgress);
+            com.primmgram.ui.Water.next(parentView);
         } else if (heights != null) {
             for (int barNum = 0; barNum < totalBarsCount; barNum++) {
                 if (barNum >= heights.length) {
@@ -473,6 +479,35 @@ public class SeekBarWaveform {
                 parentView.invalidate();
             }
         }
+    }
+
+    private float waterAt(boolean reverse, int bar, float bars, float appearProgress) {
+        if (bar < 0 || bar >= heights.length) return 0;
+        return heights[reverse ? heights.length - 1 - bar : bar] * MathUtils.clamp(appearProgress * bars - bar, 0, 1);
+    }
+
+    private void waterVoice(boolean reverse, float bars, float appearProgress) {
+        final float step = AndroidUtilities.dpf2(3), bottom = (height - dp(14)) / 2 + AndroidUtilities.dpf2(15);
+        final float flow = com.primmgram.ui.Water.seconds(), strength = com.primmgram.ui.Water.strength();
+        final int count = Math.min(heights.length, (int) bars);
+        float px = 0, py = 0;
+        for (int i = 0; i <= count; i++) {
+            // two bars make a crest or a hollow, so that every word still shows
+            final float loud = (waterAt(reverse, i - 1, bars, appearProgress) + 2 * waterAt(reverse, i, bars, appearProgress) + waterAt(reverse, i + 1, bars, appearProgress)) / 4;
+            final float swell = (.9f + .05f * loud) * strength * com.primmgram.design.WaterSurface.swell(i * .42f, flow * 1.4f);
+            final float x = i * step, y = bottom - AndroidUtilities.dpf2(Math.max(1.2f, 3.4f + loud * 1.75f * waveScaling + swell));
+            if (i == 0) path.moveTo(x, y);
+            else path.quadTo(px, py, (px + x) / 2, (py + y) / 2);
+            px = x;
+            py = y;
+        }
+        final float round = AndroidUtilities.dpf2(2);
+        path.lineTo(px, py);
+        path.lineTo(px, bottom - round);
+        path.quadTo(px, bottom, px - round, bottom);
+        path.lineTo(round, bottom);
+        path.quadTo(0, bottom, 0, bottom - round);
+        path.close();
     }
 
     private void addBar(Path path, float x, float h) {

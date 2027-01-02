@@ -18,6 +18,7 @@ public final class BubbleSkin {
     private final float[] radii = new float[8];
     private final Path sample = new Path();
     private StyleFinish light;
+    private Water.Shallows water;
     private LinearGradient tint;
     private int accent;
 
@@ -64,7 +65,11 @@ public final class BubbleSkin {
             overlay.setStyle(Paint.Style.FILL);
         } else if (style == DesignSystem.WATER) {
             if (light == null) light = new StyleFinish();
-            light.draw(canvas,path,l,t,r,b,style,alpha * 9 / 10);
+            if (water == null) water = new Water.Shallows();
+            // the time stands at the bottom, where a drop is brightest: on a dark bubble it would fade
+            final boolean dark = ColorUtils.calculateLuminance(base.getColor()) < .3;
+            water.draw(canvas,path,l,t,r,b,Math.min(org.telegram.messenger.AndroidUtilities.dpf2(15),(b - t) * .32f),alpha * (dark ? 4 : 7) / 10);
+            light.draw(canvas,path,l,t,r,b,style,alpha * (dark ? 5 : 9) / 10);
             light.glint(canvas,l,t,r,b,corner,alpha * 2 / 3);
         } else if (style == DesignSystem.LIQUID_GLASS || style == DesignSystem.PRISM || fill == 2) {
             if (light == null) light = new StyleFinish();

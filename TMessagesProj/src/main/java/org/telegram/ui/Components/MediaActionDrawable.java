@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: loading fills the circle in the Water style.
 package org.telegram.ui.Components;
 
 import android.graphics.Canvas;
@@ -290,6 +291,35 @@ public class MediaActionDrawable extends Drawable {
         }
     }
 
+    private com.primmgram.ui.Water.Fill water;
+    private Path waterShape;
+
+    /** PrimmGram, the Water style: the circle fills as the file comes, in place of an arc around it. */
+    private void drawWater(Canvas canvas, android.graphics.Rect bounds, int alpha, float progressScale) {
+        final float r = Math.min(bounds.width(), bounds.height()) / 2f - AndroidUtilities.dpf2(isMini ? 1.5f : 3), cx = bounds.exactCenterX(), cy = bounds.exactCenterY();
+        if (r <= 0) return;
+        if (water == null) {
+            water = new com.primmgram.ui.Water.Fill(false);
+            waterShape = new Path();
+        }
+        final int a = (int) (alpha * overrideAlpha * Math.max(0, Math.min(1, progressScale))), color = paint.getColor();
+        final float time = android.os.SystemClock.uptimeMillis() % 1000000 / 560f;
+        waterShape.rewind();
+        waterShape.addCircle(cx, cy, r, Path.Direction.CW);
+        canvas.save();
+        canvas.clipPath(waterShape);
+        water.draw(canvas, cx - r, cy - r, cx + r, cy + r, .1f + .9f * animatedDownloadProgress, AndroidUtilities.dpf2(isMini ? 1 : 2.2f), time, 0,
+                androidx.core.graphics.ColorUtils.setAlphaComponent(color, a * 88 / 255), androidx.core.graphics.ColorUtils.setAlphaComponent(color, a * 52 / 255));
+        canvas.restore();
+        final int old = paint.getAlpha();
+        final float stroke = paint.getStrokeWidth();
+        paint.setStrokeWidth(AndroidUtilities.dpf2(1.2f));
+        paint.setAlpha(a * 150 / 255);
+        canvas.drawCircle(cx, cy, r, paint);
+        paint.setStrokeWidth(stroke);
+        paint.setAlpha(old);
+    }
+
     @Override
     public void draw(Canvas canvas) {
         android.graphics.Rect bounds = getBounds();
@@ -526,6 +556,10 @@ public class MediaActionDrawable extends Drawable {
                 d = AndroidUtilities.dp(7) * scale;
                 alpha = 255;
             }
+            final boolean water = com.primmgram.design.DesignEngine.isWater();
+            if (water && alpha != 0) {
+                drawWater(canvas, bounds, alpha, progressScale);
+            }
             if (iconScale != 1.0f) {
                 canvas.save();
                 canvas.scale(iconScale, iconScale, iconScaleX, iconScaleY);
@@ -555,7 +589,7 @@ public class MediaActionDrawable extends Drawable {
                 canvas.save();
                 canvas.scale(progressScale, progressScale, progressScaleX, progressScaleY);
             }
-            if ((currentIcon == ICON_CANCEL || currentIcon == ICON_CANCEL_FILL || currentIcon == ICON_NONE && (nextIcon == ICON_CANCEL_FILL || nextIcon == ICON_CANCEL)) && alpha != 0) {
+            if (!water && (currentIcon == ICON_CANCEL || currentIcon == ICON_CANCEL_FILL || currentIcon == ICON_NONE && (nextIcon == ICON_CANCEL_FILL || nextIcon == ICON_CANCEL)) && alpha != 0) {
                 float rad = Math.max(4, 360 * animatedDownloadProgress);
                 int diff = AndroidUtilities.dp(isMini ? 2 : 4);
                 rect.set(bounds.left + diff, bounds.top + diff, bounds.right - diff, bounds.bottom - diff);

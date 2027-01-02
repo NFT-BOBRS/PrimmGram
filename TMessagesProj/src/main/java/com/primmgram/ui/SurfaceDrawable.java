@@ -35,6 +35,7 @@ public class SurfaceDrawable extends Drawable {
     private final Path shape = new Path();
     private final float[] corners = new float[8];
     private StyleFinish light;
+    private Water.Shallows water;
     private Paint shadowPaint;
     private float shadowRadius, shadowDy;
     private int shadowColor;
@@ -103,6 +104,11 @@ public class SurfaceDrawable extends Drawable {
         if (DesignEngine.isGlass()) {
             if (light == null) light = new StyleFinish();
             light.draw(canvas,shape,rect.left,rect.top,rect.right,rect.bottom,DesignEngine.system(),alpha/2);
+            if (DesignEngine.isWater()) {
+                if (water == null) water = new Water.Shallows();
+                water.draw(canvas,shape,rect.left,rect.top,rect.right,rect.bottom,Math.min(dp(topCornersOnly ? 64 : 34),rect.height()*.3f),alpha);
+                Water.next(this);
+            }
         }
     }
 

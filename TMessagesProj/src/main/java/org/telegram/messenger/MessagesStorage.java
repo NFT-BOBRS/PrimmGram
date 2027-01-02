@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: mentions already visited are left out of the search for the next one and off the counter.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -6871,6 +6872,47 @@ public class MessagesStorage extends BaseController {
         });
     }
 
+    /** PrimmGram: the user has been to this mention, but has not played it: off the counter, and still unplayed. */
+    public void leaveMention(long dialogId, long topicId, int mid) {
+        storageQueue.postRunnable(() -> {
+            SQLiteCursor cursor = null;
+            try {
+                database.executeFast(String.format(Locale.US, "UPDATE messages_v2 SET mention = 0 WHERE mid = %d AND uid = %d", mid, dialogId)).stepThis().dispose();
+                database.executeFast(String.format(Locale.US, "UPDATE messages_topics SET mention = 0 WHERE mid = %d AND uid = %d", mid, dialogId)).stepThis().dispose();
+                cursor = database.queryFinalized("SELECT unread_count_i FROM dialogs WHERE did = " + dialogId);
+                final boolean counted = cursor.next();
+                final int count = counted ? Math.max(0, cursor.intValue(0) - 1) : 0;
+                cursor.dispose();
+                cursor = null;
+                if (counted) {
+                    database.executeFast(String.format(Locale.US, "UPDATE dialogs SET unread_count_i = %d WHERE did = %d", count, dialogId)).stepThis().dispose();
+                    final LongSparseIntArray counts = new LongSparseIntArray(1);
+                    counts.put(dialogId, count);
+                    if (count == 0) {
+                        updateFiltersReadCounter(null, counts, true);
+                    }
+                    getMessagesController().processDialogsUpdateRead(null, counts);
+                }
+                if (topicId != 0) {
+                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT unread_mentions FROM topics WHERE did = %d AND topic_id = %d", dialogId, topicId));
+                    if (cursor.next()) {
+                        final int inTopic = Math.max(0, cursor.intValue(0) - 1);
+                        cursor.dispose();
+                        cursor = null;
+                        database.executeFast(String.format(Locale.US, "UPDATE topics SET unread_mentions = %d WHERE did = %d AND topic_id = %d", inTopic, dialogId, topicId)).stepThis().dispose();
+                        getMessagesController().getTopicsController().updateMentionsUnread(dialogId, topicId, inTopic);
+                    }
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+            }
+        });
+    }
+
     public void markMessageAsMention(long dialogId, int mid) {
         storageQueue.postRunnable(() -> {
             try {
@@ -6882,6 +6924,11 @@ public class MessagesStorage extends BaseController {
     }
 
     public void resetMentionsCount(long did, long topicId, int count) {
+        resetMentionsCount(did, topicId, count, false);
+    }
+
+    /** PrimmGram: @param unplayed voice and video messages with a mention are left, and stay unplayed */
+    public void resetMentionsCount(long did, long topicId, int count, boolean unplayed) {
         storageQueue.postRunnable(() -> {
             SQLiteCursor cursor = null;
             try {
@@ -6894,7 +6941,7 @@ public class MessagesStorage extends BaseController {
                     cursor.dispose();
                     cursor = null;
                     if (prevUnreadCount != 0 || count != 0) {
-                        if (count == 0) {
+                        if (count == 0 && !unplayed) {
                             database.executeFast(String.format(Locale.US, "UPDATE messages_v2 SET read_state = read_state | 2 WHERE uid = %d AND mention = 1 AND read_state IN(0, 1)", did)).stepThis().dispose();
                         }
                         database.executeFast(String.format(Locale.US, "UPDATE dialogs SET unread_count_i = %d WHERE did = %d", count, did)).stepThis().dispose();
@@ -9931,14 +9978,19 @@ public class MessagesStorage extends BaseController {
     }
 
     public void getUnreadMention(long dialog_id, long topicId, IntCallback callback) {
+        getUnreadMention(dialog_id, topicId, "", callback);
+    }
+
+    /** PrimmGram: @param except a condition that leaves out the mentions that were visited already */
+    public void getUnreadMention(long dialog_id, long topicId, String except, IntCallback callback) {
         storageQueue.postRunnable(() -> {
             SQLiteCursor cursor = null;
             try {
                 int result;
                 if (topicId != 0) {
-                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(+mid) FROM messages_topics WHERE uid = %d AND topic_id = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id, topicId));
+                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(+mid) FROM messages_topics WHERE uid = %d AND topic_id = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id, topicId) + except);
                 } else {
-                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(+mid) FROM messages_v2 WHERE uid = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id));
+                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(+mid) FROM messages_v2 WHERE uid = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id) + except);
                 }
                 if (cursor.next()) {
                     result = cursor.intValue(0);

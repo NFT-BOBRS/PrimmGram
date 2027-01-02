@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: the avatar floats on water in the Water style.
 // Modified for PrimmGram (unofficial client), 2027-01-01: the water floor of the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-28: the profile photo has the chosen form.
 /*
@@ -1360,6 +1361,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
 
         private com.primmgram.ui.Water.Ground waterGround;
+        private com.primmgram.ui.Water.Pool waterPool;
         private boolean hasColorById;
         private final AnimatedFloat hasColorAnimated = new AnimatedFloat(this, 350, CubicBezierInterpolator.EASE_OUT_QUINT);
         public int color1, color2;
@@ -1508,6 +1510,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         canvas.save();
                         canvas.clipRect(0, 0, getMeasuredWidth(), y1);
                         waterGround.draw(canvas, this, getMeasuredWidth(), fragmentView.getMeasuredHeight());
+                        if (avatarContainer != null) {
+                            // the avatar floats, two thirds of it above the water
+                            if (waterPool == null) waterPool = new com.primmgram.ui.Water.Pool();
+                            final float size = avatarContainer.getHeight() * avatarContainer.getScaleY();
+                            waterPool.draw(canvas, this, 0, avatarContainer.getY() + size * .62f, getMeasuredWidth(), y1,
+                                    Math.max(0, Math.min(1, calculateHeaderExtraDiff())) * (1 - progressToGradient) * (playProfileAnimation == 0 ? 1f : avatarAnimationProgress));
+                        }
                         canvas.restore();
                     }
                 }

@@ -220,6 +220,15 @@ public final class DesignEngine {
             }
             // a highlighted message stays as readable as the others
             colors = colors.with(keys.outSelected, ColorUtils.blendARGB(colors.get(Theme.key_chat_outBubble), colors.get(Theme.key_chat_messageTextOut), .18f));
+            if (isWater()) {
+                // the small print stands in the water of a bubble or a row
+                colors = colors.with(keys.smallIn, scheme.get(ColorRole.ON_SURFACE_VARIANT)).with(keys.smallAccent, scheme.get(ColorRole.PRIMARY))
+                        .with(keys.smallOut, ColorUtils.blendARGB(colors.get(Theme.key_chat_outBubble), colors.get(Theme.key_chat_messageTextOut), .8f));
+                // a voice message is a wave of its own, and the part that was played is the deeper one
+                colors = colors.with(keys.voiceIn, ColorUtils.blendARGB(colors.get(Theme.key_chat_inBubble), scheme.get(ColorRole.PRIMARY), .32f))
+                        .with(keys.voiceOut, ColorUtils.blendARGB(colors.get(Theme.key_chat_outBubble), scheme.get(ColorRole.PRIMARY), .36f))
+                        .with(keys.voicePlayed, scheme.get(ColorRole.PRIMARY));
+            }
             return scheme.mono ? colors.strict().with(keys.signalFill, ColorScheme.SIGNAL).with(keys.signalText, scheme.signalText())
                     .with(keys.signalInk, scheme.get(ColorRole.PRIMARY)).with(keys.onSignal, 0xffffffff).with(keys.flat, 0)
                     : water ? colors.strict().with(keys.signalInk, scheme.get(ColorRole.PRIMARY)).with(keys.flat, 0) : colors;

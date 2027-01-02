@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: shallow water in the glass pills of the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-24: Material, Liquid Glass, Prism and Pixel surfaces.
 package org.telegram.ui.Components.blur3.drawable;
 
@@ -868,7 +869,15 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         impl.draw(canvas, drawn);
         drawRim(canvas, getAlpha() / 255f);
         if (com.primmgram.design.DesignEngine.isPrism() || com.primmgram.design.DesignEngine.isGlass() && !litRim) drawPrismRim(canvas);
+        if (prismRim == null && com.primmgram.design.DesignEngine.isWater()) {
+            // the navigation dock and the message field, which have a rim, hold water of their own
+            if (water == null) water = new com.primmgram.ui.Water.Shallows();
+            final Rect b = boundProps.boundsWithPadding;
+            water.draw(canvas, boundProps.path, b.left, b.top, b.right, b.bottom, Math.min(org.telegram.messenger.AndroidUtilities.dpf2(24), b.height() * .3f), getAlpha());
+        }
     }
+
+    private com.primmgram.ui.Water.Shallows water;
 
     private void drawPrismRim(Canvas canvas) {
         if (prismRim != null) {

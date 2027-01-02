@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: the water in an unread chat shows how much is unread; counters are drops.
 // Modified for PrimmGram (unofficial client), 2027-01-01: chat rows of the Water style.
 /*
  * This is the source code of Telegram for Android v. 1.3.x.
@@ -263,13 +264,17 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 rowWater = new com.primmgram.ui.Water.Fill(false);
                 rowShape = new Path();
             }
+            final boolean dark = Theme.isCurrentThemeDark();
+            final int aqua = com.primmgram.ui.Water.aqua(dark);
             rowShape.rewind();
             rowShape.addRoundRect(inset, padding, getWidth() - inset, bottom - padding, radius, radius, Path.Direction.CW);
             canvas.save();
             canvas.clipPath(rowShape);
-            rowWater.draw(canvas, inset, padding, getWidth() - inset, bottom - padding, .36f, dp(2.6f), 0, currentDialogId % 628 / 100f,
-                    ColorUtils.setAlphaComponent(primary, Math.round(34 * lift)), ColorUtils.setAlphaComponent(primary, Math.round(24 * lift)));
+            rowWater.draw(canvas, inset, padding, getWidth() - inset, bottom - padding,
+                    com.primmgram.ui.Water.unread(unreadCount), dp(2.6f), com.primmgram.ui.Water.seconds(), currentDialogId % 628 / 100f,
+                    ColorUtils.setAlphaComponent(aqua, Math.round((dark ? 38 : 35) * lift)), ColorUtils.setAlphaComponent(aqua, Math.round((dark ? 26 : 22) * lift)));
             canvas.restore();
+            com.primmgram.ui.Water.next(this);
         }
         if (com.primmgram.design.DesignEngine.isGlass()) {
             if (rowLight == null) rowLight = new com.primmgram.ui.StyleFinish();
@@ -5561,6 +5566,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     }
                 } else {
                     canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), paint);
+                    if (com.primmgram.design.DesignEngine.isWater()) com.primmgram.ui.Water.spark(canvas, paint, rect.left, rect.top, rect.right, rect.bottom);
                     if (outline) {
                         canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), counterPaintOutline);
                     }
@@ -5613,6 +5619,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     }
                 } else {
                     canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), paint);
+                    if (com.primmgram.design.DesignEngine.isWater()) com.primmgram.ui.Water.spark(canvas, paint, rect.left, rect.top, rect.right, rect.bottom);
                     if (outline) {
                         canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), counterPaintOutline);
                     }

@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: a swell at the end of a list in the Water style.
 package org.telegram.ui.Components;
 
 import android.content.Context;
@@ -89,6 +90,18 @@ public final class EdgeEffectTrackerFactory extends RecyclerView.EdgeEffectFacto
             return !isFinished() && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || getDistance() != 0f);
         }
 
+        private com.primmgram.ui.WaterSwell swell;
+        private int width;
+
+        private boolean swells() {
+            if (!com.primmgram.design.DesignEngine.isWater()) {
+                swell = null;
+            } else if (swell == null) {
+                swell = new com.primmgram.ui.WaterSwell();
+            }
+            return swell != null;
+        }
+
         private boolean lastVisibility;
         private boolean detached;
 
@@ -123,6 +136,7 @@ public final class EdgeEffectTrackerFactory extends RecyclerView.EdgeEffectFacto
         @Override
         public void setSize(int width, int height) {
             super.setSize(width, height);
+            this.width = width;
             checkEdgeVisibility();
         }
 
@@ -141,6 +155,8 @@ public final class EdgeEffectTrackerFactory extends RecyclerView.EdgeEffectFacto
         @Override
         public void onPull(float deltaDistance, float displacement) {
             super.onPull(deltaDistance, displacement);
+            // the other two ways to pull end up here
+            if (swells()) swell.pull(deltaDistance, displacement);
             checkEdgeVisibility();
         }
 
@@ -154,18 +170,30 @@ public final class EdgeEffectTrackerFactory extends RecyclerView.EdgeEffectFacto
         @Override
         public void onRelease() {
             super.onRelease();
+            if (swell != null) swell.release();
             checkEdgeVisibility();
         }
 
         @Override
         public void onAbsorb(int velocity) {
             super.onAbsorb(velocity);
+            if (swells()) swell.absorb(velocity);
             checkEdgeVisibility();
         }
 
         @Override
         public boolean draw(Canvas canvas) {
-            final boolean result = super.draw(canvas);
+            boolean result;
+            if (swells()) {
+                // PrimmGram, the Water style: a swell in place of the glow; the stretch of Android 12 stays
+                final int save = canvas.save();
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) canvas.clipRect(0, 0, 0, 0);
+                result = super.draw(canvas);
+                canvas.restoreToCount(save);
+                result |= swell.draw(canvas, width);
+            } else {
+                result = super.draw(canvas);
+            }
             view.postOnAnimation(mCheckEdgeVisibility);
             return result;
         }

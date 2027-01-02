@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: the header is water and the chats float in the Water style.
 // Modified for PrimmGram (unofficial client), 2027-01-01: the water floor and a header with a wavy edge in the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-28: a page let go keeps the speed of the finger; the list returns with the back swipe.
 /*
@@ -633,6 +634,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private FrameLayout fragmentContextViewWrapper;
     private DialogsActivityTopPanelLayout topPanelLayout;
     private DialogsActivityTopBubblesFadeView topBubblesFadeView;
+    private float waterBelow;
 
     /** In the dark the header is the list's own black, otherwise the search field melts into it. */
     private int primmHeaderColor() {
@@ -903,6 +905,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             if (child == blurredView) {
                 return true;
             }
+            if (child == topBubblesFadeView && waterHeader != null && waterHeader.hasWaves()) {
+                // PrimmGram, the Water style: the folders and the panels float in the header, its waves hang over the list
+                if (waterBlur) {
+                    canvas.save();
+                    waterHeader.clipWaves(canvas, waterPlace);
+                    iBlur3SourceGlassFrosted.draw(canvas, waterPlace.left, waterPlace.top, waterPlace.right, waterPlace.bottom);
+                    canvas.restore();
+                }
+                waterHeader.waves(canvas);
+                return false;
+            }
             boolean result;
             if (child == viewPages[0] || (viewPages.length > 1 && child == viewPages[1]) || child == topPanelLayout || child == filterTabsView) {
                 canvas.save();
@@ -969,7 +982,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          */
         private final Paint prismLight = new Paint(Paint.ANTI_ALIAS_FLAG);
         private int prismWidth, prismColor;
-        private android.graphics.Path headerWave;
+        private com.primmgram.ui.WaterHeader waterHeader;
+        private boolean waterBlur;
+        private final Rect waterPlace = new Rect();
 
         private void drawMaterialHeader(Canvas canvas, float y, Rect rectTmp, Paint scrimPaint) {
             final long now = android.os.SystemClock.elapsedRealtime();
@@ -977,17 +992,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             final boolean contentUnder = list != null && list.canScrollVertically(-1);
             primmHeaderLift.setTarget(contentUnder ? 1f : 0f, now, MotionPolicy.animationsEnabled());
             final float lift = Math.max(0f, Math.min(1f, primmHeaderLift.update(now)));
-            final boolean wavy = DesignEngine.isWater() && lift > 0.01f;
-            final int headerBottom = rectTmp.bottom;
-            if (wavy) {
-                // the lower edge is the surface of the water, seen from below; it moves with the list
-                if (headerWave == null) headerWave = new android.graphics.Path();
-                final float phase = list == null ? 0 : list.computeVerticalScrollOffset() / dpf2(130), high = dpf2(3.4f) * lift;
-                com.primmgram.ui.Water.body(headerWave, rectTmp.left, rectTmp.right, rectTmp.top, headerBottom + high,
-                        x -> high * com.primmgram.design.WaterSurface.swell(x / dpf2(40) + phase, phase));
-                rectTmp.bottom += dp(7);
+            final boolean water = DesignEngine.isWater();
+            if (water) {
+                // the header is water itself, and the list goes by under its surface
+                if (waterHeader == null) waterHeader = new com.primmgram.ui.WaterHeader();
                 canvas.save();
-                canvas.clipPath(headerWave);
+                canvas.clipPath(waterHeader.shape(rectTmp, waterBelow * (1f - searchAnimationProgress), list == null ? 0 : list.computeVerticalScrollOffset()));
+                rectTmp.bottom += dp(9);
             }
             final boolean blur = lift > 0.01f && SharedConfig.chatBlurEnabled() && iBlur3SourceGlassFrosted != null
                 && BlurredBackgroundProviderImpl.checkBlurEnabled(currentAccount, resourceProvider);
@@ -999,13 +1010,20 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             final int oldColor = scrimPaint.getColor();
             final boolean isThemeLight = resourceProvider != null ? !resourceProvider.isDark() : !Theme.isCurrentThemeDark();
-            final boolean water = DesignEngine.isWater();
-            final int tonal = isThemeLight && !water ? ColorUtils.blendARGB(oldColor, DesignEngine.color(ColorRole.SURFACE_CONTAINER), lift) : primmHeaderColor();
+            if (water) {
+                canvas.restore();
+                rectTmp.bottom -= dp(9);
+                waterBlur = blur;
+                waterHeader.draw(canvas, this, !isThemeLight, blur ? (int) (255 - (isThemeLight ? 47 : 64) * lift) : 255, Color.alpha(oldColor));
+                if (primmHeaderLift.isRunning()) {
+                    invalidate();
+                }
+                return;
+            }
+            final int tonal = isThemeLight ? ColorUtils.blendARGB(oldColor, DesignEngine.color(ColorRole.SURFACE_CONTAINER), lift) : primmHeaderColor();
             final int blurAlpha = isThemeLight ? 216 : ChatActivity.ACTION_BAR_BLUR_ALPHA;
             scrimPaint.setColor(tonal);
             scrimPaint.setAlpha(blur ? (int) (255 + (blurAlpha - 255) * lift) : Color.alpha(oldColor));
-            // at the top of the list nothing lies under the header but the floor of the page
-            if (water) scrimPaint.setAlpha((int) (scrimPaint.getAlpha() * lift));
             canvas.drawRect(rectTmp, scrimPaint);
             scrimPaint.setColor(oldColor);
             // A glow from the top corner that is gone before the lower edge, so the header has no seam.
@@ -1024,10 +1042,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             canvas.translate(0, y < 0 ? y : 0);
             canvas.drawRect(0, 0, width, dp(150), prismLight);
             canvas.restore();
-            if (wavy) {
-                canvas.restore();
-                rectTmp.bottom = headerBottom;
-            }
             if (primmHeaderLift.isRunning()) {
                 invalidate();
             }
@@ -1035,6 +1049,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         @Override
         protected void dispatchDraw(Canvas canvas) {
+            if (waterHeader != null) waterHeader.clear();
             glassEngine.invalidate();
             if (invalidateScrollY && (rightSlidingDialogContainer == null || !rightSlidingDialogContainer.hasFragment()) && progressToActionMode == 0) {
                 invalidateScrollY = false;
@@ -2119,6 +2134,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         public boolean drawChild(Canvas canvas, View child, long drawingTime) {
             if (drawMovingViewsOverlayed() && child instanceof DialogCell && ((DialogCell) child).isMoving()) {
                 return true;
+            }
+            final int bob = child instanceof DialogCell ? com.primmgram.ui.Water.bob(child) : 0;
+            if (bob != 0) {
+                // PrimmGram, the Water style: the chats float on the page
+                canvas.save();
+                canvas.translate(0, bob);
+                final boolean more = super.drawChild(canvas, child, drawingTime);
+                canvas.restore();
+                return more;
             }
             return super.drawChild(canvas, child, drawingTime);
         }
@@ -6698,6 +6722,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             final float s = lerp(dp(7), dp(50), Math.min(topPanelsVisibility, filtersTabVisibility));
             topBubblesFadeView.setPosition(s, Math.min(dp(40), topPanelsHeight + filtersTabHeight - s));
             topBubblesFadeView.setAlpha(Math.max(filtersTabVisibility, topPanelsVisibility));
+            waterBelow = filtersTabHeight + topPanelsHeight;
         }
     }
 

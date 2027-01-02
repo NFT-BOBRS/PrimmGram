@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: water in the menus of the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-28: menus are not thrown forward by a slow frame.
 // Modified for PrimmGram (unofficial client), 2026-12-24: menus open on a spring.
 /*
@@ -590,6 +591,7 @@ public class ActionBarPopupWindow extends PopupWindow {
                     canvas.restoreToCount(saveCount);
                 }
             }
+            flow();
             if (reactionsEnterProgress != 1f) {
                 canvas.saveLayerAlpha((float) AndroidUtilities.rectTmp2.left, (float) AndroidUtilities.rectTmp2.top, AndroidUtilities.rectTmp2.right, AndroidUtilities.rectTmp2.bottom, (int) (255 * reactionsEnterProgress), Canvas.ALL_SAVE_FLAG);
                 float scale = 0.5f + reactionsEnterProgress * 0.5f;
@@ -599,6 +601,11 @@ public class ActionBarPopupWindow extends PopupWindow {
             } else {
                 super.dispatchDraw(canvas);
             }
+        }
+
+        private void flow() {
+            // PrimmGram, the Water style: this drawable has no callback, so the menu keeps its water moving
+            if (backgroundDrawable != null && com.primmgram.design.DesignEngine.isWater()) com.primmgram.ui.Water.next(this);
         }
 
         public Drawable getBackgroundDrawable() {

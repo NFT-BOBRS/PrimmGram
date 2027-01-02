@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: a mention the user has been to is read in basic groups too, and is kept on the device while receipts are off.
 /*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -12752,8 +12753,9 @@ public class MessagesController extends BaseController implements NotificationCe
             return;
         }
         ArrayList<Integer> arrayList = new ArrayList<>();
-        if (messageObject.messageOwner.mentioned) {
-            getMessagesStorage().markMentionMessageAsRead(-messageObject.messageOwner.peer_id.channel_id, messageObject.getId(), messageObject.getDialogId());
+        if (messageObject.messageOwner.mentioned && !com.primmgram.SeenMentions.kept(currentAccount, messageObject.getDialogId(), messageObject.getId())) {
+            // PrimmGram: outside channels the message is stored under its chat, not under 0
+            getMessagesStorage().markMentionMessageAsRead(messageObject.getDialogId(), messageObject.getId(), messageObject.getDialogId());
         }
         arrayList.add(messageObject.getId());
         long dialogId = messageObject.getDialogId();
@@ -12787,8 +12789,12 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markMentionMessageAsRead(int mid, long channelId, long did) {
-        getMessagesStorage().markMentionMessageAsRead(-channelId, mid, did);
-        if (GhostMode.silentRead(currentAccount, did)) return;
+        // PrimmGram: outside channels the message is stored under its chat, not under 0
+        getMessagesStorage().markMentionMessageAsRead(channelId != 0 ? -channelId : did, mid, did);
+        if (GhostMode.silentRead(currentAccount, did)) {
+            com.primmgram.SeenMentions.keep(currentAccount, did, mid);
+            return;
+        }
         if (channelId != 0) {
             TLMethod_channels_readMessageContents req = new TLMethod_channels_readMessageContents();
             req.channel = getInputChannel(channelId);
@@ -13020,7 +13026,11 @@ public class MessagesController extends BaseController implements NotificationCe
             return;
         }
         getMessagesStorage().resetMentionsCount(dialogId, topicId, 0);
-        if (GhostMode.silentRead(currentAccount, dialogId)) return;
+        if (GhostMode.silentRead(currentAccount, dialogId)) {
+            final TLGen_Dialog dialog = dialogs_dict.get(dialogId);
+            if (dialog != null) com.primmgram.SeenMentions.keepAll(currentAccount, dialogId, topicId, dialog.top_message);
+            return;
+        }
         TLMethod_messages_readMentions req = new TLMethod_messages_readMentions();
         req.peer = getInputPeer(dialogId);
         if (topicId != 0) {

@@ -274,7 +274,7 @@ All changes in this table were made on 2026-12-24.
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | Lens width, tint and rim light of the glass styles |
 | `TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java` | The main tab bar draws the selection; accent icon in Liquid Glass |
 | `TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java` | One selection for the whole bar, dragged by a finger, a lens in the glass styles |
-| `gradle.properties` | Version 1.3-beta, build 7443 |
+| `gradle.properties` | Version 1.3-beta, build 7444 |
 
 New PrimmGram files: `com/primmgram/plugins/*`, `com/primmgram/design/AvatarShape`,
 `com/primmgram/design/BallMotion`, `com/primmgram/ui/AvatarPreview`, `BallArt`, `PrimmSlider`,
@@ -442,3 +442,23 @@ the voice mask works in `AudioCapture.java` and `RoundVideoCodecRecorder.java`.
 | `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java` | 2027-01-01 | The backdrop of the Water style, also behind the glass |
 | `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java` | 2027-01-01 | The water floor and a header with a wavy edge in the Water style |
 | `TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java` | 2027-01-01 | The water floor of the Water style, also behind the avatar |
+
+## 2027-01-02: mentions, and more water
+
+| File | Date | Change |
+|---|---|---|
+| `TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java` | 2027-01-02 | Read mentions are stored under the right chat in basic groups; while read receipts are off a visited mention is remembered on the device |
+| `TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java` | 2027-01-02 | The next mention is looked for without those already visited; a visited voice or video message leaves the counter and stays unplayed |
+| `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java` | 2027-01-02 | The mention button counts a mention as visited when it leads to it, and asks the server for the rest; the message field of the Water style knows the length of the text |
+| `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java` | 2027-01-02 | Water in menus keeps moving in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java` | 2027-01-02 | Water in bubbles keeps moving on fast phones in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java` | 2027-01-02 | Water in an unread chat rises with the number of messages, and counters have a spot of light, in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/EdgeEffectTrackerFactory.java` | 2027-01-02 | A swell of water at the end of a list in the Water style, in place of the glow before Android 12 |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActionDrawable.java` | 2027-01-02 | The circle of a file fills with water as it loads, in place of the arc, in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/SeekBarWaveform.java` | 2027-01-02 | A voice message is drawn as one wave in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/drawable/BlurredBackgroundDrawable.java` | 2027-01-02 | Shallow water in glass buttons and pills in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/Components/chat/ChatInputViewsContainer.java` | 2027-01-02 | The message field fills with water as a message is written in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java` | 2027-01-02 | The header is a body of water with waves over the list, and the chats rise and fall, in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java` | 2027-01-02 | Open water behind the avatar in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java` | 2027-01-02 | Open water behind the avatar in the Water style |
+| `TMessagesProj/src/main/java/org/telegram/ui/recyclerview/ChatListItemAnimator.java` | 2027-01-02 | A new message makes a ring in the water in the Water style |

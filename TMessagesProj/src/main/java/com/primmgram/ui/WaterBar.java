@@ -37,7 +37,7 @@ public final class WaterBar {
     private int frontTop, frontBottom;
     private float frontHeight;
     private boolean placed, pressed;
-    private float hill, wide, time, level, tall;
+    private float hill, wide, time, level, tall, lean;
 
     private final Water.Height near = this::near, far = this::far;
 
@@ -57,13 +57,17 @@ public final class WaterBar {
     private float near(float x) {
         final float up = hill(x, wide);
         return tall * up + (1 - .72f * up) * (dpf2(1.7f) * Water.strength() * WaterSurface.swell(x / dpf2(19), time)
-                + dpf2(9) * surface.at((x - box.left) / box.width()));
+                + dpf2(9) * surface.at((x - box.left) / box.width()) + lean(x));
     }
 
     private float far(float x) {
         final float up = hill(x - motion.stretch(4) * dpf2(20), wide * 1.16f);
         return tall * .93f * up + (1 - .6f * up) * (dpf2(2.3f) * Water.strength() * WaterSurface.swell(x / dpf2(27) + 2, -time * .8f)
-                - dpf2(7) * surface.at((x - box.left) / box.width())) + dpf2(2.5f);
+                - dpf2(7) * surface.at((x - box.left) / box.width()) + lean(x) * .8f) + dpf2(2.5f);
+    }
+
+    private float lean(float x) {
+        return lean * (2 * (x - box.left) / box.width() - 1);
     }
 
     /**
@@ -95,6 +99,7 @@ public final class WaterBar {
         final boolean rough = surface.advance(now);
 
         time = Water.seconds();
+        lean = Water.lean(box.width(), box.height() * .2f);
         hill = box.left + motion.position() * box.width();
         wide = tabWidth * .5f * (1 + motion.stretch(4));
         // the calm surface runs between the signs and their labels and crosses neither

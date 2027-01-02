@@ -47,6 +47,17 @@ final class TelegramThemeKeys {
     /** What the themes paint green stays black or white there. */
     final int[] signalInk = {key_chats_onlineCircle, key_chats_sentCheck};
 
+    /** Time, views and ticks of a message, and the time of an unread chat: faint in the themes, they get a full colour on water. */
+    final int[] smallIn = {key_chat_inTimeText, key_chat_inTimeSelectedText, key_chat_inViews, key_chat_inViewsSelected,
+            key_chat_inAudioDurationText, key_chat_inAudioDurationSelectedText};
+    final int[] smallOut = {key_chat_outTimeText, key_chat_outTimeSelectedText, key_chat_outViews, key_chat_outViewsSelected, key_chat_outSentCheck,
+            key_chat_outSentCheckSelected, key_chat_outSentCheckRead, key_chat_outSentCheckReadSelected, key_chat_outSentClock, key_chat_outSentClockSelected,
+            key_chat_outAudioDurationText, key_chat_outAudioDurationSelectedText};
+    final int[] smallAccent = {key_telegram_color_text};
+    final int[] voiceIn = {key_chat_inVoiceSeekbar, key_chat_inVoiceSeekbarSelected};
+    final int[] voiceOut = {key_chat_outVoiceSeekbar, key_chat_outVoiceSeekbarSelected};
+    final int[] voicePlayed = {key_chat_inVoiceSeekbarFill, key_chat_outVoiceSeekbarFill};
+
     private static TelegramThemeKeys instance;
 
     static synchronized TelegramThemeKeys get() {

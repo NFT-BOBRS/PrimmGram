@@ -57,6 +57,27 @@ public final class Water {
         return flows() ? CLOCK.advance(SystemClock.uptimeMillis()) : 0;
     }
 
+    static boolean awake() {
+        return DesignEngine.isWater() && flows() && CLOCK.rate(SystemClock.uptimeMillis()) > 0;
+    }
+
+    /** How much higher the water stands at the right end of something that wide, in pixels: it leans as the phone does. */
+    static float lean(float width, float room) {
+        if (room <= 0 || !flows()) return 0;
+        final float lean = WaterTilt.slope() * width / 2;
+        return room * (float) Math.tanh(lean / room);
+    }
+
+    /** The same for a drawable, if the view that shows it is known. */
+    static void next(android.graphics.drawable.Drawable drawable) {
+        if (drawable.getCallback() instanceof View) next((View) drawable.getCallback());
+    }
+
+    /** Water in the messages. Each of them is drawn whole for it, so on a modest phone it only moves with the list. */
+    public static void nextMessage(View view) {
+        if (DesignEngine.isWater() && org.telegram.messenger.SharedConfig.getDevicePerformanceClass() == org.telegram.messenger.SharedConfig.PERFORMANCE_CLASS_HIGH) next(view);
+    }
+
     /** The phone was touched: what had come to rest flows again. */
     public static void wake() {
         CLOCK.wake(SystemClock.uptimeMillis());
@@ -86,6 +107,7 @@ public final class Water {
             else if (waiting == view) known = true;
         }
         if (!known) queue.add(new WeakReference<>(view));
+        if (awake) WaterTilt.listen();
         if (awake && !ticking) {
             ticking = true;
             AndroidUtilities.runOnUIThread(FLOW, FRAME);
@@ -102,8 +124,37 @@ public final class Water {
         }
     };
 
+    /** How far a row that floats is above its place, in whole pixels, so that its text stays sharp. A long wave runs down the list. */
+    public static int bob(View row) {
+        if (!DesignEngine.isWater() || !flows() || !(row.getParent() instanceof View)) return 0;
+        next((View) row.getParent());
+        return Math.round(dpf2(1.7f) * strength() * (float) Math.sin(seconds() * 1.25f - row.getTop() / dpf2(118)));
+    }
+
+    /** How full a chat is for a number of unread messages. */
+    public static float unread(int count) {
+        return .22f + .56f * (1 - (float) Math.exp(-Math.max(0, count) / 14f));
+    }
+
     public static int color(ColorRole role, boolean dark) {
         return DesignEngine.scheme(dark).get(role);
+    }
+
+    private static int deep, aqua;
+
+    /** The colour of thin water. The accent of a light theme is so dark that a thin layer of it on white is just grey. */
+    public static int aqua(boolean dark) {
+        final int primary = color(ColorRole.PRIMARY, dark);
+        if (dark) return primary;
+        if (deep != primary || aqua == 0) {
+            final float[] hsl = new float[3];
+            ColorUtils.colorToHSL(primary, hsl);
+            if (hsl[1] > .08f) hsl[1] = .66f;
+            hsl[2] = .5f;
+            aqua = ColorUtils.HSLToColor(hsl);
+            deep = primary;
+        }
+        return aqua;
     }
 
     // the net of light
@@ -327,9 +378,9 @@ public final class Water {
         private final Path path = new Path();
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final WaterSurface surface;
-        private float l, r, amp, length, t, phase;
-        private final Height front = x -> amp * WaterSurface.swell((x - l) / length + phase, t) + push(x);
-        private final Height back = x -> amp * WaterSurface.swell((x - l) / length * .8f - phase + 2.4f, -t * .8f) - push(x) * .7f;
+        private float l, r, amp, length, t, phase, lean;
+        private final Height front = x -> amp * WaterSurface.swell((x - l) / length + phase, t) + push(x) + lean(x);
+        private final Height back = x -> amp * WaterSurface.swell((x - l) / length * .8f - phase + 2.4f, -t * .8f) - push(x) * .7f + lean(x) * .82f;
 
         public Fill(boolean splashes) {
             surface = splashes ? new WaterSurface(28) : null;
@@ -337,6 +388,10 @@ public final class Water {
 
         void tint(android.graphics.ColorFilter filter) {
             paint.setColorFilter(filter);
+        }
+
+        private float lean(float x) {
+            return lean * (2 * (x - l) / (r - l) - 1);
         }
 
         private float push(float x) {
@@ -364,6 +419,7 @@ public final class Water {
             this.t = time;
             this.phase = phase;
             length = Math.max(dpf2(13), Math.min(dpf2(46), (r - l) / 6.5f));
+            lean = Water.lean(r - l, Math.min(level, 1 - level) * (b - top) * .8f);
             final float y = b - (b - top) * level;
             if (back != 0) {
                 body(path, l, r, b, y - amp * .5f, this.back);
@@ -374,5 +430,77 @@ public final class Water {
             paint.setColor(front);
             canvas.drawPath(path, paint);
         }
+    }
+
+    /** Shallow water on the floor of a menu, a dialog or a pill, under what is written there. */
+    public static final class Shallows {
+        private final Fill fill = new Fill(false);
+
+        /**
+         * @param shape the outline of the surface, or null if the caller has clipped already
+         * @param depth how deep the water is, in pixels
+         */
+        public void draw(Canvas canvas, Path shape, float l, float t, float r, float b, float depth, int alpha) {
+            if (alpha <= 0 || r - l < dpf2(20) || b - t < dpf2(16)) return;
+            final boolean dark = Theme.isCurrentThemeDark();
+            final int primary = aqua(dark);
+            if (shape != null) {
+                canvas.save();
+                canvas.clipPath(shape);
+            }
+            final float top = Math.max(t, b - depth * 2.4f);
+            fill.draw(canvas, l, top, r, b, Math.min(.72f, depth / (b - top)), Math.min(dpf2(2.4f), depth * .16f) * strength(), seconds(), l * .01f,
+                    ColorUtils.setAlphaComponent(primary, (dark ? 40 : 62) * alpha / 255), ColorUtils.setAlphaComponent(primary, (dark ? 26 : 38) * alpha / 255));
+            if (shape != null) canvas.restore();
+        }
+    }
+
+    /** Open water below a line: the avatar of a profile floats in it. It is gone at the lower edge. */
+    public static final class Pool {
+        private final Path path = new Path();
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Matrix matrix = new Matrix();
+        private LinearGradient fade;
+        private int color;
+        private float l, r, t, lean;
+        private int layer;
+        private final Height height = x -> dpf2(4.2f - layer) * strength() * WaterSurface.swell(x / dpf2(52 - 9 * layer) + layer * 2.1f, t * (layer == 1 ? -.7f : .8f + .1f * layer))
+                + lean * (2 * (x - l) / (r - l) - 1);
+
+        public void draw(Canvas canvas, View view, float l, float level, float r, float b, float alpha) {
+            if (alpha <= 0 || b - level < dpf2(12)) return;
+            final boolean dark = Theme.isCurrentThemeDark();
+            final int primary = aqua(dark);
+            if (fade == null || color != primary) {
+                color = primary;
+                fade = new LinearGradient(0, 0, 0, 1, primary | 0xff000000, primary & 0xffffff, Shader.TileMode.CLAMP);
+            }
+            this.l = l;
+            this.r = r;
+            t = seconds();
+            lean = Water.lean(r - l, dpf2(13));
+            matrix.setScale(1, b - level);
+            matrix.postTranslate(0, level);
+            fade.setLocalMatrix(matrix);
+            paint.setShader(fade);
+            for (layer = 0; layer < 3; layer++) {
+                body(path, l, r, b, level + dpf2(7) * layer, height);
+                paint.setAlpha(Math.round((dark ? 50 : 54) * alpha));
+                canvas.drawPath(path, paint);
+            }
+            next(view);
+        }
+    }
+
+    /** A spot of light on a counter or a dot, which makes it a drop. */
+    public static void spark(Canvas canvas, Paint paint, float l, float t, float r, float b) {
+        final float side = Math.min(r - l, b - t);
+        final int color = paint.getColor();
+        final Shader shader = paint.getShader();
+        paint.setShader(null);
+        paint.setColor(ColorUtils.setAlphaComponent(0xffffffff, paint.getAlpha() * 120 / 255));
+        canvas.drawOval(l + side * .2f, t + side * .1f, l + side * .58f, t + side * .3f, paint);
+        paint.setColor(color);
+        paint.setShader(shader);
     }
 }

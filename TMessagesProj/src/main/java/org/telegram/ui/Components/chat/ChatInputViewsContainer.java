@@ -1,3 +1,4 @@
+// Modified for PrimmGram (unofficial client), 2027-01-02: the message field holds water in the Water style.
 // Modified for PrimmGram (unofficial client), 2026-12-16 to 2026-12-17: style-dependent composer shape.
 package org.telegram.ui.Components.chat;
 
@@ -82,6 +83,9 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         void draw(Canvas canvas, Rect island);
     }
 
+    /** PrimmGram, the Water style: how many letters are in the field. */
+    public java.util.function.IntSupplier waterLetters;
+    private com.primmgram.ui.WaterInput water;
     public IslandDrawer dictationDrawer; // [DICTATION]
     public IslandDrawer voiceRimDrawer; // [VOICE-RIM-WAVES] Night: the recording's light pulses along the island's rim
     public IslandDrawer aiGlowDrawer; // [AI-ALWAYS] subtle Night glint around the island while the AI rewrite runs
@@ -296,6 +300,10 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         blurredBackgroundDrawable.setBounds(tmpRect);
         if (drawInputBackground)
             blurredBackgroundDrawable.draw(canvas);
+        if (waterLetters != null && drawInputBackground && com.primmgram.design.DesignEngine.isWater()) {
+            if (water == null) water = new com.primmgram.ui.WaterInput();
+            water.draw(canvas, this, blurredBackgroundDrawable.getPath(), blurredBackgroundDrawable.getPaddedBounds(), waterLetters.getAsInt(), blurredBackgroundDrawable.getAlpha());
+        }
         if (dictationDrawer != null && drawInputBackground) { // [DICTATION] glow above the island's glass, under its content
             dictationDrawer.draw(canvas, blurredBackgroundDrawable.getPaddedBounds());
         }

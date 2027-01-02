@@ -108,6 +108,28 @@ public final class WaterStage extends View {
         stage.run();
     }
 
+    /** A new message came into the chat: a ring runs from the place where it lands. */
+    public static void land(View message) {
+        final WaterStage stage = main == null ? null : main.get();
+        if (stage == null || !DesignEngine.isWater() || Studio.Option.WAVES.get() == 0 || !message.isAttachedToWindow()) return;
+        final long now = SystemClock.uptimeMillis();
+        if (now - landed < 400) return;
+        landed = now;
+        message.post(() -> {
+            if (!message.isAttachedToWindow() || message.getRootView() != stage.host.getRootView()) return;
+            final int[] place = new int[2], own = new int[2];
+            message.getLocationInWindow(place);
+            stage.host.getLocationInWindow(own);
+            final org.telegram.ui.ActionBar.MessageDrawable bubble = message instanceof org.telegram.ui.Cells.ChatMessageCell
+                    ? ((org.telegram.ui.Cells.ChatMessageCell) message).getCurrentBackgroundDrawable(false) : null;
+            final float across = bubble == null ? message.getWidth() / 2f : bubble.getBounds().exactCenterX();
+            Water.wake();
+            stage.drop(place[0] - own[0] + across, place[1] - own[1] + message.getHeight() / 2f, .5f);
+        });
+    }
+
+    private static long landed;
+
     private void sync() {
         final boolean on = DesignEngine.isWater();
         if (on && getParent() == null) {
